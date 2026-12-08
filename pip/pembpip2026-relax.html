@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Pemberian PIP 2026 - UPT SPF SDN Kakatua</title>
+    <meta name="description" content="Pemberian Beasiswa (PIP) Tahun 2026 UPT SPF SD Negeri Kakatua. Cek data dan status aktivasinya di sini.">
+    
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Pengumuman Pemberian PIP 2026 - SDN Kakatua">
+    <meta property="og:description" content="Pemberian Beasiswa (PIP) Tahun 2026 UPT SPF SD Negeri Kakatua.">
+    <meta property="og:image" content="https://puslapdik.kemendikdasmen.go.id/wp-content/uploads/2023/05/desain-PIP.jpg"> 
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f3f4f6; }
+        .modal-active { overflow: hidden; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="antialiased text-gray-800 relative min-h-screen flex flex-col">
+
+    <header class="bg-gradient-to-r from-green-600 to-emerald-700 text-white shadow-lg py-8 px-4 sm:px-6 lg:px-8 mb-8 rounded-b-3xl">
+        <div class="max-w-5xl mx-auto text-center">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2 tracking-tight">SK Pemberian Beasiswa PIP</h1>
+            <p class="text-green-100 text-lg font-medium">UPT SPF SD NEGERI KAKATUA - TAHUN 2026</p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex-grow w-full">
+        
+        <div class="bg-green-50 border-l-4 border-green-500 rounded-r-lg p-4 mb-6 shadow-sm flex items-start space-x-3">
+            <svg class="w-6 h-6 text-green-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <div>
+                <h3 class="text-green-800 font-semibold text-base">Informasi Penting</h3>
+                <p class="text-green-700 text-sm mt-1">- Silakan <strong>klik pada baris nama siswa</strong> untuk melihat detail lengkap.<br>- Pastikan <strong>Nomor Rekening Sesuai dan Aktif</strong> (cek no.Rek pada detail siswa).<br>- Jadwal pencairan berbeda sesuai data masing-masing siswa. Silakan buka detail siswa untuk melihat keterangan pencairan.<br>- Hubungi <strong>Operator (Pak Ihsan) </strong>untuk Informasi lebih lengkap.</p>
+            </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6 flex flex-col sm:flex-row items-center justify-between space-y-3 sm:space-y-0">
+            <div class="flex items-center text-gray-600">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                <span class="font-medium text-sm">Filter Berdasarkan Kelas:</span>
+            </div>
+            <select id="filterRombel" class="w-full sm:w-auto bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-green-500 focus:border-green-500 block p-2.5 font-medium outline-none transition-colors">
+                <option value="Semua">Semua Kelas</option>
+            </select>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-10">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse whitespace-nowrap min-w-[600px]">
+                    <thead>
+                        <tr class="bg-gradient-to-r from-green-50 to-emerald-50 border-b border-green-100">
+                            <th class="p-4 font-semibold text-sm text-green-800 w-16 text-center">No</th>
+                            <th class="p-4 font-semibold text-sm text-green-800">Nama Siswa</th>
+                            <th class="p-4 font-semibold text-sm text-green-800">Rombel</th>
+                            <th class="p-4 font-semibold text-sm text-green-800">Tempat, Tanggal Lahir</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-table-body">
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="no-data" class="hidden py-8 text-center text-gray-500">
+                Data tidak ditemukan untuk kelas ini.
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 py-6 mt-auto">
+        <div class="max-w-5xl mx-auto px-4 text-center">
+            <a href="https://wa.me/6282395223314" target="_blank" class="inline-flex items-center justify-center text-gray-500 hover:text-green-600 font-medium text-sm transition-colors group">
+                <svg class="w-5 h-5 mr-2 text-gray-400 group-hover:text-green-500 transition-colors" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.573-.187-.981-.365-1.739-.755-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.418-.099.823z"/></svg>
+                &copy; Operator - SDN Kakatua 2026
+            </a>
+            <p class="text-xs text-gray-400 mt-1">Klik untuk menghubungi via WhatsApp</p>
+        </div>
+    </footer>
+
+    <!-- Popup pengumuman otomatis: selalu tampil setiap halaman dibuka atau direfresh -->
+    <div id="announcement-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-gray-900 bg-opacity-70 backdrop-blur-sm fade-in" role="dialog" aria-modal="true" aria-labelledby="announcement-title">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-auto overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-600 px-6 py-5 text-center">
+                <div class="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-white/20">
+                    <svg class="h-7 w-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"></path></svg>
+                </div>
+                <h2 id="announcement-title" class="text-xl sm:text-2xl font-bold text-white">INFORMASI PENTING</h2>
+            </div>
+            <div class="px-6 py-7 text-center">
+                <p class="text-gray-800 text-base sm:text-lg leading-relaxed">Jika belum memiliki <strong class="text-orange-700">Buku Rekening</strong> atau Nomor Rekening<strong class="text-orange-700"> Berbeda</strong>, Silahkan datang & laporkan ke <strong>Operator Sekolah.</strong></p>
+                <button id="announcement-close" type="button" class="mt-7 w-full sm:w-auto rounded-lg bg-green-600 hover:bg-green-700 px-8 py-3 text-sm font-semibold text-white shadow-md transition-colors focus:outline-none focus:ring-4 focus:ring-green-200">Saya Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="student-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-gray-900 bg-opacity-60 backdrop-blur-sm fade-in">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-auto overflow-hidden transform transition-all">
+            <div class="bg-gradient-to-r from-green-500 to-emerald-600 px-6 py-4 flex justify-between items-center">
+                <h3 class="text-white text-lg font-bold">Detail Siswa</h3>
+                <button onclick="closeModal()" class="text-green-100 hover:text-white transition-colors focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="text-center mb-4">
+                    <div id="modal-nama" class="text-xl font-bold text-gray-800 uppercase whitespace-normal"></div>
+                    <span id="modal-rombel" class="inline-block mt-1 px-3 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded-full"></span>
+                </div>
+                <div class="space-y-3 text-sm border-t border-gray-100 pt-4">
+                    <div class="flex flex-col sm:flex-row sm:justify-between border-b border-gray-50 pb-2">
+                        <span class="text-gray-500 font-medium">NISN</span>
+                        <span id="modal-nisn" class="text-gray-800 font-semibold text-right"></span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between border-b border-gray-50 pb-2">
+                        <span class="text-gray-500 font-medium">Nomor Rekening</span>
+                        <span id="modal-rekening" class="text-blue-600 font-bold text-right tracking-wide"></span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between border-b border-gray-50 pb-2">
+                        <span class="text-gray-500 font-medium">Tempat, Tgl Lahir</span>
+                        <span id="modal-ttl" class="text-gray-800 font-semibold text-right"></span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between border-b border-gray-50 pb-2">
+                        <span class="text-gray-500 font-medium">Nama Ibu Kandung</span>
+                        <span id="modal-ibu" class="text-gray-800 font-semibold text-right"></span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between border-b border-gray-50 pb-2">
+                        <span class="text-gray-500 font-medium">No. SK</span>
+                        <span id="modal-sk" class="text-gray-800 font-semibold text-right text-xs"></span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between border-b border-gray-50 pb-2">
+                        <span class="text-gray-500 font-medium">Status Pencairan</span>
+                        <span id="modal-status" class="text-red-600 font-bold text-right bg-red-50 px-2 py-0.5 rounded"></span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between border-b border-gray-50 pb-2">
+                        <span class="text-gray-500 font-medium">Keterangan Pencairan</span>
+                        <span id="modal-keterangan" class="text-gray-800 font-semibold text-right text-xs"></span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between pt-1">
+                        <span class="text-gray-500 font-medium">Pengusul</span>
+                        <span id="modal-pengusul" class="text-gray-800 font-semibold text-right text-xs"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-6 py-4 text-right">
+                <button onclick="closeModal()" class="bg-gray-800 hover:bg-gray-700 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm w-full sm:w-auto">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data derived from the provided document, now with Nomor Rekening
+        let students = [
+            {
+                        "nama": "KAYLA NISA SEPTIANA",
+                        "rombel": "Kelas 1",
+                        "ibu": "EKA PUTRI APRILIAYANTI",
+                        "ttl": "MAKASSAR, 27 September 2019",
+                        "nisn": "3191044740",
+                        "sk": "741/PLPP.1.1/BP/SK.235/2026",
+                        "status": "Belum Cair",
+                        "pengusul": "Dinas Pendidikan",
+                        "rekening": "305001016379504",
+                        "keterangan": "Bisa diaktivasi PALING LAMBAT tanggal 31 Desember 2026",
+                        "nominal": "225000",
+                        "nik": "7371016709190001"
+            },
+            {
+                        "nama": "RAISYA KAYLA NURJANNAH. R",
+                        "rombel": "Kelas 1",
+                        "ibu": "ANTI",
+                        "ttl": "MAKASSAR, 29 September 2019",
+                        "nisn": "3196331807",
+                        "sk": "741/PLPP.1.1/BP/SK.235/2026",
+                        "status": "Belum Cair",
+                        "pengusul": "Dinas Pendidikan",
+                        "rekening": "305001016385505",
+                        "keterangan": "Bisa diaktivasi PALING LAMBAT tanggal 31 Desember 2026",
+                        "nominal": "225000",
+                        "nik": "7371016909190001"
+            },
+            {
+                        "nama": "AFNAN NAUFAL ABIYYU",
+                        "rombel": "Kelas 3",
+                        "ibu": "ROSITA",
+                        "ttl": "MAKASSAR, 10 Agustus 2017",
+                        "nisn": "3177187415",
+                        "sk": "744/PLPP.1.1/BP/SK.238/2026",
+                        "status": "Belum Cair",
+                        "pengusul": "Dinas Pendidikan",
+                        "rekening": "305001016507505",
+                        "keterangan": "Bisa diaktivasi PALING LAMBAT tanggal 31 Desember 2026",
+                        "nominal": "450000",
+                        "nik": "7371011008170001"
+            },
+            {
+                        "nama": "MUH ADITYA PRATAMA M",
+                        "rombel": "Kelas 4",
+                        "ibu": "NUR INDAH SARI",
+                        "ttl": "MAKASSAR, 31 Juli 2016",
+                        "nisn": "3161477483",
+                        "sk": "744/PLPP.1.1/BP/SK.238/2026",
+                        "status": "Belum Cair",
+                        "pengusul": "Dinas Pendidikan",
+                        "rekening": "305001016480509",
+                        "keterangan": "Bisa diaktivasi PALING LAMBAT tanggal 31 Desember 2026",
+                        "nominal": "450000",
+                        "nik": "7371013107160001"
+            },
+            {
+                        "nama": "ANDI ESSE TENRI VADA",
+                        "rombel": "Kelas 4",
+                        "ibu": "SUZI AISYAH STAMBUL",
+                        "ttl": "MAKASSAR, 23 Mei 2017",
+                        "nisn": "3177355088",
+                        "sk": "748/PLPP.1.1/BP/SK.242/2026",
+                        "status": "Belum Cair",
+                        "pengusul": "H. AL HIDAYAT SAMSU, S.Pd., M.Pd.",
+                        "rekening": "305001016531504",
+                        "keterangan": "Bisa diaktivasi PALING LAMBAT tanggal 31 Desember 2026",
+                        "nominal": "450000",
+                        "nik": "7371016305170002"
+            },
+            {
+                        "nama": "NUR ZALFA",
+                        "rombel": "Kelas 1",
+                        "ibu": "HASNIATI",
+                        "ttl": "MAKASSAR, 17 Desember 2019",
+                        "nisn": "3197161400",
+                        "sk": "741/PLPP.1.1/BP/SK.235/2026",
+                        "status": "Belum Cair",
+                        "pengusul": "Dinas Pendidikan",
+                        "rekening": "305001016405509",
+                        "keterangan": "Bisa diaktivasi PALING LAMBAT tanggal 31 Desember 2026",
+                        "nominal": "225000",
+                        "nik": "7371015712190001"
+            },
+            {
+                        "nama": "MUHAMMAD AFIF AHWAL SAID D.",
+                        "rombel": "Kelas 1",
+                        "ibu": "DEWI PRIHANI SUDARKO PUTRI",
+                        "ttl": "MAKASSAR, 7 Mei 2020",
+                        "nisn": "3201195855",
+                        "sk": "741/PLPP.1.1/BP/SK.235/2026",
+                        "status": "Belum Cair",
+                        "pengusul": "Dinas Pendidikan",
+                        "rekening": "305001016378508",
+                        "keterangan": "Bisa diaktivasi PALING LAMBAT tanggal 31 Desember 2026",
+                        "nominal": "225000",
+                        "nik": "7371010705200002"
+            },
+            {
+                        "nama": "MUH. ALGIFARIH ARDIANSYAH",
+                        "rombel": "Kelas 1",
+                        "ibu": "RISMA RIVAI",
+                        "ttl": "MAKASSAR, 26 Februari 2020",
+                        "nisn": "3209125645",
+                        "sk": "741/PLPP.1.1/BP/SK.235/2026",
+                        "status": "Belum Cair",
+                        "pengusul": "Dinas Pendidikan",
+                        "rekening": "305001016516504",
+                        "keterangan": "Bisa diaktivasi PALING LAMBAT tanggal 31 Desember 2026",
+                        "nominal": "225000",
+                        "nik": "7371012602200001"
+            },
+            {
+                        "nama": "KIRANA NUR AZIZAH F.",
+                        "rombel": "Kelas 1",
+                        "ibu": "PUTRI YARLITHA SARI IRWAN",
+                        "ttl": "MAKASSAR, 16 Agustus 2019",
+                        "nisn": "3192576663",
+                        "sk": "741/PLPP.1.1/BP/SK.235/2026",
+                        "status": "Belum Cair",
+                        "pengusul": "Dinas Pendidikan",
+                        "rekening": "305001016503501",
+                        "keterangan": "Bisa diaktivasi PALING LAMBAT tanggal 31 Desember 2026",
+                        "nominal": "225000",
+                        "nik": "7371015608190001"
+            },
+            {
+                        "nama": "MUHAMMAD UWAIS AL-QARNI",
+                        "rombel": "Kelas 1",
+                        "ibu": "RUSMALA",
+                        "ttl": "MAKASSAR, 23 Februari 2020",
+                        "nisn": "3208362230",
+                        "sk": "741/PLPP.1.1/BP/SK.235/2026",
+                        "status": "Belum Cair",
+                        "pengusul": "Dinas Pendidikan",
+                        "rekening": "305001016514502",
+                        "keterangan": "Bisa diaktivasi PALING LAMBAT tanggal 31 Desember 2026",
+                        "nominal": "225000",
+                        "nik": "7371012302200002"
+            },
+            {
+                        "nama": "RHEYNA AGUSTINA",
+                        "rombel": "Kelas 1",
+                        "ibu": "SERLI",
+                        "ttl": "MAKASSAR, 14 Agustus 2019",
+                        "nisn": "3195125765",
+                        "sk": "741/PLPP.1.1/BP/SK.235/2026",
+                        "status": "Belum Cair",
+                        "pengusul": "Dinas Pendidikan",
+                        "rekening": "305001016520503",
+                        "keterangan": "Bisa diaktivasi PALING LAMBAT tanggal 31 Desember 2026",
+                        "nominal": "225000",
+                        "nik": "7371015408190001"
+            },
+            {
+                        "nama": "KAIRO MAHATMA PRADANA BIMA",
+                        "rombel": "Kelas 1",
+                        "ibu": "MARCELA YOLANDA",
+                        "ttl": "MAKASSAR, 19 Agustus 2020",
+                        "nisn": "3205173110",
+                        "sk": "741/PLPP.1.1/BP/SK.235/2026",
+                        "status": "Belum Cair",
+                        "pengusul": "Dinas Pendidikan",
+                        "rekening": "305001016455504",
+                        "keterangan": "Bisa diaktivasi PALING LAMBAT tanggal 31 Desember 2026",
+                        "nominal": "225000",
+                        "nik": "7371011908200003"
+            }
+];
+
+        // Assign unique IDs before sort so we can reference them safely for the modal
+        students.forEach((student, index) => {
+            student.id = index;
+        });
+
+        // Sort data based on Rombel first, then Alphabetically by Nama
+        students.sort((a, b) => {
+            const rombelCompare = a.rombel.localeCompare(b.rombel);
+            if (rombelCompare !== 0) {
+                return rombelCompare;
+            }
+            return a.nama.localeCompare(b.nama);
+        });
+
+        const tbody = document.getElementById('student-table-body');
+        const modal = document.getElementById('student-modal');
+        const filterSelect = document.getElementById('filterRombel');
+        const noDataText = document.getElementById('no-data');
+
+        // Extract unique 'rombel' values for the select dropdown
+        const uniqueRombel = [...new Set(students.map(s => s.rombel))].sort();
+        uniqueRombel.forEach(rombel => {
+            const option = document.createElement('option');
+            option.value = rombel;
+            option.textContent = rombel;
+            filterSelect.appendChild(option);
+        });
+
+        // Render Table Function based on filter
+        function renderTable(filterValue) {
+            tbody.innerHTML = '';
+            
+            let filteredStudents = students;
+            if (filterValue !== 'Semua') {
+                filteredStudents = students.filter(s => s.rombel === filterValue);
+            }
+
+            if (filteredStudents.length === 0) {
+                noDataText.classList.remove('hidden');
+            } else {
+                noDataText.classList.add('hidden');
+                
+                filteredStudents.forEach((student, index) => {
+                    const tr = document.createElement('tr');
+                    tr.className = "border-b border-gray-50 hover:bg-green-50/60 cursor-pointer transition-colors group";
+                    // Using student.id so the modal gets the exact correct data from original array
+                    tr.onclick = () => openModal(student);
+                    
+                    tr.innerHTML = `
+                        <td class="p-4 text-sm text-gray-500 text-center">${index + 1}</td>
+                        <td class="p-4 text-sm font-medium text-gray-800 group-hover:text-green-700 transition-colors">${student.nama}</td>
+                        <td class="p-4 text-sm text-gray-600">
+                            <span class="bg-gray-100 text-gray-700 px-2.5 py-1 rounded-md text-xs font-medium">${student.rombel}</span>
+                        </td>
+                        <td class="p-4 text-sm text-gray-600">${student.ttl}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        // Initialize table on first load
+        renderTable('Semua');
+
+        // Event listener for filter dropdown
+        filterSelect.addEventListener('change', function(e) {
+            renderTable(e.target.value);
+        });
+
+        // Modal Functions
+        function openModal(student) {
+            document.getElementById('modal-nama').textContent = student.nama;
+            document.getElementById('modal-rombel').textContent = student.rombel;
+            document.getElementById('modal-nisn').textContent = student.nisn;
+            document.getElementById('modal-rekening').textContent = student.rekening;
+            document.getElementById('modal-ttl').textContent = student.ttl;
+            document.getElementById('modal-ibu').textContent = student.ibu;
+            document.getElementById('modal-sk').textContent = student.sk;
+            document.getElementById('modal-status').textContent = student.status;
+            document.getElementById('modal-keterangan').textContent = student.keterangan || 'Tidak tercantum';
+            document.getElementById('modal-pengusul').textContent = student.pengusul;
+            
+            modal.classList.remove('hidden');
+            document.body.classList.add('modal-active');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            document.body.classList.remove('modal-active');
+        }
+
+        // Tampilkan pengumuman otomatis setiap halaman dimuat, termasuk setelah direfresh.
+        const announcementModal = document.getElementById('announcement-modal');
+        const announcementClose = document.getElementById('announcement-close');
+
+        function closeAnnouncement() {
+            announcementModal.classList.add('hidden');
+            document.body.classList.remove('modal-active');
+        }
+
+        // Popup sengaja tidak menggunakan localStorage/sessionStorage agar selalu muncul
+        // pada setiap pembukaan atau refresh halaman.
+        window.addEventListener('DOMContentLoaded', function () {
+            announcementModal.classList.remove('hidden');
+            document.body.classList.add('modal-active');
+            announcementClose.focus();
+        });
+
+        announcementClose.addEventListener('click', closeAnnouncement);
+        announcementModal.addEventListener('click', function (e) {
+            if (e.target === announcementModal) closeAnnouncement();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !announcementModal.classList.contains('hidden')) {
+                closeAnnouncement();
+            }
+        });
+
+        // Close modal when clicking outside the content
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
