@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pass Rmvr by i.s Mattawang</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#263750;--text:#e8eef8;--muted:#9aabc2;--green:#35d39a;--blue:#6aa9ff;--amber:#f6c66b;--red:#ff7d86}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#172c48 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.55 Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:30px 18px 60px}.top{display:flex;align-items:center;gap:14px;margin-bottom:24px}.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#1d9d75,#2869c8);display:grid;place-items:center;font-size:24px;box-shadow:0 8px 24px #0005}
+h1{font-size:clamp(22px,4vw,32px);margin:0;letter-spacing:-.5px}.sub{color:var(--muted);margin:4px 0 0}.tag{margin-left:auto;border:1px solid #27664f;color:#76e7bb;background:#12392f;padding:6px 10px;border-radius:30px;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr;gap:18px}.card{background:linear-gradient(160deg,#152238,#101a2b);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 15px 40px #0002}.card h2{font-size:17px;margin:0}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.section-head .btn{padding:7px 12px}.drop{border:1.5px dashed #45617f;border-radius:15px;padding:30px 16px;text-align:center;background:#0d192a;transition:.2s}.drop.over{border-color:var(--green);background:#102b2a}.drop .ico{font-size:34px}.drop strong{display:block;margin:8px 0 3px}.muted{color:var(--muted);font-size:13px}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#27bd8a,#168b79);color:#061b17}.btn.secondary{background:#22344d;color:var(--text);border:1px solid #38516f}.btn:disabled{opacity:.4;cursor:not-allowed}input[type=file]{display:none}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.filebox{margin-top:14px;padding:12px;border-radius:11px;background:#0d192a;border:1px solid var(--line);display:none}.filebox b{display:block;overflow-wrap:anywhere}.status{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border-radius:20px;font-size:12px;background:#26354b;color:#c8d5e6}.status.ok{background:#123b30;color:#79e4b9}.status.warn{background:#47351b;color:#ffd78a}.status.bad{background:#48252c;color:#ff9da5}.result{display:grid;gap:10px}.item{padding:12px 13px;border-radius:11px;background:#0d192a;border:1px solid var(--line)}.item .k{color:var(--muted);font-size:12px}.item .v{font-weight:650;margin-top:3px;overflow-wrap:anywhere}.log{font:12px/1.6 ui-monospace,Consolas,monospace;color:#b7c9df;background:#091321;border:1px solid var(--line);padding:12px;border-radius:11px;min-height:80px;max-height:180px;overflow:auto;white-space:pre-wrap}.notice{border-left:3px solid var(--amber);padding:10px 12px;background:#2a2418;border-radius:8px;color:#e9d6aa;font-size:13px;margin-top:14px}.steps{padding-left:19px;color:var(--muted);font-size:13px}.steps li{margin:7px 0}footer{text-align:center;color:#72839a;font-size:12px;margin-top:22px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.tag{display:none}.wrap{padding-top:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="logo">🔐</div><div><h1>Excel Pass Remover by i.s Mattawang</h1><p class="sub">Pemeriksaan & Penghapusan Proteksi File Excel</p></div><span class="tag">HYBRID • LOCAL FILE</span></header>
+  <div class="grid">
+    <section class="card">
+      <div class="section-head"><h2>① Pilih file Excel</h2><button class="btn secondary" id="reset" type="button">Reset</button></div>
+      <div class="drop" id="drop">
+        <div class="ico">📂</div><strong>Tarik file ke area ini</strong><div class="muted">atau pilih dari perangkat Anda</div>
+        <div class="actions" style="justify-content:center">
+          <button class="btn" type="button" id="chooseFileBtn">Pilih File Excel</button>
+        </div>
+        <input id="file" type="file" accept=".xlsx,.xlsm,.xls,.xlsb,.xltx,.xltm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12"
+          style="position:absolute;width:1px;height:1px;opacity:0" aria-label="Pilih file Excel">
+        <div class="muted" style="margin-top:12px">Format: XLSX, XLSM, XLS, XLSB, XLTX, XLTM</div>
+      </div>
+      <div class="filebox" id="filebox"><b id="filename"></b><span class="muted" id="filesize"></span></div>
+      
+      <div class="notice"><b>Batas keamanan:</b> Toolkit ini tidak melakukan brute-force, cracking, pencurian, atau pembobolan kredensial. Gunakan hanya pada dokumen yang Anda miliki atau berwenang Anda kelola.</div>
+    </section>
+    <section class="card">
+      <h2>② Hasil pemeriksaan</h2>
+      <div id="empty" class="muted">Belum ada file yang diperiksa. Pemeriksaan berjalan otomatis setelah file dipilih.</div>
+      <div id="results" class="result" hidden>
+        <div class="item"><div class="k">Jenis file</div><div class="v" id="type">—</div></div>
+        <div class="item"><div class="k">Status struktur</div><div class="v" id="structure">—</div></div>
+        <div class="item"><div class="k">Proteksi worksheet</div><div class="v" id="sheet">—</div></div>
+        <div class="item"><div class="k">Proteksi workbook</div><div class="v" id="workbook">—</div></div>
+        <div class="item"><div class="k">VBA Project</div><div class="v" id="vba">—</div></div>
+        <div class="item"><div class="k">Password enkripsi saat membuka file</div><div class="v" id="encryption">—</div></div>
+      </div>
+      <div id="unlockPanel" hidden style="margin-top:14px">
+        <div class="notice" style="border-left-color:var(--green);background:#123127;color:#bcebd8">
+          Pemrosesan dilakukan pada salinan di browser. Gunakan hanya pada file yang Anda miliki atau berwenang ubah.
+        </div>
+        <div class="item" style="margin-top:12px">
+          <div class="k">Daftar & analisis semua worksheet</div>
+          <div class="v" id="sheetSummary">Belum ada worksheet yang dianalisis.</div>
+          <select id="sheetList" aria-label="Daftar seluruh worksheet" style="width:100%;margin-top:10px;padding:11px;border-radius:9px;background:#0d192a;color:var(--text);border:1px solid var(--line)"><option value="">Daftar worksheet akan tampil di sini...</option></select>
+        </div>
+        <div class="item" style="margin-top:12px">
+          <div class="k">Unlock / Unprotect worksheet tertentu</div>
+          <div class="muted" style="margin:6px 0 8px">Pilih satu worksheet. Hanya proteksi pada worksheet terpilih yang akan dihapus.</div>
+          <select id="targetSheet" style="width:100%;padding:11px;border-radius:9px;background:#0d192a;color:var(--text);border:1px solid var(--line)">
+            <option value="">Pilih worksheet...</option>
+          </select>
+          <div class="actions">
+            <button class="btn secondary" id="unlockSelectedBtn" disabled>Unlock Worksheet Terpilih</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="unlockBtn">Unlock Sheet & Workbook</button>
+          <button class="btn secondary" id="downloadBtn" disabled>Download File Hasil</button>
+        </div>
+        <div class="muted" style="margin-top:8px" id="unlockNote">Proteksi worksheet/workbook berbasis XML dapat dihapus dari salinan file. Enkripsi pembuka file dan password VBA Project tidak dapat dilewati oleh fitur ini.</div>
+      </div>
+    </section>
+  </div>
+  <section class="card" style="margin-top:18px">
+    <h2>③ Log aktivitas</h2><div class="log" id="log">Toolkit siap. File diproses di browser; tidak diunggah ke server.</div>
+  </section>
+  <section class="card" style="margin-top:18px">
+    <h2>④ Panduan pemulihan yang sah</h2>
+    <ol class="steps">
+      <li><b>File meminta password saat dibuka:</b> gunakan password yang diberikan pemilik/pengelola file. Jika lupa, cari salinan cadangan atau minta pemilik mengirim ulang versi yang dapat diakses. Enkripsi Office tidak dapat dipulihkan hanya dengan mengedit XML.</li>
+      <li><b>Sheet / Workbook terkunci:</b> minta password kepada pembuat dokumen. Setelah berhasil membuka proteksi melalui Excel, simpan salinan baru.</li>
+      <li><b>VBA Project terkunci:</b> minta password proyek atau file sumber asli (.bas, .cls, .frm) dari pengembang. Pemeriksaan di sini hanya mendeteksi keberadaan proyek VBA, bukan membuka kuncinya.</li>
+      <li><b>File organisasi:</b> hubungi administrator Microsoft 365/IT untuk prosedur pemulihan dan verifikasi kepemilikan.</li>
+    </ol>
+  </section>
+  <footer>Excel Password Recovery Toolkit • Pemeriksaan lokal • by i.s Mattawang</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let selected=null, analyzedZip=null, resultBlob=null, detected={sheet:false,workbook:false,vba:false}, worksheetInfo=[];
+const allowedExtensions = ['xlsx','xlsm','xls','xlsb','xltx','xltm'];
+function log(s){$('log').textContent+='\\n'+new Date().toLocaleTimeString()+'  '+s;$('log').scrollTop=$('log').scrollHeight}
+function reset(){
+ selected=null; analyzedZip=null; resultBlob=null; detected={sheet:false,workbook:false,vba:false}; worksheetInfo=[];
+ $('sheetList').innerHTML='<option value="">Daftar worksheet akan tampil di sini...</option>'; $('sheetSummary').textContent='Belum ada worksheet yang dianalisis.'; $('targetSheet').innerHTML='<option value="">Pilih worksheet...</option>'; $('unlockSelectedBtn').disabled=true;
+ $('file').value=''; $('filebox').style.display='none';
+ $('results').hidden=true; $('empty').hidden=false; $('unlockPanel').hidden=true;
+ $('downloadBtn').disabled=true;
+ $('log').textContent='Toolkit siap. File diproses di browser; tidak diunggah ke server.';
+}
+function choose(file){
+ if(!file) return;
+ const ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(!allowedExtensions.includes(ext)){
+   alert('Format file tidak didukung. Pilih file Excel: '+allowedExtensions.join(', ').toUpperCase());
+   $('file').value=''; return;
+ }
+ selected=file; analyzedZip=null; resultBlob=null; worksheetInfo=[];
+ $('filename').textContent=file.name;
+ $('filesize').textContent=(file.size/1024).toFixed(1)+' KB';
+ $('filebox').style.display='block';
+ $('results').hidden=true; $('empty').hidden=false; $('unlockPanel').hidden=true;
+ $('downloadBtn').disabled=true;
+ log('File dipilih: '+file.name+' ('+(file.size/1024).toFixed(1)+' KB)');
+  analyze();
+}
+$('chooseFileBtn').addEventListener('click',e=>{
+  e.preventDefault();
+  // Keep the native picker call directly inside the user's click gesture.
+  const picker=$('file');
+  picker.value='';
+  picker.click();
+});
+$('file').addEventListener('change',e=>{
+  const picked=e.target.files && e.target.files[0];
+  if(picked) choose(picked);
+  // Clear only the input; the selected File object remains in application state.
+  e.target.value='';
+});
+$('reset').addEventListener('click',reset);
+const drop=$('drop');
+drop.setAttribute('role','button');
+drop.setAttribute('aria-label','Pilih atau jatuhkan file Excel');
+drop.setAttribute('tabindex','0');
+drop.addEventListener('keydown',e=>{
+  if(e.target===drop && (e.key==='Enter' || e.key===' ')){
+    e.preventDefault();
+    $('file').click();
+  }
+});
+['dragenter','dragover'].forEach(name=>drop.addEventListener(name,e=>{e.preventDefault();e.stopPropagation();drop.classList.add('over')}));
+['dragleave','drop'].forEach(name=>drop.addEventListener(name,e=>{e.preventDefault();e.stopPropagation();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{
+ const files=e.dataTransfer && e.dataTransfer.files;
+ if(files && files.length) choose(files[0]);
+});
+function set(id,t){$(id).textContent=t}
+async function readWorksheetInventory(zip){
+  const workbookEntry=zip.file('xl/workbook.xml');
+  if(!workbookEntry) return [];
+  const workbookText=await workbookEntry.async('string');
+  const workbookDoc=new DOMParser().parseFromString(workbookText,'application/xml');
+  const relsEntry=zip.file('xl/_rels/workbook.xml.rels');
+  const relMap={};
+  if(relsEntry){
+    const relsDoc=new DOMParser().parseFromString(await relsEntry.async('string'),'application/xml');
+    relsDoc.querySelectorAll('Relationship').forEach(rel=>{
+      const id=rel.getAttribute('Id'), target=rel.getAttribute('Target');
+      if(id && target){
+        let path=target.replace(/\\/g,'/');
+        if(path.startsWith('/')) path=path.slice(1);
+        else if(!path.startsWith('xl/')) path='xl/'+path.replace(/^\.\//,'');
+        relMap[id]=path.replace(/\/+/g,'/');
+      }
+    });
+  }
+  const sheets=[...workbookDoc.getElementsByTagName('sheet')];
+  const info=[];
+  for(let i=0;i<sheets.length;i++){
+    const node=sheets[i], name=node.getAttribute('name')||('Worksheet '+(i+1));
+    const relId=node.getAttribute('r:id') || node.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+    const path=relMap[relId];
+    let protectedSheet=false, exists=!!(path && zip.file(path));
+    if(exists){
+      const xml=await zip.file(path).async('string');
+      protectedSheet=/<sheetProtection\b/i.test(xml);
+    }
+    info.push({name,path,protected:protectedSheet,exists});
+  }
+  return info;
+}
+function renderWorksheetInventory(){
+  const list=$('sheetList'), select=$('targetSheet');
+  list.innerHTML='<option value="">Pilih worksheet untuk melihat status...</option>';
+  select.innerHTML='<option value="">Pilih worksheet...</option>';
+  if(!worksheetInfo.length){
+    $('sheetSummary').textContent='Tidak ada daftar worksheet yang dapat dibaca dari workbook.xml.';
+    $('unlockSelectedBtn').disabled=true;
+    return;
+  }
+  const protectedCount=worksheetInfo.filter(s=>s.protected).length;
+  $('sheetSummary').textContent=worksheetInfo.length+' worksheet ditemukan • '+protectedCount+' terlindungi • '+(worksheetInfo.length-protectedCount)+' tidak terlindungi.';
+  worksheetInfo.forEach((s,i)=>{
+    const status=s.protected?'TERPROTEKSI':'Tidak terlindungi';
+    const optionAll=document.createElement('option');
+    optionAll.value=String(i);
+    optionAll.textContent=(i+1)+'. '+s.name+' — '+status+(s.exists?'':' — file XML tidak ditemukan');
+    list.appendChild(optionAll);
+    if(s.exists){
+      const option=document.createElement('option');
+      option.value=String(i); option.textContent=s.name+(s.protected?' (terproteksi)':'');
+      select.appendChild(option);
+    }
+  });
+  $('unlockSelectedBtn').disabled=true;
+}
+$('targetSheet').addEventListener('change',()=>{
+  const i=Number($('targetSheet').value);
+  $('unlockSelectedBtn').disabled=!$('targetSheet').value || !worksheetInfo[i] || !worksheetInfo[i].protected;
+});
+$('unlockSelectedBtn').addEventListener('click',async()=>{
+  const i=Number($('targetSheet').value), sheet=worksheetInfo[i];
+  if(!analyzedZip || !sheet || !sheet.path){alert('Pilih worksheet yang valid terlebih dahulu.');return}
+  if(!sheet.protected){alert('Worksheet ini tidak memiliki proteksi.');return}
+  $('unlockSelectedBtn').disabled=true;
+  try{
+    const entry=analyzedZip.file(sheet.path);
+    if(!entry) throw new Error('XML worksheet tidak ditemukan di dalam file.');
+    let xml=await entry.async('string');
+    const before=xml;
+    xml=xml.replace(/<sheetProtection\b[^>]*\/>/gi,'').replace(/<sheetProtection\b[^>]*>[\s\S]*?<\/sheetProtection>/gi,'');
+    if(xml===before){log('Tidak ditemukan tag proteksi pada worksheet '+sheet.name+'.');return}
+    analyzedZip.file(sheet.path,xml);
+    sheet.protected=false;
+    resultBlob=await analyzedZip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
+    $('downloadBtn').disabled=false;
+    renderWorksheetInventory();
+    $('targetSheet').value='';
+    $('unlockNote').textContent='Proteksi worksheet "'+sheet.name+'" berhasil dihapus dari salinan file. Worksheet lain dan proteksi workbook tidak diubah oleh tindakan ini.';
+    log('Proteksi worksheet terpilih berhasil dihapus: '+sheet.name+'. File asli tidak diubah.');
+  }catch(e){log('Unlock worksheet terpilih gagal: '+e.message);alert('Proses gagal: '+e.message)}
+  finally{$('unlockSelectedBtn').disabled=!$('targetSheet').value || !worksheetInfo[Number($('targetSheet').value)] || !worksheetInfo[Number($('targetSheet').value)].protected}
+});
+async function analyze(){
+ if(!selected)return;
+ analyzedZip=null; resultBlob=null; detected={sheet:false,workbook:false,vba:false};
+ $('downloadBtn').disabled=true; $('unlockPanel').hidden=true;
+ log('Memulai pemeriksaan lokal...');
+ $('results').hidden=true;$('empty').hidden=false;
+ try{
+  const buf=await selected.arrayBuffer(),b=new Uint8Array(buf);
+  const ext=selected.name.split('.').pop().toLowerCase();
+  const isZip=b[0]===0x50&&b[1]===0x4b;
+  const isOle=b[0]===0xD0&&b[1]===0xCF&&b[2]===0x11&&b[3]===0xE0;
+  set('type',ext.toUpperCase());
+  if(isOle){
+    set('structure','Kontainer OLE/Compound File terdeteksi');
+    set('sheet','Tidak dapat diperiksa dari kontainer terenkripsi');
+    set('workbook','Tidak dapat diperiksa dari kontainer terenkripsi');
+    set('vba','Tidak dapat diperiksa');
+    set('encryption','Mungkin terenkripsi atau format Excel lama; perlu dibuka dengan password yang benar di Excel');
+    log('Signature OLE terdeteksi. Konten internal tidak dibongkar atau dicoba ditebak passwordnya.');
+  }else if(isZip){
+    if(typeof JSZip==='undefined')throw new Error('Pustaka pemeriksa belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+    const zip=await JSZip.loadAsync(buf);
+    analyzedZip=zip;
+    resultBlob=null;
+    $('downloadBtn').disabled=true;
+    const names=Object.keys(zip.files);
+    const xmlNames=names.filter(n=>/^xl\/(worksheets\/.*\.xml|workbook\.xml)$/.test(n));
+    let sheetProtected=false,workbookProtected=false;
+    for(const n of xmlNames){const content=await zip.files[n].async('string');if(/<sheetProtection\b/i.test(content))sheetProtected=true;if(/<workbookProtection\b/i.test(content))workbookProtected=true;}
+    // Resolve visible worksheet names through workbook.xml and workbook relationships.
+    worksheetInfo = await readWorksheetInventory(zip);
+    renderWorksheetInventory();
+    const hasVba=names.includes('xl/vbaProject.bin');
+    detected={sheet:sheetProtected,workbook:workbookProtected,vba:hasVba};
+    set('structure','Arsip Office Open XML valid (ZIP)');
+    set('sheet',sheetProtected?'Tag proteksi ditemukan — password sheet tidak diekstrak':'Tidak ditemukan tag proteksi sheet pada XML yang diperiksa');
+    set('workbook',workbookProtected?'Tag proteksi workbook ditemukan — password tidak diekstrak':'Tidak ditemukan tag proteksi workbook');
+    set('vba',hasVba?'VBA Project ditemukan (xl/vbaProject.bin); toolkit mendeteksi keberadaannya tetapi tidak menghapus password':'Tidak ditemukan VBA Project');
+    set('encryption','Tidak terdeteksi sebagai file Office terenkripsi saat dibuka; file dapat berupa workbook tanpa enkripsi pembuka');
+    log('Struktur ZIP berhasil dibaca. '+xmlNames.length+' file XML diperiksa.');
+    log('Proteksi sheet: '+(sheetProtected?'ditemukan':'tidak ditemukan')+'; workbook: '+(workbookProtected?'ditemukan':'tidak ditemukan')+'; VBA: '+(hasVba?'ada':'tidak ada')+'.');
+  }else{
+    set('structure','Format biner atau format tidak dikenali');
+    set('sheet','Tidak dapat diperiksa');set('workbook','Tidak dapat diperiksa');set('vba','Tidak dapat diperiksa');
+    set('encryption','Tidak dapat dipastikan. File XLS/XLSB lama mungkin memerlukan Microsoft Excel atau aplikasi kompatibel.');
+    log('Format tidak dapat dianalisis secara struktural oleh pemeriksa browser.');
+  }
+  $('empty').hidden=true;$('results').hidden=false;$('unlockPanel').hidden=!(isZip && analyzedZip);log('Pemeriksaan selesai.');
+ }catch(e){log('Gagal: '+e.message);alert('Pemeriksaan gagal: '+e.message)}
+ finally{}
+}
+$('unlockBtn').onclick=async()=>{
+ if(!analyzedZip){alert('Analisis file XLSX/XLSM terlebih dahulu.');return}
+ $('unlockBtn').disabled=true;
+ try{
+   let removedSheet=0, removedWorkbook=0;
+   const names=Object.keys(analyzedZip.files);
+   for(const name of names){
+     if(!/^xl\/worksheets\/.*\.xml$/i.test(name) && !/^xl\/workbook\.xml$/i.test(name)) continue;
+     const entry=analyzedZip.files[name]; if(entry.dir) continue;
+     let xml=await entry.async('string');
+     if(/^xl\/worksheets\//i.test(name)){
+       const before=xml;
+       // Remove worksheet protection element only; leave all cell content and formatting intact.
+       xml=xml.replace(/<sheetProtection\b[^>]*\/>/gi,'').replace(/<sheetProtection\b[^>]*>[\s\S]*?<\/sheetProtection>/gi,'');
+       if(xml!==before){analyzedZip.file(name,xml);removedSheet++}
+     }else{
+       const before=xml;
+       xml=xml.replace(/<workbookProtection\b[^>]*\/>/gi,'').replace(/<workbookProtection\b[^>]*>[\s\S]*?<\/workbookProtection>/gi,'');
+       if(xml!==before){analyzedZip.file(name,xml);removedWorkbook++}
+     }
+   }
+   if(removedSheet===0 && removedWorkbook===0){
+     log('Tidak ada tag proteksi worksheet/workbook yang dapat dihapus.');
+   }else{
+     resultBlob=await analyzedZip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
+     $('downloadBtn').disabled=false;
+     worksheetInfo.forEach(s=>{if(s.path && removedSheet && analyzedZip.file(s.path)) s.protected=false;}); renderWorksheetInventory();
+      log('Proteksi worksheet dihapus dari '+removedSheet+' file XML; proteksi workbook dihapus dari '+removedWorkbook+' file XML.');
+     log('File hasil siap diunduh. File asli tidak diubah.');
+   }
+   if(detected.vba) log('VBA Project terdeteksi. Penghapusan password VBA tidak dilakukan; gunakan password proyek melalui Excel Visual Basic Editor atau minta file sumber dari pengembang.');
+   $('unlockNote').textContent='Worksheet diubah: '+removedSheet+' file XML. Workbook diubah: '+removedWorkbook+' file XML. VBA: '+(detected.vba?'terdeteksi, tetapi tidak dapat dibuka oleh toolkit ini.':'tidak terdeteksi.')+' Enkripsi pembuka file tidak dihapus.';
+ }catch(e){log('Proses unlock gagal: '+e.message);alert('Proses gagal: '+e.message)}
+ finally{$('unlockBtn').disabled=false}
+};
+$('downloadBtn').onclick=()=>{
+ if(!resultBlob)return;
+ const a=document.createElement('a'),url=URL.createObjectURL(resultBlob);
+ a.href=url;
+ const base=selected.name.replace(/\.(xlsx|xlsm)$/i,'');
+ a.download=base+'_unlocked.'+selected.name.split('.').pop().toLowerCase();
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ log('File hasil diunduh: '+a.download);
+};
+</script>
+</body></html>
