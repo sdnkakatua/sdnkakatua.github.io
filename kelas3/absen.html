@@ -388,7 +388,7 @@ async function gasTwoWaySync(){
  const c=gasConfig();if(!c)return;
  if(!navigator.onLine){toast('Perangkat sedang offline. Sinkronisasi dua arah memerlukan koneksi internet.','warning');return}
  if(gasSyncBusy){toast('Sinkronisasi lain sedang berjalan. Tunggu hingga selesai.','warning');return}
- if(!await confirmAction('Sinkronisasi dua arah akan menggabungkan data lokal dengan data Google Spreadsheet. Jika ada data yang sama tetapi berbeda, data lokal pada perangkat ini akan diprioritaskan. Lanjutkan?'))return;
+ if(!await confirmAction('Sinkronisasi dua arah data lokal - data Spreadsheet. Mengecek perbedaan data. Lanjutkan?'))return;
  gasConflictIntent='sync';setSyncIndicator('checking');
  const st=document.getElementById('gas-status');if(st)st.textContent='Memeriksa perbedaan data lokal dan Spreadsheet sebelum sinkronisasi dua arah…';
  await gasPull(true,false,null,false,true);
