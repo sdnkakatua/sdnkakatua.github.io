@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Verifikasi Titik Koordinat Siswa | UPTD SPF SDN Kakatua</title>
+    <title>Verifikasi Titik Koordinat Siswa | UPT SPF SDN Kakatua</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -587,25 +587,257 @@ window.onload = () => {
             document.getElementById('statUnverified').innerText = unverified;
         }
 
+        // Akses fitur Share Rekap dilindungi passcode.
+        const SHARE_RECAP_PASSCODE = '3QVP91QKSN';
+
+        async function requestShareRecapAccess() {
+            const result = await Swal.fire({
+                title: 'Akses Terbatas',
+                text: 'Masukkan passcode untuk membuka fitur Share Rekap.',
+                input: 'password',
+                inputPlaceholder: 'Masukkan passcode...',
+                inputAttributes: {
+                    autocapitalize: 'characters',
+                    autocomplete: 'off',
+                    maxlength: 32,
+                    'aria-label': 'Passcode Share Rekap'
+                },
+                showCancelButton: true,
+                confirmButtonText: 'Buka Fitur',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#2563eb',
+                cancelButtonColor: '#94a3b8',
+                reverseButtons: true,
+                inputValidator: (value) => {
+                    if (!value) return 'Passcode wajib diisi.';
+                    if (value !== SHARE_RECAP_PASSCODE) return 'Passcode salah. Akses ditolak.';
+                }
+            });
+
+            if (result.isConfirmed && result.value === SHARE_RECAP_PASSCODE) {
+                await shareRecapAsImage();
+            }
+        }
+
+        // Buat rekap visual dari data terbaru dan bagikan sebagai gambar PNG.
+        // Jika fitur berbagi file tidak didukung browser, gambar otomatis diunduh.
+        async function shareRecapAsImage() {
+            const btn = document.getElementById('btnShareRecap');
+            const original = btn.innerHTML;
+            btn.disabled = true;
+            btn.classList.add('opacity-70', 'cursor-wait');
+            btn.innerHTML = '<span class="text-xs font-bold">Menyiapkan...</span>';
+
+            try {
+                const students = Array.isArray(allStudents) ? allStudents : [];
+                const pending = students.filter(student => !student.sudahVerifikasi);
+                const total = students.length;
+                const verified = students.filter(student => student.sudahVerifikasi).length;
+                const unverified = pending.length;
+
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const width = 1000;
+                const padding = 64;
+                const lineHeight = 42;
+                const listTop = 500;
+                const listBottomPadding = 72;
+                const contentWidth = width - padding * 2;
+
+                ctx.font = '500 27px Arial';
+                const wrappedNames = [];
+                pending.forEach((student, index) => {
+                    const name = `${index + 1}. ${String(student.nama || '').trim()}`;
+                    const words = name.split(/\\s+/);
+                    let line = '';
+                    words.forEach(word => {
+                        const test = line ? `${line} ${word}` : word;
+                        if (ctx.measureText(test).width > contentWidth - 24 && line) {
+                            wrappedNames.push(line);
+                            line = word;
+                        } else {
+                            line = test;
+                        }
+                    });
+                    if (line) wrappedNames.push(line);
+                });
+
+                const listHeight = Math.max(100, wrappedNames.length * lineHeight + 88);
+                const footerHeight = 112;
+                const height = listTop + listHeight + footerHeight + listBottomPadding;
+                canvas.width = width;
+                canvas.height = height;
+
+                // Latar dan kartu utama.
+                const bg = ctx.createLinearGradient(0, 0, width, height);
+                bg.addColorStop(0, '#eff6ff');
+                bg.addColorStop(1, '#f8fafc');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, width, height);
+
+                const roundedRect = (x, y, w, h, r, color) => {
+                    ctx.beginPath();
+                    ctx.moveTo(x + r, y);
+                    ctx.arcTo(x + w, y, x + w, y + h, r);
+                    ctx.arcTo(x + w, y + h, x, y + h, r);
+                    ctx.arcTo(x, y + h, x, y, r);
+                    ctx.arcTo(x, y, x + w, y, r);
+                    ctx.closePath();
+                    ctx.fillStyle = color;
+                    ctx.fill();
+                };
+
+                roundedRect(34, 34, width - 68, height - 68, 30, '#ffffff');
+                roundedRect(34, 34, width - 68, 270, 30, '#1d4ed8');
+                ctx.fillStyle = '#dbeafe';
+                ctx.font = '700 22px Arial';
+                ctx.fillText('UPT SPF SD NEGERI KAKATUA', padding, 92);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 43px Arial';
+                ctx.fillText('REKAP VERIFIKASI ZONASI', padding, 158);
+                ctx.fillStyle = '#dbeafe';
+                ctx.font = '400 23px Arial';
+                ctx.fillText('Status pengisian/verifikasi lokasi rumah siswa', padding, 205);
+
+                const dateText = new Intl.DateTimeFormat('id-ID', {
+                    day: 'numeric', month: 'long', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                }).format(new Date());
+                ctx.font = '500 18px Arial';
+                ctx.fillText(`Diperbarui: ${dateText}`, padding, 252);
+
+                const cardY = 326;
+                const cardGap = 18;
+                const cardW = (contentWidth - cardGap * 2) / 3;
+                const cardH = 142;
+                const stats = [
+                    { label: 'TOTAL SISWA', value: total, color: '#1e3a8a', bg: '#eff6ff', accent: '#3b82f6' },
+                    { label: 'SUDAH VERIFIKASI', value: verified, color: '#166534', bg: '#f0fdf4', accent: '#22c55e' },
+                    { label: 'BELUM VERIFIKASI', value: unverified, color: '#b91c1c', bg: '#fef2f2', accent: '#ef4444' }
+                ];
+                stats.forEach((stat, i) => {
+                    const x = padding + i * (cardW + cardGap);
+                    roundedRect(x, cardY, cardW, cardH, 22, stat.bg);
+
+                    // Garis aksen berwarna agar kategori statistik mudah dibedakan.
+                    roundedRect(x, cardY, cardW, 10, 5, stat.accent);
+
+                    ctx.fillStyle = '#475569';
+                    ctx.font = '700 17px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(stat.label, x + cardW / 2, cardY + 48, cardW - 24);
+
+                    ctx.fillStyle = stat.color;
+                    ctx.font = '700 58px Arial';
+                    ctx.fillText(String(stat.value), x + cardW / 2, cardY + 116);
+                });
+                ctx.textAlign = 'left';
+
+                roundedRect(padding, listTop, contentWidth, listHeight, 20, '#f8fafc');
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '700 27px Arial';
+                ctx.fillText('DAFTAR SISWA YANG BELUM VERIFIKASI', padding + 28, listTop + 48);
+
+                if (pending.length === 0) {
+                    ctx.fillStyle = '#15803d';
+                    ctx.font = '600 25px Arial';
+                    ctx.fillText('Semua siswa telah menyelesaikan verifikasi. ✓', padding + 28, listTop + 112);
+                } else {
+                    ctx.fillStyle = '#334155';
+                    ctx.font = '500 27px Arial';
+                    let y = listTop + 105;
+                    wrappedNames.forEach(line => {
+                        ctx.fillText(line, padding + 30, y);
+                        y += lineHeight;
+                    });
+                }
+
+                // Footer pengingat pada bagian paling bawah gambar rekap.
+                const footerY = listTop + listHeight + 28;
+                roundedRect(padding, footerY, contentWidth, 76, 16, '#fff7ed');
+                ctx.fillStyle = '#c2410c';
+                ctx.font = '700 22px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                    'Segera Lakukan Verifikasi Titik Koordinat sebelum Batas Waktu berakhir',
+                    width / 2,
+                    footerY + 47,
+                    contentWidth - 36
+                );
+                ctx.textAlign = 'left';
+
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                if (!blob) throw new Error('Gagal membuat gambar rekap.');
+
+                const file = new File([blob], 'Rekap-Verifikasi-Zonasi-SDN-Kakatua.png', { type: 'image/png' });
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: 'Rekap Verifikasi Zonasi SDN Kakatua',
+                        text: 'Rekap status verifikasi siswa.'
+                    });
+                } else {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = file.name;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 1500);
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Gambar Rekap Siap',
+                        text: 'Gambar rekap berhasil diunduh. Silakan bagikan melalui WhatsApp atau aplikasi lainnya.',
+                        confirmButtonColor: '#2563eb'
+                    });
+                }
+            } catch (error) {
+                if (error && error.name !== 'AbortError') {
+                    console.error(error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal Membuat Rekap',
+                        text: 'Silakan coba kembali.',
+                        confirmButtonColor: '#2563eb'
+                    });
+                }
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-70', 'cursor-wait');
+                btn.innerHTML = original;
+            }
+        }
+
 			
     </script>
 	
 	<footer>
         <div class="max-w-md mx-auto pt-6 pb-4 text-center">
             
-            <div class="bg-white rounded-2xl shadow-lg p-5 mb-6 mx-2 border border-slate-100 flex justify-between items-center">
-                <div class="flex-1 border-r border-slate-100">
-                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">Total</p>
-                    <p id="statTotal" class="text-2xl font-bold text-slate-700">0</p>
+            <div class="bg-white rounded-2xl shadow-lg p-4 mb-6 mx-2 border border-slate-100 flex items-center gap-3">
+                <div class="flex flex-1 min-w-0 justify-between items-center text-center">
+                    <div class="flex-1 border-r border-slate-100">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">Total</p>
+                        <p id="statTotal" class="text-2xl font-bold text-slate-700">0</p>
+                    </div>
+                    <div class="flex-1 border-r border-slate-100">
+                        <p class="text-[10px] text-green-500 font-bold uppercase tracking-wider mb-1">Sudah</p>
+                        <p id="statVerified" class="text-2xl font-bold text-green-600">0</p>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-[10px] text-red-400 font-bold uppercase tracking-wider mb-1">Belum</p>
+                        <p id="statUnverified" class="text-2xl font-bold text-red-500">0</p>
+                    </div>
                 </div>
-                <div class="flex-1 border-r border-slate-100">
-                    <p class="text-[10px] text-green-500 font-bold uppercase tracking-wider mb-1">Sudah</p>
-                    <p id="statVerified" class="text-2xl font-bold text-green-600">0</p>
-                </div>
-                <div class="flex-1">
-                    <p class="text-[10px] text-red-400 font-bold uppercase tracking-wider mb-1">Belum</p>
-                    <p id="statUnverified" class="text-2xl font-bold text-red-500">0</p>
-                </div>
+                <button id="btnShareRecap" type="button" onclick="requestShareRecapAccess()"
+                    class="shrink-0 flex flex-col items-center justify-center gap-1 px-3 py-3 rounded-xl bg-blue-600 text-white shadow-md shadow-blue-200 hover:bg-blue-700 active:scale-95 transition"
+                    aria-label="Bagikan rekap dalam bentuk gambar">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16V4m0 0L8 8m4-4 4 4M5 12v7a1 1 0 001 1h12a1 1 0 001-1v-7"/>
+                    </svg>
+                    <span class="text-[9px] leading-tight font-bold whitespace-nowrap">Share Rekap</span>
+                </button>
             </div>
 
             <p class="text-sm text-slate-500 mt-1">Info - Hubungi Operator - 0823 9522 3314</p>
