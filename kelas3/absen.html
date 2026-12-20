@@ -33,7 +33,7 @@
     <button data-view="settings"><span class="nav-ico">⚙</span>Pengaturan Sekolah</button>
     <button data-view="backup"><span class="nav-ico">⛁</span>Backup & Restore</button>
   </nav>
-  <div class="side-bottom">● <strong>Penyimpanan lokal aktif</strong><br><span id="storage-status">Autosave siap digunakan</span><br><strong>e-Absensi v1.5 &copy Ihsan Syah</strong></div>
+  <div class="side-bottom">● <strong>Penyimpanan lokal aktif</strong><br> <span id="storage-status">Autosave siap digunakan</span> <br><strong>e-Absensi &copy Ihsan Syah</strong></div>
 </aside>
 <main class="main">
   <header class="topbar">
@@ -62,6 +62,9 @@ function hasMeaningfulLocalData(){
  }catch(_){return false}
 }
 const HAD_LOCAL_DATA_AT_STARTUP=hasMeaningfulLocalData();
+const GAS_CLOUD_LINK_KEY=STORAGE_KEY+'_cloud_linked';
+function isCloudLinkedOnThisDevice(){try{return localStorage.getItem(GAS_CLOUD_LINK_KEY)==='1'}catch(_){return false}}
+function markCloudLinkedOnThisDevice(){try{localStorage.setItem(GAS_CLOUD_LINK_KEY,'1')}catch(_){}}
 const MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const DAY_NAMES=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
 const STATUSES={H:{label:'Hadir',short:'H',cls:'status-H'},S:{label:'Sakit',short:'S',cls:'status-S'},I:{label:'Izin',short:'I',cls:'status-I'},A:{label:'Alpa',short:'A',cls:'status-A'},D:{label:'Dispensasi',short:'D',cls:'status-D'}};
@@ -190,8 +193,26 @@ function renderBackup(){const size=new Blob([JSON.stringify(app)]).size;return `
 <div class="panel" style="margin-top:15px"><h3 class="panel-title">Informasi Penyimpanan & Pemeliharaan</h3><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:15px"><div><div class="panel-desc">Status penyimpanan</div><b style="color:var(--green)">● LocalStorage Aktif</b></div><div><div class="panel-desc">Jumlah kelas</div><b>${app.classes.length} kelas</b></div><div><div class="panel-desc">Jumlah seluruh siswa</div><b>${app.classes.reduce((n,c)=>n+c.students.length,0)} siswa</b></div></div><div class="info-strip warning-strip" style="margin:16px 0 0"><span>!</span><div>Data hanya tersimpan pada browser dan perangkat yang sama. Menghapus data browser, mengganti perangkat, atau menggunakan mode privat dapat menghilangkan data. Lakukan backup berkala. Untuk perpindahan perangkat, backup JSON lalu restore pada perangkat tujuan.</div></div><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-danger" data-action="clear-all">⌫ Hapus Semua Data Lokal</button><button class="btn btn-danger" data-action="gas-clear-spreadsheet">▤ Hapus Semua Data Spreadsheet</button><div class="form-help" style="margin-top:8px">Hapus lokal hanya memengaruhi perangkat ini. Tombol di samping mengosongkan seluruh baris data pada lima sheet Spreadsheet (judul kolom tetap dipertahankan).</div></div></div>
 <section class="panel" style="margin-top:15px"><div class="panel-head"><div><h3 class="panel-title">☁ Sinkronisasi Google Spreadsheet (GAS)</h3><div class="panel-desc">Simpan salinan data aplikasi ke Google Sheets dan pulihkan dari server kapan saja.</div></div><span class="tag">Google Apps Script</span></div><div class="form-grid"><div class="form-group full"><label>URL Web App GAS</label><input class="field" style="width:100%" id="gas-url" placeholder="https://script.google.com/macros/s/AKfy.../exec" value="${esc(app.settings.gasUrl||'')}"></div><div class="form-group full"><label>Kunci akses / token (harus sama dengan GAS)</label><input class="field" style="width:100%" id="gas-token" type="password" placeholder="Masukkan token rahasia" value="${esc(app.settings.gasToken||'')}"></div></div><div style="margin-top:12px"><label class="check-pill"><input type="checkbox" id="gas-auto-sync" ${app.settings.gasAutoSync!==false?'checked':''}> Sinkronisasi otomatis setiap kali ada perubahan data</label><div class="form-help">Setiap perubahan pada pengaturan, data siswa, kalender akademik, dan absensi harian otomatis dikirim ke Spreadsheet. Saat pertama kali dibuka pada perangkat baru, masukkan URL Web App dan token satu kali; aplikasi lalu otomatis mengambil seluruh data dari Spreadsheet. Jika offline, data lokal tetap aman dan sinkronisasi dicoba kembali saat koneksi pulih.</div></div><div class="quick-actions" style="margin-top:13px"><button class="btn btn-primary" data-action="gas-save-config">Simpan Konfigurasi</button><button class="btn btn-green" data-action="gas-push">⇧ Kirim Data ke Spreadsheet</button><button class="btn" data-action="gas-pull">⇩ Ambil Data dari Spreadsheet</button></div><div class="info-strip" style="margin-top:13px"><span>i</span><div>Google Spreadsheet menjadi sumber data pusat. Perangkat baru akan otomatis memuat data setelah konfigurasi URL dan token diisi. Tombol Ambil Data tetap tersedia untuk pemuatan manual dan akan mengganti data lokal; backup JSON disarankan sebelum pemulihan.</div></div><div id="gas-status" class="panel-desc" style="margin-top:10px">${app.settings.gasLastSync?'Sinkronisasi terakhir: '+esc(app.settings.gasLastSync):'Belum pernah disinkronkan.'}</div></section>
 `}
-function gasConfig(){const url=document.getElementById('gas-url')?.value.trim()||app.settings.gasUrl||'',token=document.getElementById('gas-token')?.value.trim()||app.settings.gasToken||'';if(!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec/.test(url)){toast('URL Web App GAS tidak valid. Gunakan URL deployment berakhiran /exec.','error');return null}if(token.length<12){toast('Token minimal 12 karakter.','error');return null}app.settings.gasUrl=url;app.settings.gasToken=token;saveData();return {url,token}}
-function gasSaveConfig(){const c=gasConfig();if(c){app.settings.gasAutoSync=document.getElementById('gas-auto-sync')?.checked!==false;saveData();render();toast('Konfigurasi GAS disimpan. Sinkronisasi otomatis '+(app.settings.gasAutoSync?'aktif.':'nonaktif.'));if(!HAD_LOCAL_DATA_AT_STARTUP)autoPullOnFirstUse()}}
+function gasConfig(){const url=document.getElementById('gas-url')?.value.trim()||app.settings.gasUrl||'',token=document.getElementById('gas-token')?.value.trim()||app.settings.gasToken||'';if(!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec/.test(url)){toast('URL Web App GAS tidak valid. Gunakan URL deployment berakhiran /exec.','error');return null}if(token.length<12){toast('Token minimal 12 karakter.','error');return null}return {url,token}}
+function saveGasConfigLocally(c){
+ app.settings.gasUrl=c.url;app.settings.gasToken=c.token;
+ app.settings.gasAutoSync=document.getElementById('gas-auto-sync')?.checked!==false;
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(app))}catch(e){toast('Gagal menyimpan konfigurasi koneksi: '+e.message,'error')}
+}
+function gasSaveConfig(){
+ const c=gasConfig();if(!c)return;
+ const needsCloudPull=!isCloudLinkedOnThisDevice();
+ if(needsCloudPull)gasHydrationReady=false;
+ saveGasConfigLocally(c);
+ render();
+ if(needsCloudPull){
+  toast('Konfigurasi tersimpan di perangkat. Mengambil data dari Spreadsheet sebelum sinkronisasi diaktifkan…','info');
+  autoPullOnFirstUse();
+ }else{
+  gasHydrationReady=true;
+  toast('Konfigurasi GAS disimpan. Sinkronisasi otomatis '+(app.settings.gasAutoSync?'aktif.':'nonaktif.'));
+ }
+}
 function mergeSyncObjects(localValue,cloudValue){
  if(Array.isArray(localValue)&&Array.isArray(cloudValue)){
   if(localValue.every(x=>x&&typeof x==='object'&&x.id!==undefined)&&cloudValue.every(x=>x&&typeof x==='object'&&x.id!==undefined)){
@@ -231,22 +252,23 @@ async function gasTwoWaySync(){
  await gasPull(true,true,localSnapshot);
 }
 async function gasPush(){const c=gasConfig();if(!c)return;if(!await confirmAction('Kirim seluruh data lokal ke Spreadsheet? Data pada server akan ditimpa.'))return;try{gasSubmit(app,'manual')}catch(e){toast(e.message,'error')}}
-async function gasPull(silent=false,mergeMode=false,localSnapshot=null){
+async function gasPull(silent=false,mergeMode=false,localSnapshot=null,firstDevicePull=false){
  const c=gasConfig();if(!c)return false;
  clearTimeout(gasSyncTimer);gasSyncPending=false;
  if(!silent&&!await confirmAction('Ambil data dari Spreadsheet? Seluruh data lokal saat ini akan diganti. Buat backup terlebih dahulu.'))return false;
- if(silent){const st=document.getElementById('gas-status');if(st)st.textContent='Perangkat baru terdeteksi. Menarik data dari Google Spreadsheet terlebih dahulu; tidak mengirim data lokal kosong…';}
+ if(silent){const st=document.getElementById('gas-status');if(st)st.textContent='Pemuatan awal perangkat: menarik data Google Spreadsheet terlebih dahulu. Pengiriman data dikunci sampai pembacaan berhasil…';}
  const cb='gasCallback_'+Date.now()+'_'+Math.random().toString(16).slice(2);
  const script=document.createElement('script');let finished=false;
  const cleanup=()=>{delete window[cb];script.remove()};
  const finish=()=>{if(finished)return false;finished=true;cleanup();return true};
  window[cb]=(res)=>{
   if(!finish())return;
-  if(!res||!res.ok){gasFirstRunPullAttempted=false;if(HAD_LOCAL_DATA_AT_STARTUP)gasHydrationReady=true;const msg=res?.error||'Respons server tidak valid';const st=document.getElementById('gas-status');if(st)st.textContent='Gagal membaca Spreadsheet: '+msg;if(!silent)toast('Gagal mengambil data: '+msg,'error');return}
+  if(!res||!res.ok){gasFirstRunPullAttempted=false;if(isCloudLinkedOnThisDevice())gasHydrationReady=true;const msg=res?.error||'Respons server tidak valid';const st=document.getElementById('gas-status');if(st)st.textContent='Gagal membaca Spreadsheet: '+msg;if(!silent)toast('Gagal mengambil data: '+msg,'error');return}
   if(!res.data){
+   markCloudLinkedOnThisDevice();
    gasHydrationReady=true;
-   const st=document.getElementById('gas-status');if(st)st.textContent='Spreadsheet belum berisi data. Perangkat siap; data baru akan dikirim otomatis setelah dibuat.';
-   if(!silent)toast('Spreadsheet belum memiliki data.','warning');
+   const st=document.getElementById('gas-status');if(st)st.textContent='Spreadsheet berhasil dihubungi tetapi belum berisi data. Data lokal kosong tidak dikirim. Anda dapat mulai mengisi data pada aplikasi ini.';
+   if(!silent)toast('Spreadsheet belum memiliki data. Tidak ada data yang ditimpa.','warning');
    return;
   }
   if(!Array.isArray(res.data.classes)||!res.data.settings){gasFirstRunPullAttempted=false;const st=document.getElementById('gas-status');if(st)st.textContent='Struktur data dari Spreadsheet tidak valid.';if(!silent)toast('Struktur data dari Spreadsheet tidak valid.','error');return}
@@ -259,7 +281,7 @@ async function gasPull(silent=false,mergeMode=false,localSnapshot=null){
   if(!app.classes.length){gasHydrationReady=true;toast('Spreadsheet tidak memiliki daftar kelas yang valid.','error');return}
   if(!app.classes.some(x=>x.id===app.activeClassId))app.activeClassId=app.classes[0].id;
   gasHydrationReady=true;
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(app))}catch(e){toast('Data dimuat, tetapi penyimpanan lokal gagal: '+e.message,'error')}
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(app));markCloudLinkedOnThisDevice()}catch(e){gasHydrationReady=false;toast('Data dimuat, tetapi penyimpanan lokal gagal: '+e.message,'error')}
   render();
   const st=document.getElementById('gas-status');
   if(mergeMode){
@@ -271,16 +293,17 @@ async function gasPull(silent=false,mergeMode=false,localSnapshot=null){
    if(!silent)toast('Data berhasil dimuat dari Google Spreadsheet.','success');
   }
  };
- script.onerror=()=>{if(!finish())return;gasFirstRunPullAttempted=false;if(HAD_LOCAL_DATA_AT_STARTUP)gasHydrationReady=true;const st=document.getElementById('gas-status');if(st)st.textContent='Tidak dapat terhubung ke Spreadsheet. Periksa URL deployment, izin akses, dan koneksi internet.';if(!silent)toast('Tidak dapat terhubung. Periksa URL deployment, izin akses, dan koneksi internet.','error')};
+ script.onerror=()=>{if(!finish())return;gasFirstRunPullAttempted=false;if(isCloudLinkedOnThisDevice())gasHydrationReady=true;const st=document.getElementById('gas-status');if(st)st.textContent='Tidak dapat terhubung ke Spreadsheet. Periksa URL deployment, izin akses, dan koneksi internet.';if(!silent)toast('Tidak dapat terhubung. Periksa URL deployment, izin akses, dan koneksi internet.','error')};
  script.src=c.url+'?action=load&token='+encodeURIComponent(c.token)+'&callback='+cb+'&t='+Date.now();
  document.body.appendChild(script);
- setTimeout(()=>{if(!finished){finish();gasFirstRunPullAttempted=false;if(HAD_LOCAL_DATA_AT_STARTUP)gasHydrationReady=true;const st=document.getElementById('gas-status');if(st)st.textContent='Server tidak merespons. Periksa URL Web App GAS dan izin akses.';if(!silent)toast('Server tidak merespons. Periksa deployment GAS.','error')}},20000);
+ setTimeout(()=>{if(!finished){finish();gasFirstRunPullAttempted=false;if(isCloudLinkedOnThisDevice())gasHydrationReady=true;const st=document.getElementById('gas-status');if(st)st.textContent='Server tidak merespons. Periksa URL Web App GAS dan izin akses.';if(!silent)toast('Server tidak merespons. Periksa deployment GAS.','error')}},20000);
  return true;
 }
 async function autoPullOnFirstUse(){
- if(HAD_LOCAL_DATA_AT_STARTUP||gasFirstRunPullAttempted||!app.settings.gasUrl||!app.settings.gasToken)return;
+ if(isCloudLinkedOnThisDevice()||gasFirstRunPullAttempted||!app.settings.gasUrl||!app.settings.gasToken)return;
+ gasHydrationReady=false;
  gasFirstRunPullAttempted=true;
- await gasPull(true);
+ await gasPull(true,false,null,true);
 }
 async function gasClearSpreadsheet(){const c=gasConfig();if(!c)return;clearTimeout(gasSyncTimer);gasSyncPending=false;if(!await confirmAction('PERINGATAN: Seluruh isi data pada sheet Pengaturan, Kelas, Siswa, Absensi, dan Kalender akan dihapus. Baris judul kolom dipertahankan. Tindakan ini tidak dapat dibatalkan. Lanjutkan?'))return;const phrase=await askText('Ketik HAPUS SPREADSHEET untuk mengonfirmasi.','HAPUS SPREADSHEET');if(phrase!=='HAPUS SPREADSHEET'){toast('Pengosongan Spreadsheet dibatalkan.','warning');return}try{gasSubmit({},'clearSpreadsheet')}catch(e){toast('Gagal mengirim perintah: '+e.message,'error')}}
 function showModal(title,body,submitLabel='Simpan'){const box=document.getElementById('modalBox');box.innerHTML=`<div class="modal-head"><h3>${title}</h3><button class="close-x" data-action="close-modal">×</button></div><div class="modal-body">${body}</div><div class="modal-foot"><button class="btn" data-action="close-modal">Batal</button><button class="btn btn-primary" data-action="modal-submit">${submitLabel}</button></div>`;document.getElementById('modalBackdrop').classList.add('show')}
@@ -414,7 +437,7 @@ document.addEventListener('change',async e=>{
   if(/^set-(semesterStart|semesterEnd|dispensasiCounts)$/.test(t.id)||t.name==='weekday'){saveCalendarSettings();return}
   if(t.id==='set-adminPin'){const pin=t.value.trim();if(pin.length<4){toast('PIN minimal 4 karakter. PIN sebelumnya tetap digunakan.','warning');return}app.settings.adminPin=pin;saveData();toast('PIN administrator tersimpan dan tersinkron otomatis.');return}
   if(t.id==='calendarType'||t.id==='calendarNote'){calendarSave();return}
-  if(t.id==='gas-url'||t.id==='gas-token'||t.id==='gas-auto-sync'){const url=document.getElementById('gas-url')?.value.trim()||'',token=document.getElementById('gas-token')?.value.trim()||'';if(/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(url)&&token.length>=12){app.settings.gasUrl=url;app.settings.gasToken=token;app.settings.gasAutoSync=document.getElementById('gas-auto-sync')?.checked!==false;saveData();const st=document.getElementById('gas-status');if(st)st.textContent='Konfigurasi GAS tersimpan. Sinkronisasi otomatis '+(app.settings.gasAutoSync?'aktif.':'nonaktif.');if(!HAD_LOCAL_DATA_AT_STARTUP)autoPullOnFirstUse()}return}
+  if(t.id==='gas-url'||t.id==='gas-token'||t.id==='gas-auto-sync'){const url=document.getElementById('gas-url')?.value.trim()||'',token=document.getElementById('gas-token')?.value.trim()||'';if(/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(url)&&token.length>=12){const c={url,token};const needsCloudPull=!isCloudLinkedOnThisDevice();if(needsCloudPull)gasHydrationReady=false;saveGasConfigLocally(c);const st=document.getElementById('gas-status');if(st)st.textContent=needsCloudPull?'Konfigurasi tersimpan lokal. Menarik data Spreadsheet terlebih dahulu…':'Konfigurasi GAS tersimpan. Sinkronisasi otomatis '+(app.settings.gasAutoSync?'aktif.':'nonaktif.');if(needsCloudPull)autoPullOnFirstUse();else gasHydrationReady=true}return}
  if(t.id==='attendanceDate'){const chosen=t.value;if(!isEffectiveDate(chosen)){const next=nextEffectiveDate(chosen);if(next){window.attDate=next;delete draftStatuses[chosen];delete draftStatuses[next];render();toast('Tanggal '+fmtDate(chosen)+' bukan hari efektif. Absensi dilewati ke '+fmtDate(next)+'.','warning')}else{window.attDate=chosen;render();toast('Tidak ditemukan hari efektif berikutnya dalam periode semester.','warning')}}else{window.attDate=chosen;delete draftStatuses[chosen];render()}return}
  if(t.matches('[data-status-student]')){const ds=window.attDate||today();if(!isEffectiveDate(ds)){t.value='';toast('Absensi hanya dapat diisi pada hari efektif.','warning');return}const cls=activeClass();cls.attendance??={};const rec={...(cls.attendance[ds]||{})};if(STATUSES[t.value])rec[t.dataset.statusStudent]=t.value;else delete rec[t.dataset.statusStudent];if(Object.keys(rec).length)cls.attendance[ds]=rec;else delete cls.attendance[ds];draftStatuses[ds]={...rec};saveData();const total=students().length,filled=students().filter(st=>!!rec[st.id]).length;const badge=document.getElementById('attendanceSaveState');if(badge){badge.textContent=filled===total&&total?'Tersimpan otomatis · Lengkap':`Tersimpan otomatis · ${filled}/${total}`;badge.className='badge '+(filled===total&&total?'status-H':'status-S')}return}
  if(t.id==='studentSort'){filteredStudentRows();return}
@@ -440,14 +463,14 @@ window.addEventListener('message',e=>{if(e.data?.type!=='SDN_KAKATUA_GAS')return
 window.attDate=today();window.monthFilter=monthKey(today());window.monthStudentFilter='';window.historyStart=app.settings.semesterStart;window.historyEnd=app.settings.semesterEnd;
 if(!app.classes.some(c=>c.id===app.activeClassId))app.activeClassId=app.classes[0].id;
 render();
-if(HAD_LOCAL_DATA_AT_STARTUP){
+if(isCloudLinkedOnThisDevice()){
  gasHydrationReady=true;
  const st=document.getElementById('gas-status');
- if(st&&app.settings.gasUrl&&app.settings.gasToken)st.textContent='Data lokal siap. Perubahan berikutnya akan tersinkron otomatis ke Google Spreadsheet.';
+ if(st&&app.settings.gasUrl&&app.settings.gasToken)st.textContent='Perangkat ini sudah terhubung ke Spreadsheet. Perubahan akan tersinkron otomatis.';
 }else{
  gasHydrationReady=false;
  const st=document.getElementById('gas-status');
- if(st)st.textContent='Perangkat ini belum memiliki data aplikasi. Hubungkan URL Web App dan token GAS untuk MENARIK data dari Spreadsheet terlebih dahulu; data lokal kosong tidak akan dikirim ke cloud.';
+ if(st)st.textContent='Perangkat belum menyelesaikan pemuatan awal dari Spreadsheet. Masukkan URL Web App dan token GAS; aplikasi akan menarik data terlebih dahulu dan tidak mengirim data lokal sebelum berhasil.';
  if(app.settings.gasUrl&&app.settings.gasToken)autoPullOnFirstUse();
 }
 </script>
