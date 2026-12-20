@@ -33,7 +33,7 @@
     <button data-view="settings"><span class="nav-ico">⚙</span>Pengaturan Sekolah</button>
     <button data-view="backup"><span class="nav-ico">⛁</span>Backup & Restore</button>
   </nav>
-  <div class="side-bottom">● <strong>Penyimpanan lokal aktif</strong><br><span id="storage-status">Autosave siap digunakan</span><br><strong>Absen v1.4 &copy; Ihsan Syah</strong></div>
+  <div class="side-bottom">● <strong>Penyimpanan lokal aktif</strong><br><span id="storage-status">Autosave siap digunakan</span><br><strong>e-Absensi v1.5 &copy Ihsan Syah</strong></div>
 </aside>
 <main class="main">
   <header class="topbar">
@@ -56,7 +56,8 @@ function hasMeaningfulLocalData(){
  try{
   const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return false;
   const d=JSON.parse(raw);if(!d||!Array.isArray(d.classes)||!d.settings)return false;
-  if(d.settings.gasUrl&&d.settings.gasToken)return true;
+  // URL/token koneksi bukan bukti bahwa perangkat sudah memiliki data aplikasi.
+  // Perangkat baru yang hanya menyimpan kredensial tetap wajib menarik data cloud.
   return d.classes.some(c=>(c.students||[]).length>0||Object.keys(c.attendance||{}).length>0||Object.keys(c.calendar||{}).length>0||(c.name&&c.name!=='Kelas III'));
  }catch(_){return false}
 }
@@ -234,7 +235,7 @@ async function gasPull(silent=false,mergeMode=false,localSnapshot=null){
  const c=gasConfig();if(!c)return false;
  clearTimeout(gasSyncTimer);gasSyncPending=false;
  if(!silent&&!await confirmAction('Ambil data dari Spreadsheet? Seluruh data lokal saat ini akan diganti. Buat backup terlebih dahulu.'))return false;
- if(silent){const st=document.getElementById('gas-status');if(st)st.textContent='Perangkat baru terdeteksi. Mengambil data awal dari Google Spreadsheet…';}
+ if(silent){const st=document.getElementById('gas-status');if(st)st.textContent='Perangkat baru terdeteksi. Menarik data dari Google Spreadsheet terlebih dahulu; tidak mengirim data lokal kosong…';}
  const cb='gasCallback_'+Date.now()+'_'+Math.random().toString(16).slice(2);
  const script=document.createElement('script');let finished=false;
  const cleanup=()=>{delete window[cb];script.remove()};
@@ -446,7 +447,7 @@ if(HAD_LOCAL_DATA_AT_STARTUP){
 }else{
  gasHydrationReady=false;
  const st=document.getElementById('gas-status');
- if(st)st.textContent='Perangkat baru: buka Pengaturan Sekolah, isi URL Web App dan token GAS satu kali untuk memuat data Spreadsheet secara otomatis.';
+ if(st)st.textContent='Perangkat ini belum memiliki data aplikasi. Hubungkan URL Web App dan token GAS untuk MENARIK data dari Spreadsheet terlebih dahulu; data lokal kosong tidak akan dikirim ke cloud.';
  if(app.settings.gasUrl&&app.settings.gasToken)autoPullOnFirstUse();
 }
 </script>
