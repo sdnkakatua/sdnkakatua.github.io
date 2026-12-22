@@ -2126,7 +2126,17 @@ async function adminRequest(action, data = {}) {
               .date{text-align:right;margin:24px 20px 0;font-size:9pt}
               .empty{text-align:center;padding:24px;color:#64748b}
               @media print{button{display:none}}
-            </style></head><body>
+            </style>
+<style id="ezonasi-mobile-student-cards-full-width">
+  /* Pada HP, setiap kartu siswa memenuhi seluruh lebar area daftar */
+  @media (max-width: 700px) {
+    #studentListCard { width:100% !important; max-width:100% !important; box-sizing:border-box !important; }
+    #studentList { display:grid !important; grid-template-columns:minmax(0,1fr) !important; width:100% !important; padding:8px 10px !important; box-sizing:border-box !important; }
+    #studentList > li { display:block !important; width:100% !important; max-width:100% !important; min-width:0 !important; box-sizing:border-box !important; }
+    #studentList > li > div { width:100% !important; box-sizing:border-box !important; }
+  }
+</style>
+</head><body>
             <header class="kop"><div class="brand">DOKUMEN RESMI SEKOLAH</div><h1>${escaped(schoolName)}</h1>
             <p>REKAPITULASI VERIFIKASI TITIK KOORDINAT PESERTA DIDIK</p></header>
             <h2>DATA VERIFIKASI LOKASI RUMAH SISWA</h2>
