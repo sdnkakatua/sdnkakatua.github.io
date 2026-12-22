@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-    <title>E-Zonasi | Template Sekolah</title>
+    <title>E-Zonasi | &copy Ihsan Syah</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -23,14 +23,8 @@
       #dashboardSchoolTitle{font-size:clamp(1.45rem,3.5vw,2.15rem)!important;line-height:1.2;letter-spacing:-.035em;text-wrap:balance}
       #dashboardHeader p{font-size:clamp(.78rem,1.5vw,.95rem)!important;color:#64748b}
       #searchContainer{margin-bottom:18px!important}
-      #searchInput{min-height:52px;padding:14px 82px 14px 18px!important;border:1px solid #dbeafe!important;background:rgba(255,255,255,.92)!important;box-shadow:0 8px 24px rgba(30,64,175,.07)!important;border-radius:17px!important;font-size:15px;transition:.2s}
+      #searchInput{min-height:52px;padding:14px 52px 14px 18px!important;border:1px solid #dbeafe!important;background:rgba(255,255,255,.92)!important;box-shadow:0 8px 24px rgba(30,64,175,.07)!important;border-radius:17px!important;font-size:15px;transition:.2s}
       #searchInput:focus{box-shadow:0 0 0 4px rgba(59,130,246,.13),0 10px 25px rgba(30,64,175,.08)!important;border-color:#93c5fd!important}
-      #clearSearchBtn{position:absolute;right:48px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;display:none;align-items:center;justify-content:center;background:#eef2f7;color:#64748b;cursor:pointer;z-index:2;transition:background .18s,color .18s}
-      #clearSearchBtn:hover{background:#dbeafe;color:#1d4ed8}#clearSearchBtn.visible{display:flex}#clearSearchBtn svg{width:15px;height:15px}
-      #studentList .ez-status-icon{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%}
-      #studentList .ez-status-icon.is-done{background:#dcfce7;color:#15803d}
-      #studentList .ez-status-icon.is-pending{background:#fff7ed;color:#c2410c}
-      #studentList .ez-status-icon svg{width:15px;height:15px}
       #studentListCard{border:1px solid rgba(219,234,254,.9)!important;border-radius:22px!important;box-shadow:0 18px 48px rgba(15,23,42,.08)!important;background:rgba(255,255,255,.96)!important}
       #studentList{padding:5px 12px}
       #studentList>li{padding:14px 13px!important;border-radius:13px;min-height:56px;transition:background .18s ease,transform .18s ease}
@@ -124,7 +118,7 @@
       .ez-art-card{position:absolute;right:-8px;bottom:0;background:#fff;border:1px solid #ffffff80;border-radius:12px;padding:10px 14px;box-shadow:0 12px 25px #071b3b40;color:#52647d;font-size:9px}.ez-art-card span:not(.ez-art-dot){display:block}.ez-art-card strong{display:block;color:#183d75;font-size:10px;margin-top:3px}.ez-art-dot{display:inline-block;width:6px;height:6px;background:#18b981;border-radius:50%;margin-right:5px}
       #searchContainer.ez-search-section{max-width:none;margin:0 0 13px!important}.ez-section-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:14px}.ez-section-eyebrow{font-size:9px;font-weight:800;letter-spacing:.16em;color:#3b6cc0}.ez-section-heading h2{font-size:21px;font-weight:700;letter-spacing:-.035em;color:#1c3152;margin:3px 0}.ez-section-heading p{font-size:11px;color:#8290a4;margin:0}.ez-count-chip{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e4ebf4;border-radius:999px;padding:8px 12px;font-size:10px;font-weight:600;color:#63758d;white-space:nowrap}
       .ez-search-wrap{margin:0!important}.ez-search-wrap>div:last-child{right:18px!important;top:17px!important}.ez-search-wrap>div:last-child svg{width:19px;height:19px}
-      #searchInput{height:54px;min-height:54px;padding:14px 82px 14px 18px!important;border:1px solid #e2eaf4!important;border-radius:14px!important;background:#fff!important;box-shadow:0 5px 18px #183d7508!important;font-size:13px!important;color:#263b5c!important}
+      #searchInput{height:54px;min-height:54px;padding:14px 52px 14px 18px!important;border:1px solid #e2eaf4!important;border-radius:14px!important;background:#fff!important;box-shadow:0 5px 18px #183d7508!important;font-size:13px!important;color:#263b5c!important}
       #searchInput::placeholder{color:#9aa8ba}#searchInput:focus{border-color:#8fb4ed!important;box-shadow:0 0 0 4px #2458d315!important}
       #studentListCard.ez-student-card{max-width:none;border:1px solid #e6edf5!important;border-radius:19px!important;background:#fff!important;box-shadow:0 10px 30px #183d7508!important;overflow:hidden}
       .ez-list-card-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #edf1f6}.ez-list-card-head h3{font-size:13px;font-weight:700;color:#263b5c;margin:0}.ez-list-card-head p{font-size:10px;color:#96a2b3;margin:3px 0 0}.ez-list-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#eef4ff;color:#3869b9}.ez-list-icon svg{width:18px;height:18px}
@@ -501,11 +495,8 @@
 
     <section id="searchContainer" class="ez-search-section">
         <div class="relative ez-search-wrap">
-            <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Cari nama siswa..." 
-                class="w-full px-5 py-3 rounded-2xl border-none shadow-lg focus:ring-2 focus:ring-blue-500 outline-none text-gray-700" autocomplete="off">
-            <button type="button" id="clearSearchBtn" aria-label="Hapus pencarian" title="Hapus pencarian" onclick="clearStudentSearch()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-            </button>
+            <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="Cari nama siswa..." 
+                class="w-full px-5 py-3 rounded-2xl border-none shadow-lg focus:ring-2 focus:ring-blue-500 outline-none text-gray-700">
             <div class="absolute right-4 top-3.5 text-slate-400">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-width="2" stroke-linecap="round"></path></svg>
             </div>
@@ -689,8 +680,10 @@
             <span class="block text-xs text-emerald-100 mt-1">Pilih file dan import melalui popup</span>
           </button>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">
           <button type="button" onclick="exportSchoolPDF()" class="rounded-xl border border-blue-200 bg-white p-3 text-left text-sm font-semibold text-blue-700 shadow-sm hover:bg-blue-50"><span class="block text-lg">📄</span>Ekspor PDF</button>
+          <button type="button" onclick="exportSchoolExcel()" class="rounded-xl border border-emerald-200 bg-white p-3 text-left text-sm font-semibold text-emerald-700 shadow-sm hover:bg-emerald-50"><span class="block text-lg">📊</span>Ekspor Excel</button>
+          <button type="button" onclick="printVerificationReport()" class="rounded-xl border border-violet-200 bg-white p-3 text-left text-sm font-semibold text-violet-700 shadow-sm hover:bg-violet-50"><span class="block text-lg">🖨️</span>Cetak Laporan Verifikasi</button>
           <button type="button" onclick="downloadFullBackup()" class="rounded-xl border border-emerald-200 bg-white p-3 text-left text-sm font-semibold text-emerald-700 shadow-sm hover:bg-emerald-50"><span class="block text-lg">💾</span>Backup JSON</button>
           <button type="button" onclick="restoreFullBackup()" class="rounded-xl border border-amber-200 bg-white p-3 text-left text-sm font-semibold text-amber-700 shadow-sm hover:bg-amber-50"><span class="block text-lg">♻️</span>Pulihkan Backup</button>
           <button type="button" onclick="showActivityLogs()" class="rounded-xl border border-violet-200 bg-white p-3 text-left text-sm font-semibold text-violet-700 shadow-sm hover:bg-violet-50"><span class="block text-lg">🧾</span>Log Aktivitas</button>
@@ -1058,7 +1051,10 @@
             }
             
             if (data.length === 0) {
-                list.innerHTML = `<li class="p-8 text-center text-slate-400">Siswa tidak ditemukan</li>`;
+                const query = (document.getElementById('searchInput')?.value || '').trim();
+                list.innerHTML = query
+                  ? `<li class="p-8 text-center text-slate-500"><div class="text-2xl mb-2">🔎</div><b>Nama tidak ditemukan.</b><p class="text-sm mt-1">Periksa ejaan atau coba kata kunci lain.</p></li>`
+                  : `<li class="p-8 text-center text-slate-400">Belum ada data siswa.</li>`;
                 return;
             }
 
@@ -1115,8 +1111,8 @@
                     <div class="px-6 py-4 flex justify-between items-center">
                         <span class="font-medium ${isVerified ? 'line-through opacity-60' : 'text-slate-700'}">${item.nama}</span>
                         ${isVerified ? 
-                            `<span class="ez-status-icon is-done" role="img" aria-label="Sudah diverifikasi" title="Sudah diverifikasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>` : 
-                            `<span class="ez-status-icon is-pending" role="img" aria-label="Belum diverifikasi" title="Belum diverifikasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>`
+                            `<span class="bg-green-100 text-green-600 p-1.5 rounded-full"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg></span>` : 
+                            `<svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>`
                         }
                     </div>
                 `;
@@ -1126,20 +1122,9 @@
 
         // 3. Pencarian
         function handleSearch() {
-            const input = document.getElementById('searchInput');
-            const query = input.value.trim().toLowerCase();
-            const clearButton = document.getElementById('clearSearchBtn');
-            if (clearButton) clearButton.classList.toggle('visible', input.value.length > 0);
-            const filtered = allStudents.filter(s => String(s.nama || '').toLowerCase().includes(query));
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allStudents.filter(s => s.nama.toLowerCase().includes(query));
             renderList(filtered);
-        }
-
-        function clearStudentSearch() {
-            const input = document.getElementById('searchInput');
-            if (!input) return;
-            input.value = '';
-            handleSearch();
-            input.focus();
         }
 
         // 4. Logika Passcode (Modal 1)
@@ -2310,6 +2295,62 @@ async function adminRequest(action, data = {}) {
 </body></html>`);
             w.document.close();
         }
+        async function getVerificationRowsForExport(){
+            const result=await adminRequest('adminExportLocations',{token:adminToken});
+            if(!result||!Array.isArray(result.locations))throw new Error('Data Sheet1 tidak dapat dibaca.');
+            return result.locations;
+        }
+        function getVerificationExportMeta(){
+            const schoolName=(schoolSettings.schoolName||'Nama Sekolah').trim();
+            const headName=(schoolSettings.headName||'').trim();
+            const operatorName=(schoolSettings.operatorName||'').trim();
+            return {schoolName,headName,operatorName};
+        }
+        async function exportSchoolExcel(){
+            try{
+                Swal.fire({target:document.body,heightAuto:false,customClass:{container:'ez-admin-swal-container'},title:'Menyiapkan Excel...',text:'Mengambil data verifikasi dari Sheet1.',allowOutsideClick:false,didOpen:()=>Swal.showLoading()});
+                const rows=await getVerificationRowsForExport();
+                if(!window.XLSX)throw new Error('Komponen Excel belum tersedia. Periksa koneksi internet lalu coba kembali.');
+                const data=[['No.','Waktu Verifikasi','Nama Peserta Didik','Latitude','Longitude']];
+                rows.forEach((r,i)=>data.push([i+1,formatPdfDate(r[0]),String(r[1]||''),Number(r[2])||String(r[2]||''),Number(r[3])||String(r[3]||'')]));
+                const ws=XLSX.utils.aoa_to_sheet(data);
+                ws['!cols']=[{wch:7},{wch:25},{wch:34},{wch:18},{wch:18}];
+                ws['!autofilter']={ref:`A1:E${Math.max(1,data.length)}`};
+                const wb=XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb,ws,'Verifikasi Lokasi');
+                const meta=getVerificationExportMeta();
+                const info=XLSX.utils.aoa_to_sheet([
+                  ['LAPORAN VERIFIKASI LOKASI PESERTA DIDIK'],
+                  ['Nama Sekolah',meta.schoolName],
+                  ['Tanggal Ekspor',new Intl.DateTimeFormat('id-ID',{dateStyle:'long',timeStyle:'short'}).format(new Date())],
+                  ['Jumlah Data Verifikasi',rows.length],
+                  ['Catatan','Data koordinat bersumber dari Sheet1. Lindungi file ini karena memuat data lokasi rumah siswa.']
+                ]);
+                info['!cols']=[{wch:27},{wch:85}];
+                XLSX.utils.book_append_sheet(wb,info,'Informasi');
+                const safe=meta.schoolName.replace(/[^a-z0-9_-]+/gi,'_');
+                XLSX.writeFile(wb,`Laporan_Verifikasi_EZonasi_${safe}_${new Date().toISOString().slice(0,10)}.xlsx`);
+                Swal.close();
+                showToast('success','Ekspor Excel berhasil',`${rows.length} baris data verifikasi berhasil diekspor.`,6000);
+            }catch(e){
+                Swal.close();
+                showToast('error','Ekspor Excel gagal',e.message||'Terjadi kesalahan saat mengekspor Excel.');
+            }
+        }
+        async function printVerificationReport(){
+            try{
+                Swal.fire({target:document.body,heightAuto:false,customClass:{container:'ez-admin-swal-container'},title:'Menyiapkan laporan...',text:'Mengambil data verifikasi dari Sheet1.',allowOutsideClick:false,didOpen:()=>Swal.showLoading()});
+                const rows=await getVerificationRowsForExport();
+                const meta=getVerificationExportMeta();
+                Swal.close();
+                buildPdfPrintFallback(rows,meta.schoolName,meta.headName,meta.operatorName);
+                showToast('success','Laporan siap dicetak','Gunakan dialog cetak untuk mencetak atau menyimpan sebagai PDF.');
+            }catch(e){
+                Swal.close();
+                showToast('error','Gagal menyiapkan laporan',e.message||'Terjadi kesalahan saat menyiapkan laporan.');
+            }
+        }
+
         async function exportSchoolPDF(){
             try{
                 Swal.fire({target:document.body,heightAuto:false,customClass:{container:'ez-admin-swal-container'},title:'Menyiapkan PDF...',text:'Mengambil data dari Sheet1.',allowOutsideClick:false,didOpen:()=>Swal.showLoading()});
