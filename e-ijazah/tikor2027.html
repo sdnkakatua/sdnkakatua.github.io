@@ -106,7 +106,7 @@
       .ez-topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e6edf6}
       .ez-brand{display:flex;align-items:center;gap:12px}.ez-brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#2458d3,#173d91);display:grid;place-items:center;color:white;box-shadow:0 8px 18px #2458d333}.ez-brand-mark svg{width:23px;height:23px}
       .ez-brand-name{display:block;font-size:14px;font-weight:800;letter-spacing:.13em;color:#16345f}.ez-brand-caption{display:block;font-size:10px;color:#8290a5;letter-spacing:.02em;margin-top:1px}
-      .ez-secure-pill{display:flex;align-items:center;gap:8px;border:1px solid #dce8f8;background:#fff;padding:9px 13px;border-radius:999px;color:#49617f;font-size:11px;font-weight:600}.ez-secure-pill span,.ez-count-dot{width:7px;height:7px;background:#20b879;border-radius:50%;box-shadow:0 0 0 3px #20b87920}
+      .ez-secure-pill{display:flex;align-items:center;gap:8px;border:1px solid transparent;background:transparent;padding:9px 4px;border-radius:999px;color:#49617f;font-size:11px;font-weight:700;white-space:nowrap;transition:all .2s ease}.ez-secure-pill .ez-connection-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 3px #f59e0b25;transition:background .2s,box-shadow .2s}.ez-secure-pill[data-status="online"]{border-color:transparent;background:transparent;color:#15803d}.ez-secure-pill[data-status="online"] .ez-connection-dot{background:#16a34a;box-shadow:0 0 0 3px #16a34a25}.ez-secure-pill[data-status="offline"]{border-color:transparent;background:transparent;color:#b91c1c}.ez-secure-pill[data-status="offline"] .ez-connection-dot{background:#dc2626;box-shadow:0 0 0 3px #dc262625}.ez-secure-pill[data-status="syncing"]{border-color:transparent;background:transparent;color:#1d4ed8}.ez-secure-pill[data-status="syncing"] .ez-connection-dot{background:#2563eb;box-shadow:0 0 0 3px #2563eb25;animation:ezConnectionPulse 1s ease-in-out infinite}@keyframes ezConnectionPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.72)}}.ez-count-dot{width:7px;height:7px;background:#20b879;border-radius:50%;box-shadow:0 0 0 3px #20b87920}
       #dashboardHeader.ez-hero{max-width:none;margin:28px 0 30px;padding:clamp(26px,5vw,48px)!important;min-height:250px;border-radius:26px;background:linear-gradient(115deg,#102d5b 0%,#17468e 58%,#2467bd 100%);display:flex;align-items:center;justify-content:space-between;text-align:left;position:relative;overflow:hidden;box-shadow:0 20px 45px #173d911c}
       .ez-hero:before{content:"";position:absolute;width:420px;height:420px;border:1px solid #ffffff17;border-radius:50%;right:5%;top:-260px}.ez-hero:after{content:"";position:absolute;width:330px;height:330px;border:1px solid #ffffff12;border-radius:50%;right:14%;bottom:-260px}
       .ez-hero-copy{position:relative;z-index:2;max-width:620px}.ez-kicker{display:inline-flex;padding:6px 10px;border:1px solid #ffffff30;border-radius:7px;background:#ffffff12;color:#d9eaff;font-size:9px;font-weight:700;letter-spacing:.16em}
@@ -303,10 +303,11 @@
   .ez-hero-logo svg{width:22px;height:22px}
   .ez-hero-toolbar .ez-topbar-actions{display:flex;align-items:center;gap:9px}
   .ez-hero-toolbar .ez-secure-pill{
-    border-color:#ffffff45;background:#ffffff16;color:#f4f8ff;
-    padding:8px 12px;font-size:10px;backdrop-filter:blur(8px);
+    border-color:transparent;background:transparent;color:inherit;
+    padding:8px 4px;font-size:10px;backdrop-filter:none;
   }
-  .ez-hero-toolbar .ez-secure-pill span{background:#54e0a5;box-shadow:0 0 0 3px #54e0a52a}
+  .ez-hero-toolbar .ez-secure-pill .ez-connection-dot{background:currentColor;box-shadow:0 0 0 3px currentColor22}
+  .ez-hero-toolbar .ez-secure-pill #connectionStatusText{background:transparent;box-shadow:none}
   .ez-hero-toolbar .ez-admin-icon{
     width:36px;height:36px;border-color:#ffffff55;
     background:#ffffff18;color:#fff;box-shadow:none;
@@ -383,6 +384,67 @@
       }
     </style>
 
+<style id="ezonasi-black-card-outline">
+  /* Outline hitam konsisten untuk seluruh kartu utama dan kartu statistik */
+  #studentListCard,
+  .ez-footer-inner,
+  #adminPanel .rounded-2xl:not(button),
+  #adminPanel .rounded-xl.bg-white:not(button),
+  #adminPanel #adminStudentTable > div,
+  .ez-stats-card .ez-stat-item {
+    border: 1.5px solid #111827 !important;
+  }
+  /* Setiap baris peserta didik juga tampil sebagai kartu ber-outline */
+  #studentList > li {
+    border: 1.5px solid #111827 !important;
+    border-radius: 12px !important;
+  }
+  #studentList > li:not(:first-child) { border-top: 1.5px solid #111827 !important; }
+
+<style id="ezonasi-admin-student-dashboard-cards">
+  /* Daftar siswa ADMIN mengikuti gaya kartu pada dashboard utama */
+  #adminPanel .rounded-2xl:has(#adminStudentTable){
+    padding:20px!important;
+    border:1.5px solid #111827!important;
+    border-radius:22px!important;
+    background:rgba(255,255,255,.97)!important;
+    box-shadow:0 16px 38px rgba(15,23,42,.075)!important;
+  }
+  #adminPanel .rounded-2xl:has(#adminStudentTable)>div:first-child{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:2px 2px 14px;margin-bottom:14px!important;
+    border-bottom:1px solid #e8eef6;
+  }
+  #adminPanel #adminStudentTable{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px!important;border:0!important;
+  }
+  #adminPanel #adminStudentTable>div{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    min-width:0;padding:13px 14px!important;
+    border:1.5px solid #111827!important;border-radius:14px!important;
+    background:linear-gradient(145deg,#fff 0%,#f8fbff 100%)!important;
+    box-shadow:0 5px 15px rgba(30,64,110,.055)!important;
+    transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+  }
+  #adminPanel #adminStudentTable>div:hover{
+    transform:translateY(-2px);background:#f3f8ff!important;
+    box-shadow:0 9px 20px rgba(30,64,110,.10)!important;
+  }
+  #adminPanel #adminStudentTable>div>div:first-child{min-width:0;flex:1}
+  #adminPanel #adminStudentTable p:first-child{font-size:12px!important;font-weight:700!important;color:#1e3558!important;line-height:1.45}
+  #adminPanel #adminStudentTable p:nth-child(2){font-size:10px!important;color:#8290a4!important;margin-top:3px}
+  #adminPanel #adminStudentTable>div>div:last-child{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  #adminPanel #adminStudentTable button{min-width:0!important;padding:8px 11px!important;border-radius:10px!important;font-size:10px!important;font-weight:700!important;box-shadow:0 3px 8px rgba(15,23,42,.07)}
+  #adminPanel #adminSearch{border:1px solid #dbe5f1!important;background:#f8fafc!important;border-radius:14px!important;min-height:46px;padding:11px 14px!important}
+  #adminPanel #adminSearch:focus{background:#fff!important;border-color:#93b4ed!important}
+  @media(max-width:700px){
+    #adminPanel .rounded-2xl:has(#adminStudentTable){padding:15px!important;border-radius:19px!important}
+    #adminPanel #adminStudentTable{grid-template-columns:1fr;gap:9px!important}
+    #adminPanel #adminStudentTable>div{padding:12px!important;align-items:center!important}
+  }
+</style>
+</style>
 </head>
 <body class="bg-gradient-to-br from-slate-50 to-blue-100 min-h-screen p-4 pb-10">
 
@@ -400,7 +462,7 @@
           <span class="ez-kicker">PENERIMAAN MURID BARU</span>
           </div>
           <div class="ez-topbar-actions">
-            <div class="ez-secure-pill"><span></span> Portal Verifikasi Resmi</div>
+            <div class="ez-secure-pill" id="connectionStatus" data-status="syncing" role="status" aria-live="polite" title="Status koneksi dan sinkronisasi data"><span class="ez-connection-dot"></span><span id="connectionStatusText">MENYINKRONKAN</span></div>
             <button type="button" onclick="openAdminLogin()" class="ez-admin-icon" title="Login Administrator" aria-label="Login Administrator">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/>
@@ -736,7 +798,7 @@
         }
 
         // --- ⚠️ GANTI URL INI DENGAN URL APPS SCRIPT ANDA ⚠️ ---
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyL8-N5kbToT6YvglKDxqOYoN1HFnlvxAvQ5a2ZIPduukZgI2lhxfuyX6mh87pkhrUQDg/exec'; 
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbytBWFCRpl0cKEOpZa5AUXZ474WUBsn9OjNAQlkEXQmH4t4tHB7Bi9JRlHBIz61YNDotQ/exec'; 
         
         let allStudents = [];
         let targetStudent = null; 
@@ -850,26 +912,89 @@
         if (!deadlineExpired) deadlineTimer = setInterval(updateDeadlineCountdown, 1000);
 
 
-        // 1. Ambil Data dari Spreadsheet
-        async function loadData() {
+        // Cache lokal untuk daftar publik (hanya nama + status, TANPA passcode).
+        // Strategi: tampilkan cache seketika, lalu sinkronkan ke Apps Script di latar belakang.
+        const EZ_CACHE_KEYS = { roster:'ezonasi_public_roster_v2', settings:'ezonasi_school_settings_v1' };
+        function readLocalCache(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                return parsed && parsed.version === 1 ? parsed : null;
+            } catch (_) { return null; }
+        }
+        function writeLocalCache(key, value) {
+            try { localStorage.setItem(key, JSON.stringify({version:1, savedAt:Date.now(), data:value})); return true; }
+            catch (e) { console.warn('Cache lokal tidak dapat disimpan:', e); return false; }
+        }
+        function normalizeVerificationStatus(value) {
+            return value === true || value === 1 || ['true','1','yes','ya','sudah','verified'].includes(String(value ?? '').trim().toLowerCase());
+        }
+        function normalizePublicRoster(rows) {
+            if (!Array.isArray(rows)) throw new Error('Respons Apps Script bukan daftar siswa.');
+            return rows.filter(x => x && String(x.nama || '').trim()).map(x => ({
+                nama:String(x.nama).trim(),
+                sudahVerifikasi:normalizeVerificationStatus(x.sudahVerifikasi)
+            }));
+        }
+        function displayPublicRoster(rows) {
+            allStudents = normalizePublicRoster(rows);
+            renderList(allStudents);
+            updateStatistics(allStudents);
+        }
+        function setConnectionStatus(status) {
+            const pill = document.getElementById('connectionStatus');
+            const label = document.getElementById('connectionStatusText');
+            if (!pill || !label) return;
+            const states = { online:'ONLINE', offline:'OFFLINE', syncing:'MENYINKRONKAN' };
+            pill.dataset.status = states[status] ? status : 'offline';
+            label.textContent = states[status] || 'OFFLINE';
+            pill.title = status === 'online' ? 'Terhubung ke server; data berhasil disinkronkan.' : status === 'syncing' ? 'Sedang mengambil data terbaru dari server.' : 'Tidak dapat terhubung ke server; menggunakan data lokal jika tersedia.';
+        }
+        let ezRosterSyncInFlight = false;
+        async function loadData(options = {}) {
+            const cached = readLocalCache(EZ_CACHE_KEYS.roster);
+            let hasCache = false;
+            if (cached && Array.isArray(cached.data)) {
+                try { displayPublicRoster(cached.data); hasCache = true; }
+                catch (_) { try { localStorage.removeItem(EZ_CACHE_KEYS.roster); } catch (e) {} }
+            }
+            // Jika cache tersedia, pengguna langsung melihat daftar tanpa menunggu jaringan.
+            // Permintaan server tetap berjalan untuk memperbarui cache secara diam-diam.
+            if (!navigator.onLine) {
+                setConnectionStatus('offline');
+                return {source:hasCache ? 'local-cache' : 'none', count:allStudents.length, offline:true};
+            }
+            if (ezRosterSyncInFlight) return {source:hasCache ? 'local-cache' : 'syncing', count:allStudents.length};
+            ezRosterSyncInFlight = true;
+            setConnectionStatus('syncing');
             try {
                 assertSchoolEndpointConfigured();
-                const response = await fetch(SCRIPT_URL);
+                const response = await fetch(SCRIPT_URL, {method:'GET', cache:'no-store'});
                 if(!response.ok) throw new Error(`Server Apps Script merespons HTTP ${response.status}.`);
-                const payload = await response.json();
-                if(!Array.isArray(payload)) throw new Error('Respons Apps Script bukan daftar siswa. Periksa deployment dan fungsi doGet().');
-                allStudents = payload;
-                renderList(allStudents);
-                
-                // PANGGIL FUNGSI STATISTIK DI SINI
-                updateStatistics(allStudents); 
-                
+                const payload = normalizePublicRoster(await response.json());
+                writeLocalCache(EZ_CACHE_KEYS.roster, payload);
+                displayPublicRoster(payload);
+                setConnectionStatus('online');
+                return {source:'server', count:payload.length};
             } catch (e) {
-                document.getElementById('studentList').innerHTML = `<li class="p-8 text-center text-rose-600"><div class="text-2xl mb-2">!</div><b>Data belum dapat dimuat</b><p class="text-xs text-slate-500 mt-1">Periksa koneksi dan konfigurasi URL aplikasi.</p></li>`;
+                setConnectionStatus('offline');
+                if (hasCache) {
+                    console.warn('Sinkronisasi roster tertunda; menggunakan cache lokal:', e.message);
+                    return {source:'local-cache', count:allStudents.length, offline:true};
+                }
+                document.getElementById('studentList').innerHTML = `<li class="p-8 text-center text-rose-600"><div class="text-2xl mb-2">!</div><b>Data belum dapat dimuat</b><p class="text-xs text-slate-500 mt-1">Belum ada cache lokal. Periksa koneksi dan konfigurasi URL aplikasi.</p></li>`;
                 showToast('error','Gagal memuat data',e.message||'Periksa koneksi dan URL Apps Script.');
                 await showSpreadsheetConnectionHelp(e);
+                return {source:'none', error:e};
+            } finally {
+                ezRosterSyncInFlight = false;
             }
         }
+        // Perubahan jaringan langsung memperbarui indikator. Saat koneksi pulih,
+        // ambil data terbaru kembali tanpa mengganggu tampilan cache yang sudah ada.
+        window.addEventListener('offline', () => setConnectionStatus('offline'));
+        window.addEventListener('online', () => { setConnectionStatus('syncing'); loadData(); });
         // 2. Tampilkan Daftar Siswa
         function renderList(data) {
             const list = document.getElementById('studentList');
@@ -884,9 +1009,18 @@
                 return;
             }
 
-            data.forEach(item => {
+            // Urutkan kartu: BELUM verifikasi terlebih dahulu, lalu SUDAH verifikasi.
+            // Nama di dalam setiap kelompok diurutkan alfabetis A-Z.
+            const sortedStudents = [...data].sort((a, b) => {
+                const aVerified = a.sudahVerifikasi === true || String(a.sudahVerifikasi).toLowerCase() === 'true';
+                const bVerified = b.sudahVerifikasi === true || String(b.sudahVerifikasi).toLowerCase() === 'true';
+                if (aVerified !== bVerified) return aVerified ? 1 : -1;
+                return String(a.nama || '').localeCompare(String(b.nama || ''), 'id', { sensitivity: 'base' });
+            });
+
+            sortedStudents.forEach(item => {
                 const li = document.createElement('li');
-                const isVerified = item.sudahVerifikasi;
+                const isVerified = item.sudahVerifikasi === true || String(item.sudahVerifikasi).toLowerCase() === 'true';
                 
                 li.className = `transition ${isVerified ? 'verified' : 'hover:bg-blue-50 cursor-pointer'}`;
                 
@@ -1131,6 +1265,9 @@ function closeInfoModal() {
                     throw new Error(saveResult.message || 'Server menolak penyimpanan koordinat.');
                 }
                 verificationToken = null;
+                const updatedRoster = allStudents.map(s => s.nama === currentStudent ? {...s, sudahVerifikasi:true} : s);
+                writeLocalCache(EZ_CACHE_KEYS.roster, updatedRoster);
+                displayPublicRoster(updatedRoster);
 
                 showToast('success','Verifikasi berhasil disimpan',`Koordinat rumah ${currentStudent} berhasil dikirim.`);
 
@@ -1158,7 +1295,7 @@ window.onload = () => {
         function updateStatistics(data) {
             const total = data.length;
             // Filter siswa yang properti sudahVerifikasi-nya bernilai true
-            const verified = data.filter(student => student.sudahVerifikasi).length;
+            const verified = data.filter(student => normalizeVerificationStatus(student.sudahVerifikasi)).length;
             const unverified = total - verified;
 
             // Masukkan angka ke dalam elemen HTML
@@ -1405,9 +1542,23 @@ window.onload = () => {
 
         // ---------------- ADMIN: autentikasi dan pengelolaan DataSiswa ----------------
         async function loadSchoolSettings(){
+            const cached=readLocalCache(EZ_CACHE_KEYS.settings);
+            if(cached && cached.data && typeof cached.data==='object'){
+                schoolSettings={...schoolSettings,...cached.data};
+                applySchoolSettings();
+            }
             try{
-                assertSchoolEndpointConfigured();const result=await adminRequest('getSchoolSettings',{});if(result&&result.settings)schoolSettings={...schoolSettings,...result.settings};applySchoolSettings();}
-            catch(e){console.warn('Pengaturan sekolah belum dapat dimuat:',e.message);await showSpreadsheetConnectionHelp(e);}
+                assertSchoolEndpointConfigured();
+                const result=await adminRequest('getSchoolSettings',{});
+                if(result&&result.settings){
+                    schoolSettings={...schoolSettings,...result.settings};
+                    writeLocalCache(EZ_CACHE_KEYS.settings, schoolSettings);
+                    applySchoolSettings();
+                }
+            } catch(e) {
+                console.warn('Sinkronisasi pengaturan tertunda; menggunakan cache lokal/default:',e.message);
+                if(!cached) await showSpreadsheetConnectionHelp(e);
+            }
         }
         function applySchoolSettings(){
             const name=(schoolSettings.schoolName||'Nama Sekolah').trim(), title=`E-Zonasi ${name}`;
@@ -1570,7 +1721,7 @@ async function adminRequest(action, data = {}) {
             document.getElementById('adminStudentCount').textContent=`${adminStudents.length} siswa`;
             const box=document.getElementById('adminStudentTable');
             if(!rows.length){box.innerHTML='<p class="py-6 text-center text-sm text-slate-400">Tidak ada data siswa.</p>';return;}
-            box.innerHTML=rows.map(s=>`<div class="flex items-center justify-between gap-3 py-3"><div class="min-w-0"><p class="font-semibold text-sm text-slate-800 break-words">${escapeAdminText(s.nama)}</p><p class="text-xs text-slate-400">Passcode: ${escapeAdminText(s.passcode)}</p></div><div class="flex shrink-0 gap-2"><button onclick="editAdminStudent('${encodeURIComponent(s.nama)}')" class="rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-700">Edit</button><button onclick="deleteAdminStudent('${encodeURIComponent(s.nama)}')" class="rounded-lg bg-red-100 px-3 py-2 text-xs font-semibold text-red-700">Hapus</button></div></div>`).join('');
+            box.innerHTML=rows.map(s=>`<div class="flex flex-wrap items-center justify-between gap-3 py-3"><div class="min-w-0 flex-1"><p class="font-semibold text-sm text-slate-800 break-words">${escapeAdminText(s.nama)}</p><p class="text-xs text-slate-400">Passcode: ${escapeAdminText(s.passcode)}</p></div><div class="flex flex-wrap shrink-0 gap-2"><button onclick="editAdminStudent('${encodeURIComponent(s.nama)}')" class="rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-700">Edit</button><button onclick="clearStudentLocationHistory('${encodeURIComponent(s.nama)}')" class="rounded-lg bg-orange-100 px-3 py-2 text-xs font-semibold text-orange-700">Hapus Riwayat Koordinat</button><button onclick="deleteAdminStudent('${encodeURIComponent(s.nama)}')" class="rounded-lg bg-red-100 px-3 py-2 text-xs font-semibold text-red-700">Hapus Siswa</button></div></div>`).join('');
         }
         function resetAdminForm(){}
         async function openAddStudentPopup(){
@@ -1626,6 +1777,20 @@ async function adminRequest(action, data = {}) {
             }catch(e){showToast('error','Gagal menyimpan data',e.message||'Silakan coba kembali.');}
         }
         async function deleteAdminStudent(encodedName){const nama=decodeURIComponent(encodedName);const ok=await Swal.fire({title:'Hapus siswa?',text:`Data ${nama} akan dihapus dari DataSiswa. Riwayat koordinat tidak ikut dihapus.`,icon:'warning',showCancelButton:true,confirmButtonText:'Ya, hapus',cancelButtonText:'Batal',confirmButtonColor:'#dc2626'});if(!ok.isConfirmed)return;try{await adminRequest('adminDelete',{token:adminToken,nama});await loadAdminStudents();await loadData();showToast('success','Siswa dihapus',`${nama} berhasil dihapus dari daftar siswa.`);}catch(e){showToast('error','Gagal menghapus siswa',e.message||'Silakan coba kembali.');}}
+        async function clearStudentLocationHistory(encodedName){
+            const nama=decodeURIComponent(encodedName);
+            const ok=await Swal.fire({
+                title:'Hapus riwayat koordinat?',
+                html:`Seluruh riwayat titik koordinat milik <b>${escapeAdminText(nama)}</b> pada Sheet1 akan dihapus. Data siswa dan passcode tetap aman. Tindakan ini tidak dapat dibatalkan.`,
+                icon:'warning',showCancelButton:true,confirmButtonText:'Ya, hapus riwayat',cancelButtonText:'Batal',confirmButtonColor:'#ea580c'
+            });
+            if(!ok.isConfirmed)return;
+            try{
+                const result=await adminRequest('adminDeleteLocationHistory',{token:adminToken,nama});
+                await loadData();
+                showToast('success','Riwayat koordinat dihapus',`${nama}: ${Number(result.deleted||0)} catatan koordinat dihapus. Data siswa tetap tersimpan.`);
+            }catch(e){showToast('error','Gagal menghapus riwayat',e.message||'Silakan coba kembali.');}
+        }
 
         async function resetAllData(){
             const result = await Swal.fire({
@@ -1811,6 +1976,21 @@ async function adminRequest(action, data = {}) {
     .ez-stats-card .ez-stat-label{font-size:8px!important;letter-spacing:0!important}
     .ez-stats-card .ez-stat-item strong{font-size:19px!important}
     .ez-stats-card .ez-share-button{grid-column:1/-1;min-height:42px;padding:10px 14px!important}
+  }
+</style>
+
+
+<style id="ez-student-card-narrower">
+  /* Perkecil lebar setiap kartu nama siswa tanpa mengubah kartu induk */
+  #studentList{
+    grid-template-columns:repeat(auto-fill,minmax(190px,230px))!important;
+    justify-content:center!important;
+    gap:8px 12px!important;
+  }
+  #studentList>li{width:100%!important;max-width:230px!important;}
+  @media(max-width:700px){
+    #studentList{grid-template-columns:repeat(auto-fill,minmax(180px, min(100%, 300px)))!important;justify-content:center!important;}
+    #studentList>li{max-width:300px!important;justify-self:center!important;}
   }
 </style>
 
@@ -2044,6 +2224,21 @@ async function adminRequest(action, data = {}) {
     .ez-stats-card .ez-stat-label{font-size:8px!important;letter-spacing:0!important}
     .ez-stats-card .ez-stat-item strong{font-size:19px!important}
     .ez-stats-card .ez-share-button{grid-column:1/-1;min-height:42px;padding:10px 14px!important}
+  }
+</style>
+
+
+<style id="ez-student-card-narrower">
+  /* Perkecil lebar setiap kartu nama siswa tanpa mengubah kartu induk */
+  #studentList{
+    grid-template-columns:repeat(auto-fill,minmax(190px,230px))!important;
+    justify-content:center!important;
+    gap:8px 12px!important;
+  }
+  #studentList>li{width:100%!important;max-width:230px!important;}
+  @media(max-width:700px){
+    #studentList{grid-template-columns:repeat(auto-fill,minmax(180px, min(100%, 300px)))!important;justify-content:center!important;}
+    #studentList>li{max-width:300px!important;justify-self:center!important;}
   }
 </style>
 
