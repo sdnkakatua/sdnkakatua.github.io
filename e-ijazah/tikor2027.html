@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-    <title>E-Zonasi | &copy Ihsan Syah</title>
+    <title>E-Zonasi | Template Sekolah</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -671,6 +671,16 @@
           </button>
         </div></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <button type="button" onclick="openVerificationCenter()" class="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-left shadow-sm transition hover:bg-indigo-100">
+            <span class="block text-lg font-bold text-indigo-800">🧭 Pusat Pemeriksaan Verifikasi</span>
+            <span class="block text-xs text-indigo-700 mt-1">Pantau seluruh siswa, status, kelengkapan, dan tindak lanjut dalam satu halaman.</span>
+          </button>
+          <button type="button" onclick="openStudentDistributionMap()" class="rounded-2xl border border-teal-200 bg-teal-50 p-4 text-left shadow-sm transition hover:bg-teal-100">
+            <span class="block text-lg font-bold text-teal-800">🗺️ Peta Persebaran Siswa</span>
+            <span class="block text-xs text-teal-700 mt-1">Lihat titik koordinat seluruh siswa yang sudah diverifikasi.</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <button onclick="openAddStudentPopup()" class="rounded-2xl bg-blue-600 hover:bg-blue-700 p-4 text-left text-white shadow-sm transition">
             <span class="block text-lg font-bold">＋ Tambah Siswa</span>
             <span class="block text-xs text-blue-100 mt-1">Buka formulir tambah data melalui popup</span>
@@ -700,6 +710,50 @@
         <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-100"><div class="flex items-center justify-between gap-2 mb-3"><h3 class="font-bold text-slate-800">Daftar Siswa</h3><span id="adminStudentCount" class="text-xs text-slate-500"></span></div><input id="adminSearch" oninput="renderAdminStudents()" placeholder="Cari nama siswa..." class="w-full rounded-xl border border-slate-200 px-3 py-2 mb-3 outline-none focus:ring-2 focus:ring-blue-500"><div id="adminStudentTable" class="divide-y divide-slate-100"></div></div>
       </div>
     </div>
+
+    <!-- Pusat Pemeriksaan Verifikasi -->
+    <section id="verificationCenterPanel" class="fixed inset-0 z-[100010] hidden overflow-y-auto bg-slate-50">
+      <div class="mx-auto max-w-7xl p-4 sm:p-6">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <div><p class="text-xs font-bold uppercase tracking-wider text-indigo-600">E-Zonasi • Monitoring</p><h2 class="text-2xl font-extrabold text-slate-800">Pusat Pemeriksaan Verifikasi</h2><p class="text-sm text-slate-500 mt-1">Ringkasan kondisi dan daftar tindak lanjut seluruh peserta didik.</p></div>
+          <button type="button" onclick="closeAdminFeaturePanels()" class="rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white">← Kembali</button>
+        </div>
+        <div id="verificationSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4"></div>
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm mb-4">
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_220px] gap-3">
+            <input id="verificationCenterSearch" oninput="renderVerificationCenter()" placeholder="Cari nama siswa..." class="w-full rounded-xl border border-slate-200 px-3 py-3 outline-none focus:ring-2 focus:ring-indigo-500">
+            <select id="verificationCenterFilter" onchange="renderVerificationCenter()" class="w-full rounded-xl border border-slate-200 px-3 py-3 bg-white">
+              <option value="all">Semua status</option><option value="verified">Sudah verifikasi</option><option value="unverified">Belum verifikasi</option><option value="review">Perlu pemeriksaan</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-3"><span id="verificationCenterCount" class="text-xs text-slate-500"></span><button onclick="loadVerificationOverview(true)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">↻ Muat ulang data</button></div>
+        </div>
+        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto"><table class="w-full text-sm min-w-[720px]"><thead class="bg-slate-100 text-slate-600"><tr><th class="p-3 text-left">No.</th><th class="p-3 text-left">Nama Peserta Didik</th><th class="p-3 text-left">Status</th><th class="p-3 text-left">Waktu Verifikasi</th><th class="p-3 text-left">Koordinat</th><th class="p-3 text-left">Tindakan</th></tr></thead><tbody id="verificationCenterTable" class="divide-y divide-slate-100"><tr><td colspan="6" class="p-6 text-center text-slate-400">Memuat data...</td></tr></tbody></table></div>
+        </div>
+        <p class="text-xs text-slate-400 mt-3">Catatan: titik GPS merupakan data lokasi perangkat saat verifikasi, bukan bukti otomatis alamat domisili.</p>
+      </div>
+    </section>
+
+    <!-- Peta Persebaran Seluruh Siswa -->
+    <section id="studentDistributionPanel" class="fixed inset-0 z-[100011] hidden overflow-y-auto bg-slate-50">
+      <div class="mx-auto max-w-7xl p-4 sm:p-6">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <div><p class="text-xs font-bold uppercase tracking-wider text-teal-600">E-Zonasi • Pemetaan</p><h2 class="text-2xl font-extrabold text-slate-800">Peta Persebaran Siswa</h2><p class="text-sm text-slate-500 mt-1">Titik koordinat siswa yang sudah tercatat di database sekolah.</p></div>
+          <button type="button" onclick="closeAdminFeaturePanels()" class="rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white">← Kembali</button>
+        </div>
+        <div class="rounded-2xl bg-white border border-slate-200 p-3 shadow-sm mb-3">
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_220px_auto] gap-2">
+            <input id="distributionSearch" oninput="renderDistributionMap()" placeholder="Cari nama siswa..." class="w-full rounded-xl border border-slate-200 px-3 py-3 outline-none focus:ring-2 focus:ring-teal-500">
+            <select id="distributionFilter" onchange="renderDistributionMap()" class="w-full rounded-xl border border-slate-200 px-3 py-3 bg-white"><option value="all">Semua status</option><option value="verified">Sudah verifikasi</option><option value="unverified">Belum verifikasi</option><option value="review">Perlu pemeriksaan</option></select>
+            <button onclick="loadVerificationOverview(true)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50">↻ Muat ulang</button>
+          </div>
+          <div class="flex flex-wrap gap-3 mt-3 text-xs text-slate-600"><span>🟢 Terverifikasi</span><span>🟠 Belum verifikasi</span><span>🔴 Perlu pemeriksaan</span><span id="distributionCount" class="font-semibold ml-auto"></span></div>
+        </div>
+        <div id="studentDistributionMap" class="w-full rounded-2xl border border-slate-200 shadow-sm bg-slate-100" style="height:min(68vh,680px);min-height:360px"></div>
+        <p class="text-xs text-slate-400 mt-3">Peta hanya menampilkan koordinat yang tersedia. Lokasi siswa merupakan data pribadi; gunakan dan bagikan hanya untuk keperluan resmi sekolah.</p>
+      </div>
+    </section>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -821,7 +875,7 @@
         }
 
         // --- ⚠️ GANTI URL INI DENGAN URL APPS SCRIPT ANDA ⚠️ ---
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxiV0EkduEKe6MKpeGxJBYjYKOgl1i75OuoULRwt1bpSltXLd8mF_ISmkutoVMPpdpLmA/exec'; 
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwjEhxI4SgbahpXGm7oeL15vtmYrFLvZXfqL9U1SKSQoY9Qhyn_7n4N1t1NonYvnwZEGg/exec'; 
         
         let allStudents = [];
         let targetStudent = null; 
@@ -2295,6 +2349,115 @@ async function adminRequest(action, data = {}) {
 </body></html>`);
             w.document.close();
         }
+        let verificationOverviewCache = [];
+        let distributionLeafletMap = null;
+        let distributionMarkerLayer = null;
+
+        async function loadVerificationOverview(force=false){
+            const centerBody=document.getElementById('verificationCenterTable');
+            if(centerBody)centerBody.innerHTML='<tr><td colspan="6" class="p-6 text-center text-slate-400">Mengambil data dari spreadsheet...</td></tr>';
+            try{
+                const result=await adminRequest('adminVerificationOverview',{token:adminToken});
+                verificationOverviewCache=Array.isArray(result.students)?result.students:[];
+                renderVerificationCenter();
+                renderDistributionMap();
+                return verificationOverviewCache;
+            }catch(e){
+                if(centerBody)centerBody.innerHTML=`<tr><td colspan="6" class="p-6 text-center text-rose-600">${escapeAdminText(e.message||'Gagal mengambil data.')}</td></tr>`;
+                throw e;
+            }
+        }
+        function verificationStatusLabel(s){
+            if(s.status==='review')return '<span class="inline-flex rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-700">Perlu pemeriksaan</span>';
+            if(s.status==='verified')return '<span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">Sudah verifikasi</span>';
+            return '<span class="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700">Belum verifikasi</span>';
+        }
+        function filteredVerificationRows(searchId,filterId){
+            const q=(document.getElementById(searchId)?.value||'').trim().toLocaleLowerCase('id');
+            const f=document.getElementById(filterId)?.value||'all';
+            return verificationOverviewCache.filter(s=>(!q||String(s.nama||'').toLocaleLowerCase('id').includes(q))&&(f==='all'||s.status===f));
+        }
+        function renderVerificationCenter(){
+            const rows=filteredVerificationRows('verificationCenterSearch','verificationCenterFilter');
+            const total=verificationOverviewCache.length,verified=verificationOverviewCache.filter(s=>s.status==='verified').length,unverified=verificationOverviewCache.filter(s=>s.status==='unverified').length,review=verificationOverviewCache.filter(s=>s.status==='review').length;
+            const cards=document.getElementById('verificationSummaryCards');
+            if(cards)cards.innerHTML=[
+              ['Total Siswa',total,'bg-slate-100 text-slate-800'],
+              ['Sudah Verifikasi',verified,'bg-emerald-100 text-emerald-800'],
+              ['Belum Verifikasi',unverified,'bg-amber-100 text-amber-800'],
+              ['Perlu Pemeriksaan',review,'bg-rose-100 text-rose-800']
+            ].map(x=>`<div class="rounded-2xl p-4 ${x[2]}"><p class="text-xs font-semibold opacity-80">${x[0]}</p><p class="text-3xl font-extrabold mt-1">${x[1]}</p></div>`).join('');
+            const count=document.getElementById('verificationCenterCount');if(count)count.textContent=`Menampilkan ${rows.length} dari ${total} siswa`;
+            const body=document.getElementById('verificationCenterTable');if(!body)return;
+            if(!rows.length){body.innerHTML='<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada siswa yang sesuai dengan pencarian/filter.</td></tr>';return;}
+            body.innerHTML=rows.map((s,i)=>{
+              const coord=s.latitude!=null&&s.longitude!=null?`${Number(s.latitude).toFixed(6)}, ${Number(s.longitude).toFixed(6)}`:'—';
+              const action=s.status==='verified'?`<button onclick="openAdminStudentLocation('${encodeURIComponent(s.nama)}')" class="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Lihat lokasi</button>`:'<span class="text-xs text-slate-400">Belum ada titik</span>';
+              return `<tr><td class="p-3 text-slate-500">${i+1}</td><td class="p-3 font-semibold text-slate-800">${escapeAdminText(s.nama)}</td><td class="p-3">${verificationStatusLabel(s)}</td><td class="p-3 text-xs text-slate-600">${escapeAdminText(s.timestamp||'—')}</td><td class="p-3 font-mono text-xs text-slate-600">${coord}</td><td class="p-3">${action}</td></tr>`;
+            }).join('');
+        }
+        function openVerificationCenter(){
+            closeAdminFeaturePanels();
+            document.getElementById('verificationCenterPanel').classList.remove('hidden');
+            loadVerificationOverview().catch(e=>showToast('error','Gagal memuat pusat pemeriksaan',e.message||'Periksa koneksi.'));
+        }
+        function openStudentDistributionMap(){
+            closeAdminFeaturePanels();
+            document.getElementById('studentDistributionPanel').classList.remove('hidden');
+            loadVerificationOverview().then(()=>setTimeout(()=>{if(distributionLeafletMap)distributionLeafletMap.invalidateSize();},180)).catch(e=>showToast('error','Gagal memuat peta',e.message||'Periksa koneksi.'));
+        }
+        function closeAdminFeaturePanels(){
+            document.getElementById('verificationCenterPanel')?.classList.add('hidden');
+            document.getElementById('studentDistributionPanel')?.classList.add('hidden');
+        }
+        function renderDistributionMap(){
+            const mapElement=document.getElementById('studentDistributionMap');
+            if(!mapElement||document.getElementById('studentDistributionPanel').classList.contains('hidden'))return;
+            if(!window.L){mapElement.innerHTML='<p class="p-6 text-center text-rose-600">Pustaka peta belum termuat. Periksa koneksi internet.</p>';return;}
+            if(!distributionLeafletMap){
+                distributionLeafletMap=L.map(mapElement,{scrollWheelZoom:true}).setView([-5.1477,119.4327],11);
+
+                // Basemap utama memakai Esri, bukan OpenStreetMap yang dilaporkan terblokir.
+                const esriStreet=L.tileLayer(
+                  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+                  {maxZoom:19,attribution:'&copy; Esri'}
+                );
+                const cartoVoyager=L.tileLayer(
+                  'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                  {subdomains:'abcd',maxZoom:20,attribution:'&copy; CARTO'}
+                );
+                const esriSatellite=L.tileLayer(
+                  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                  {maxZoom:19,attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics'}
+                );
+                // Default: Esri World Street Map. Alternatif dapat dipilih dari kontrol layer.
+                esriStreet.addTo(distributionLeafletMap);
+                L.control.layers({
+                  'Peta Jalan (Esri)':esriStreet,
+                  'Peta Alternatif (CARTO)':cartoVoyager,
+                  'Satelit (Esri)':esriSatellite
+                },null,{collapsed:false,position:'topright'}).addTo(distributionLeafletMap);
+
+                distributionMarkerLayer=L.layerGroup().addTo(distributionLeafletMap);
+            }
+            distributionMarkerLayer.clearLayers();
+            const rows=filteredVerificationRows('distributionSearch','distributionFilter');
+            const valid=rows.filter(s=>s.status==='verified'&&Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude))&&Math.abs(Number(s.latitude))<=90&&Math.abs(Number(s.longitude))<=180);
+            valid.forEach(s=>{
+                const marker=L.circleMarker([Number(s.latitude),Number(s.longitude)],{radius:8,color:'#ffffff',weight:2,fillColor:'#059669',fillOpacity:.95});
+                marker.bindPopup(`<div style="min-width:180px"><b>${escapeAdminText(s.nama)}</b><br><span style="color:#047857">Sudah verifikasi</span><br><small>${escapeAdminText(s.timestamp||'')}</small><br><small>${Number(s.latitude).toFixed(6)}, ${Number(s.longitude).toFixed(6)}</small></div>`);
+                marker.addTo(distributionMarkerLayer);
+            });
+            const count=document.getElementById('distributionCount');if(count)count.textContent=`${valid.length} titik dari ${rows.length} siswa yang ditampilkan`;
+            if(valid.length){
+                const bounds=L.latLngBounds(valid.map(s=>[Number(s.latitude),Number(s.longitude)]));
+                distributionLeafletMap.fitBounds(bounds,{padding:[28,28],maxZoom:15});
+            }else{
+                distributionLeafletMap.setView([-5.1477,119.4327],11);
+            }
+            setTimeout(()=>distributionLeafletMap.invalidateSize(),100);
+        }
+
         async function getVerificationRowsForExport(){
             const result=await adminRequest('adminExportLocations',{token:adminToken});
             if(!result||!Array.isArray(result.locations))throw new Error('Data Sheet1 tidak dapat dibaca.');
