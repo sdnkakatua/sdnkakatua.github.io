@@ -2497,5 +2497,37 @@ async function adminRequest(action, data = {}) {
   }
 </style>
 
+
+<style id="ez-home-student-cards-viewport-fullwidth-final">
+/* Final override: kartu nama peserta didik pada halaman utama benar-benar selebar viewport HP */
+@media screen and (max-width: 700px) {
+  html, body { width:100% !important; max-width:100% !important; margin:0 !important; padding:0 !important; overflow-x:hidden !important; }
+  body > main.ez-shell { display:block !important; width:100vw !important; max-width:none !important; min-width:0 !important; margin:0 !important; padding:0 0 25px !important; box-sizing:border-box !important; }
+  body > main.ez-shell > #studentListCard,
+  body main.ez-shell #studentListCard.ez-student-card {
+    display:block !important; position:relative !important; left:auto !important; right:auto !important;
+    width:100vw !important; max-width:100vw !important; min-width:100vw !important;
+    margin-left:0 !important; margin-right:0 !important; padding-left:0 !important; padding-right:0 !important;
+    border-left:0 !important; border-right:0 !important; border-radius:0 !important;
+    box-sizing:border-box !important; transform:none !important;
+  }
+  body main.ez-shell #studentListCard #studentList {
+    display:flex !important; flex-direction:column !important; align-items:stretch !important;
+    width:100% !important; max-width:none !important; min-width:0 !important;
+    margin:0 !important; padding:8px 0 !important; gap:9px !important;
+    box-sizing:border-box !important;
+  }
+  body main.ez-shell #studentListCard #studentList > li {
+    display:block !important; flex:0 0 100% !important; align-self:stretch !important;
+    width:100% !important; max-width:none !important; min-width:0 !important;
+    margin:0 !important; padding:0 !important; justify-self:stretch !important;
+    box-sizing:border-box !important;
+  }
+  body main.ez-shell #studentListCard #studentList > li > div {
+    display:flex !important; width:100% !important; max-width:none !important; min-width:0 !important;
+    margin:0 !important; box-sizing:border-box !important;
+  }
+}
+</style>
 </body>
 </html>
