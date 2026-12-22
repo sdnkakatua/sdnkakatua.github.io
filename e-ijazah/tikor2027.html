@@ -473,7 +473,7 @@
               <path d="M5 19.5h14"/>
             </svg>
           </div>
-          <span class="ez-kicker">PENERIMAAN MURID BARU</span>
+          <span class="ez-kicker">E-ZONASI PENERIMAAN MURID BARU</span>
           </div>
           <div class="ez-topbar-actions">
             <div class="ez-secure-pill" id="connectionStatus" data-status="syncing" role="status" aria-live="polite" title="Status koneksi dan sinkronisasi data"><span class="ez-connection-dot"></span><span id="connectionStatusText">MENYINKRONKAN</span></div>
@@ -494,7 +494,6 @@
       </section>
 
     <section id="searchContainer" class="ez-search-section">
-        <div class="ez-section-heading"><p>Temukan nama siswa, lalu ikuti langkah verifikasi lokasi.</p><div class="ez-count-chip"><span class="ez-count-dot"></span>Daftar siswa</div></div>
         <div class="relative ez-search-wrap">
             <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="Cari nama siswa..." 
                 class="w-full px-5 py-3 rounded-2xl border-none shadow-lg focus:ring-2 focus:ring-blue-500 outline-none text-gray-700">
@@ -671,7 +670,6 @@
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
           </button>
         </div></div>
-        <div class="rounded-2xl border border-blue-100 bg-blue-50 p-4 mb-4 text-sm text-blue-800">Perubahan data tersimpan langsung ke Google Spreadsheet pada sheet <b>DataSiswa</b>. Kolom A = Nama, Kolom B = Passcode.</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <button onclick="openAddStudentPopup()" class="rounded-2xl bg-blue-600 hover:bg-blue-700 p-4 text-left text-white shadow-sm transition">
             <span class="block text-lg font-bold">＋ Tambah Siswa</span>
@@ -683,7 +681,7 @@
           </button>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
-          <button type="button" onclick="exportSchoolPDF()" class="rounded-xl border border-blue-200 bg-white p-3 text-left text-sm font-semibold text-blue-700 shadow-sm hover:bg-blue-50"><span class="block text-lg">📄</span>Ekspor PDF Sheet1</button>
+          <button type="button" onclick="exportSchoolPDF()" class="rounded-xl border border-blue-200 bg-white p-3 text-left text-sm font-semibold text-blue-700 shadow-sm hover:bg-blue-50"><span class="block text-lg">📄</span>Ekspor PDF</button>
           <button type="button" onclick="downloadFullBackup()" class="rounded-xl border border-emerald-200 bg-white p-3 text-left text-sm font-semibold text-emerald-700 shadow-sm hover:bg-emerald-50"><span class="block text-lg">💾</span>Backup JSON</button>
           <button type="button" onclick="restoreFullBackup()" class="rounded-xl border border-amber-200 bg-white p-3 text-left text-sm font-semibold text-amber-700 shadow-sm hover:bg-amber-50"><span class="block text-lg">♻️</span>Pulihkan Backup</button>
           <button type="button" onclick="showActivityLogs()" class="rounded-xl border border-violet-200 bg-white p-3 text-left text-sm font-semibold text-violet-700 shadow-sm hover:bg-violet-50"><span class="block text-lg">🧾</span>Log Aktivitas</button>
@@ -2430,7 +2428,7 @@ async function adminRequest(action, data = {}) {
                 </div>
                 <div class="ez-footer-contact"><p id="dashboardHeadInfo"></p><a id="dashboardOperatorInfo" class="ez-operator-wa is-disabled" aria-disabled="true" href="#" title="Nomor WhatsApp operator belum diatur">Info - Hubungi Operator</a></div>
             </div>
-            <div class="ez-footer-bottom"><span>© E-ZONASI · Portal Verifikasi Lokasi</span><span><i></i> Layanan verifikasi resmi sekolah</span></div>
+            <div class="ez-footer-bottom"><span>© E-ZONASI · Portal Verifikasi Lokasi</span><span><i></i> &COPY IST | IHSAN SYAH 2026</span></div>
         </div>
     </footer>
 
