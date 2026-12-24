@@ -911,7 +911,7 @@
         }
 
         // --- ⚠️ GANTI URL INI DENGAN URL APPS SCRIPT ANDA ⚠️ ---
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzNizJI3ZG5IB0LpwR5TUU17sBDgkmaQ-Y1Rorrz4n86d5_uYhijTaH4d350H8F95DM/exec'; 
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyeqqXi-KtgCwmBXbgyBZ0JSXTqiCH6OeNV4yhH1mbgztOKkPZA0HCBcKlv46szLm0S/exec'; 
         
         let allStudents = [];
         let targetStudent = null; 
@@ -1307,6 +1307,11 @@
                 if (check.verified && check.token) {
                 verificationToken = check.token;
                 currentVerificationRegion = check.wilayah || null;
+                // Status dari server menjadi acuan; jangan mengandalkan cache browser lama.
+                if(typeof check.gpsRestrictionEnabled==='boolean'){
+                    schoolSettings={...schoolSettings,gpsRestrictionEnabled:check.gpsRestrictionEnabled?'true':'false'};
+                    writeLocalCache(EZ_CACHE_KEYS.settings,schoolSettings);
+                }
                 document.getElementById('passcodeError').classList.add('hidden');
                 
                 // Tutup modal passcode dulu secara paksa
@@ -1457,44 +1462,40 @@ function closeInfoModal() {
                     coord.innerText=`Lat: ${currentLat.toFixed(6)} | Lng: ${currentLng.toFixed(6)} | Akurasi: ±${Math.round(pos.coords.accuracy||0)} m`;
                     coord.classList.remove('hidden');
 
-                    if(!isGpsRestrictionEnabled()){
-                        // GPS tetap diambil dan disimpan. Hanya pemeriksaan polygon
-                        // kelurahan yang dilewati ketika ADMIN menonaktifkan pembatasan.
-                        currentLocationInsideRegion=true;
+                    // Selalu minta keputusan terbaru dari server. Ini mencegah cache
+                    // browser yang tertinggal melewati atau memaksakan geofence secara keliru.
+                    if(areaBox){
+                        areaBox.className='mb-4 rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-xs text-blue-800';
+                        areaBox.textContent='Memeriksa status pembatasan GPS dan koordinat pada server...';
+                    }
+                    const check=await adminRequest('validateLocation',{
+                        nama:currentStudent,
+                        verificationToken:verificationToken,
+                        lat:currentLat,
+                        lng:currentLng
+                    });
+                    if(typeof check.gpsRestrictionEnabled==='boolean'){
+                        schoolSettings={...schoolSettings,gpsRestrictionEnabled:check.gpsRestrictionEnabled?'true':'false'};
+                        writeLocalCache(EZ_CACHE_KEYS.settings,schoolSettings);
+                        updateGpsRestrictionAdminUI();
+                    }
+                    currentLocationInsideRegion=check.inside===true;
+                    if(currentLocationInsideRegion){
                         if(areaBox){
-                            areaBox.className='mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs font-semibold text-amber-900';
-                            areaBox.textContent='Pembatasan GPS sedang NONAKTIF oleh ADMIN. Koordinat berhasil diperoleh dan tetap akan direkam tanpa pemeriksaan batas kelurahan/desa.';
+                            areaBox.className=check.restrictionDisabled
+                                ?'mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs font-semibold text-amber-900'
+                                :'mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-xs font-semibold text-emerald-800';
+                            areaBox.textContent='✓ '+(check.message||'Koordinat diterima oleh server.');
                         }
                         submit.disabled=false;
                         submit.classList.remove('opacity-40','cursor-not-allowed');
-                        btn.innerHTML='GPS Berhasil Diperoleh';
+                        btn.innerHTML=check.restrictionDisabled?'GPS Diperoleh — Pembatasan Nonaktif':'GPS Sesuai Wilayah';
                     }else{
                         if(areaBox){
-                            areaBox.className='mb-4 rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-xs text-blue-800';
-                            areaBox.textContent='Memeriksa apakah koordinat berada di dalam kelurahan/desa terdaftar...';
+                            areaBox.className='mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs font-semibold text-amber-900';
+                            areaBox.textContent='⚠ '+(check.message||'Lokasi berada di luar wilayah terdaftar.');
                         }
-                        const check=await adminRequest('validateLocation',{
-                            nama:currentStudent,
-                            verificationToken:verificationToken,
-                            lat:currentLat,
-                            lng:currentLng
-                        });
-                        currentLocationInsideRegion=check.inside===true;
-                        if(currentLocationInsideRegion){
-                            if(areaBox){
-                                areaBox.className='mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-xs font-semibold text-emerald-800';
-                                areaBox.textContent='✓ '+check.message;
-                            }
-                            submit.disabled=false;
-                            submit.classList.remove('opacity-40','cursor-not-allowed');
-                            btn.innerHTML='GPS Sesuai Wilayah';
-                        }else{
-                            if(areaBox){
-                                areaBox.className='mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs font-semibold text-amber-900';
-                                areaBox.textContent='⚠ '+(check.message||'Lokasi berada di luar wilayah terdaftar.');
-                            }
-                            btn.innerHTML='Lacak Ulang GPS';
-                        }
+                        btn.innerHTML='Lacak Ulang GPS';
                     }
                 }catch(e){
                     currentLocationInsideRegion=false;
@@ -1898,6 +1899,18 @@ window.onload = () => {
                 showToast('warning','Login ADMIN diperlukan','Silakan login ADMIN terlebih dahulu.');
                 return;
             }
+            // Ambil status terkini dari Spreadsheet agar tab yang lama tidak membalikkan status keliru.
+            try{
+                const latest=await adminRequest('getSchoolSettings',{});
+                if(latest&&latest.settings){
+                    schoolSettings={...schoolSettings,...latest.settings};
+                    writeLocalCache(EZ_CACHE_KEYS.settings,schoolSettings);
+                    updateGpsRestrictionAdminUI();
+                }
+            }catch(refreshError){
+                showToast('error','Gagal membaca pengaturan terbaru',refreshError.message||'Periksa koneksi Apps Script.');
+                return;
+            }
             const currentlyEnabled=isGpsRestrictionEnabled();
             const nextEnabled=!currentlyEnabled;
             const confirmation=await Swal.fire({
@@ -1919,9 +1932,16 @@ window.onload = () => {
             const button=document.getElementById('gpsRestrictionToggleBtn');
             if(button){button.disabled=true;button.textContent='Menyimpan...';}
             try{
-                const nextSettings={...schoolSettings,gpsRestrictionEnabled:nextEnabled?'true':'false'};
-                await adminRequest('saveSchoolSettings',{token:adminToken,settings:JSON.stringify(nextSettings)});
-                schoolSettings=nextSettings;
+                // Ubah satu properti saja melalui endpoint khusus di server.
+                // Respons server menjadi sumber kebenaran, bukan asumsi status lokal.
+                const saved=await adminRequest('adminSetGpsRestriction',{
+                    token:adminToken,
+                    enabled:nextEnabled?'true':'false'
+                });
+                if(!saved || saved.success!==true || String(saved.enabled)!==(nextEnabled?'true':'false')){
+                    throw new Error('Server belum mengonfirmasi perubahan status Pembatasan GPS.');
+                }
+                schoolSettings={...schoolSettings,...(saved.settings||{}),gpsRestrictionEnabled:nextEnabled?'true':'false'};
                 writeLocalCache(EZ_CACHE_KEYS.settings,schoolSettings);
                 applySchoolSettings();
                 await Swal.fire({
