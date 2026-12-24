@@ -453,14 +453,54 @@
   }
 </style>
 </link><style id="ops-separation">
-main.ez-shell > #dashboardHeader, main.ez-shell > #searchContainer,
-main.ez-shell > #studentListCard, main.ez-shell > #toastViewport,
-main.ez-shell > #passcodeModal, main.ez-shell > #locationModal,
-main.ez-shell > #infoModal, main.ez-shell > #deadlineLockOverlay,
+/* Halaman ops hanya menampilkan dashboard administrator. */
+main.ez-shell > #dashboardHeader,
+main.ez-shell > #searchContainer,
+main.ez-shell > #studentListCard,
+main.ez-shell > #passcodeModal,
+main.ez-shell > #locationModal,
+main.ez-shell > #infoModal,
+main.ez-shell > #deadlineLockOverlay,
 body > footer.ez-footer { display:none !important; }
-main.ez-shell { display:block !important; }
-#adminPanel { display:block !important; position:relative !important; inset:auto !important; min-height:100vh; overflow:visible !important; }
-#verificationCenterPanel, #studentDistributionPanel { position:fixed !important; }
+
+main.ez-shell {
+  display:block !important;
+  width:100% !important;
+  min-height:100vh;
+  padding:0 !important;
+  margin:0 !important;
+}
+
+/* Dashboard admin harus menjadi lapisan teratas dan menerima semua klik.
+   Jangan mengubahnya menjadi position:relative karena panel-panelnya
+   menggunakan overlay dan tombol dengan posisi tetap. */
+#adminPanel {
+  display:block !important;
+  position:fixed !important;
+  inset:0 !important;
+  z-index:100000 !important;
+  width:100vw !important;
+  height:100dvh !important;
+  min-height:100vh !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  pointer-events:auto !important;
+  isolation:isolate;
+}
+#adminPanel, #adminPanel * { pointer-events:auto; }
+#adminPanel button, #adminPanel a, #adminPanel input,
+#adminPanel select, #adminPanel textarea { position:relative; z-index:1; }
+
+/* Notifikasi harus tetap bisa muncul di atas dashboard. */
+#toastViewport, .ez-toast-viewport {
+  display:flex !important;
+  pointer-events:none !important;
+  z-index:100010 !important;
+}
+#verificationCenterPanel, #studentDistributionPanel {
+  position:fixed !important;
+  z-index:100020 !important;
+}
 </style></head>
 <body class="bg-gradient-to-br from-slate-50 to-blue-100 min-h-screen p-4 pb-10">
 <main class="ez-shell">
