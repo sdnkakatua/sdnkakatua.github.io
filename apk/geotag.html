@@ -462,6 +462,16 @@
     #studentList > li > div { display:flex !important; width:100% !important; max-width:none !important; min-width:0 !important; box-sizing:border-box !important; }
   }
 </style>
+
+<style id="ez-deadline-admin-access-fix">
+  /* Overlay tenggat tidak boleh menutupi dialog Login ADMIN. */
+  #deadlineLockOverlay { z-index: 99999 !important; }
+  #adminPanel { z-index: 100000 !important; }
+  #adminLoginModal { z-index: 100001 !important; pointer-events: auto !important; }
+  #adminLoginModal:not(.hidden) { display: flex !important; }
+  #adminLoginModal > div, #adminLoginModal button, #adminLoginModal input { pointer-events: auto !important; }
+  body.admin-locked #adminLoginModal { position: fixed !important; }
+</style>
 </head>
 <body class="bg-gradient-to-br from-slate-50 to-blue-100 min-h-screen p-4 pb-10">
 
@@ -944,36 +954,72 @@
                 `${values.days} hari ${values.hours} jam ${values.minutes} menit ${values.seconds} detik`;
         }
 
+        // Kunci hanya komponen publik siswa. Jangan mengunci <main> atau wadah
+        // induk lainnya karena overlay tenggat dan Login ADMIN berada di dalamnya.
+        function setDeadlinePublicAreasInert(locked) {
+            const selectors = [
+                '#dashboardHeader', '#searchContainer', '#studentListCard',
+                '#passcodeModal', '#locationModal', '#infoModal', '.ez-footer'
+            ];
+            selectors.forEach(selector => {
+                document.querySelectorAll(selector).forEach(element => {
+                    if (locked) {
+                        element.setAttribute('inert', '');
+                        element.setAttribute('aria-hidden', 'true');
+                    } else {
+                        element.removeAttribute('inert');
+                        element.removeAttribute('aria-hidden');
+                    }
+                });
+            });
+        }
+
+        // Guard dipasang satu kali. Overlay, Login ADMIN, panel admin, dan dialog
+        // SweetAlert tetap diizinkan menerima klik/keyboard setelah tenggat.
+        function installDeadlineInteractionGuards() {
+            if (document.documentElement.dataset.ezDeadlineGuards === 'installed') return;
+            document.documentElement.dataset.ezDeadlineGuards = 'installed';
+
+            const isAllowedTarget = target => {
+                if (!(target instanceof Element)) return false;
+                const overlay = document.getElementById('deadlineLockOverlay');
+                const adminLogin = document.getElementById('adminLoginModal');
+                const adminPanel = document.getElementById('adminPanel');
+                return !!(
+                    (overlay && overlay.contains(target)) ||
+                    (adminLogin && adminLogin.contains(target)) ||
+                    (adminPanel && adminPanel.contains(target)) ||
+                    target.closest('.swal2-container')
+                );
+            };
+
+            document.addEventListener('keydown', event => {
+                if (!deadlineExpired || isAllowedTarget(event.target)) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }, true);
+
+            document.addEventListener('click', event => {
+                if (!deadlineExpired || isAllowedTarget(event.target)) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }, true);
+        }
+
         function lockPageAfterDeadline() {
             if (deadlineExpired) return;
             deadlineExpired = true;
             const overlay = document.getElementById('deadlineLockOverlay');
-            overlay.classList.remove('hidden');
-            overlay.classList.add('flex');
+            if (overlay) {
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+                overlay.removeAttribute('inert');
+                overlay.removeAttribute('aria-hidden');
+            }
 
-            // Seluruh elemen halaman selain overlay dibuat tidak interaktif.
             document.body.classList.add('admin-locked');
-            const adminLogin = document.getElementById('adminLoginModal');
-            const adminPanel = document.getElementById('adminPanel');
-            Array.from(document.body.children).forEach(element => {
-                if (element !== overlay && element !== adminLogin && element !== adminPanel) {
-                    element.setAttribute('inert', '');
-                    element.setAttribute('aria-hidden', 'true');
-                }
-            });
-
-            // Penguncian hanya berlaku untuk area publik. ADMIN tetap dapat login
-            // untuk mengelola data setelah periode verifikasi berakhir.
-            document.addEventListener('keydown', event => {
-                if (!deadlineExpired || adminPanel.contains(event.target) || adminLogin.contains(event.target) || event.target.closest('.swal2-container')) return;
-                event.preventDefault();
-                event.stopImmediatePropagation();
-            }, true);
-            document.addEventListener('click', event => {
-                if (!deadlineExpired || overlay.contains(event.target) || adminPanel.contains(event.target) || adminLogin.contains(event.target) || event.target.closest('.swal2-container')) return;
-                event.preventDefault();
-                event.stopImmediatePropagation();
-            }, true);
+            setDeadlinePublicAreasInert(true);
+            installDeadlineInteractionGuards();
 
             if (deadlineTimer) clearInterval(deadlineTimer);
             const countdown = document.getElementById('deadlineCountdown');
@@ -985,17 +1031,18 @@
         }
 
         function unlockPageAfterDeadlineReopen(){
-            deadlineExpired=false;
-            const overlay=document.getElementById('deadlineLockOverlay');
-            if(overlay){overlay.classList.add('hidden');overlay.classList.remove('flex');}
+            deadlineExpired = false;
+            const overlay = document.getElementById('deadlineLockOverlay');
+            if (overlay) {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            }
             document.body.classList.remove('admin-locked');
-            Array.from(document.body.children).forEach(element=>{
-                if(element!==overlay){element.removeAttribute('inert');element.removeAttribute('aria-hidden');}
-            });
-            if(deadlineTimer)clearInterval(deadlineTimer);
-            deadlineTimer=setInterval(updateDeadlineCountdown,1000);
-            const countdown=document.getElementById('deadlineCountdown');
-            if(countdown)countdown.textContent='Verifikasi dibuka sementara oleh ADMIN';
+            setDeadlinePublicAreasInert(false);
+            if (deadlineTimer) clearInterval(deadlineTimer);
+            deadlineTimer = setInterval(updateDeadlineCountdown, 1000);
+            const countdown = document.getElementById('deadlineCountdown');
+            if (countdown) countdown.textContent = 'Verifikasi dibuka sementara oleh ADMIN';
         }
 
         function updateDeadlineCountdown() {
@@ -1788,7 +1835,9 @@ window.onload = () => {
             else {DEADLINE=Infinity;const label=document.querySelector('#deadlineLockOverlay p.mt-6');if(label)label.textContent='BATAS WAKTU: TIDAK DITETAPKAN';}
             const overrideUntil=schoolSettings.deadlineOverrideUntil?new Date(schoolSettings.deadlineOverrideUntil).getTime():0;
             if(Number.isFinite(overrideUntil)&&overrideUntil>Date.now()&&String(schoolSettings.verificationEnabled)!=='false'){
-                unlockPageAfterDeadline();
+                // Gunakan nama fungsi unlock yang didefinisikan pada modul tenggat.
+                // Ini memastikan overlay benar-benar ditutup setelah ADMIN berhasil membuka kembali.
+                unlockPageAfterDeadlineReopen();
             }else if(Number.isFinite(DEADLINE)&&DEADLINE<=Date.now()){
                 updateDeadlineCountdown();
             }
@@ -1843,7 +1892,22 @@ async function adminRequest(action, data = {}) {
             return result;
         }
         async function openAdminLogin() {
-            // Jika sesi masih tersimpan, validasi token ke server dan langsung buka panel.
+            const modal = document.getElementById('adminLoginModal');
+            const password = document.getElementById('adminPassword');
+            const error = document.getElementById('adminLoginError');
+
+            // Pastikan dialog tidak mewarisi status inert/aria-hidden dari penguncian publik.
+            modal.removeAttribute('inert');
+            modal.removeAttribute('aria-hidden');
+            modal.style.setProperty('z-index', '100001', 'important');
+            modal.style.setProperty('pointer-events', 'auto', 'important');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            password.value = '';
+            error.classList.add('hidden');
+
+            // Jika sesi masih tersimpan, validasi di server. Dialog sudah tampil
+            // sehingga tombol tidak tampak mati saat koneksi sedang diperiksa.
             if (adminToken) {
                 try {
                     await openAdminPanelWithSession();
@@ -1853,12 +1917,7 @@ async function adminRequest(action, data = {}) {
                     showToast('warning','Sesi ADMIN berakhir','Silakan masukkan passcode ADMIN kembali.');
                 }
             }
-            document.getElementById('adminPassword').value = '';
-            document.getElementById('adminLoginError').classList.add('hidden');
-            const modal = document.getElementById('adminLoginModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => document.getElementById('adminPassword').focus(), 100);
+            setTimeout(() => password.focus(), 100);
         }
         function closeAdminLogin() {
             const m=document.getElementById('adminLoginModal');
@@ -1880,7 +1939,11 @@ async function adminRequest(action, data = {}) {
             // adminList sekaligus memvalidasi token sesi di server.
             await loadAdminStudents();
             closeAdminLogin();
-            document.getElementById('adminPanel').classList.remove('hidden');
+            const panel = document.getElementById('adminPanel');
+            panel.removeAttribute('inert');
+            panel.removeAttribute('aria-hidden');
+            panel.style.setProperty('z-index', '100000', 'important');
+            panel.classList.remove('hidden');
         }
         async function adminLogin() {
             const btn=document.getElementById('btnAdminLogin');
