@@ -911,7 +911,7 @@
         }
 
         // --- ⚠️ GANTI URL INI DENGAN URL APPS SCRIPT ANDA ⚠️ ---
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyeqqXi-KtgCwmBXbgyBZ0JSXTqiCH6OeNV4yhH1mbgztOKkPZA0HCBcKlv46szLm0S/exec'; 
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx6gfi0xbCkv4eKRRGU6ZrmwLR5jfWXSV1OA5h1zGvImygnQFhmDEUuecb6pAFqdJsj/exec'; 
         
         let allStudents = [];
         let targetStudent = null; 
@@ -1869,7 +1869,11 @@ window.onload = () => {
                     applySchoolSettings();
                 }
             } catch(e) {
-                console.warn('Sinkronisasi pengaturan tertunda; menggunakan cache lokal/default:',e.message);
+                console.warn('Sinkronisasi pengaturan gagal:',e.message);
+                // Jangan menganggap pembatasan AKTIF hanya karena cache lokal lama.
+                // Status server belum diketahui; pertahankan nilai yang tampil tetapi tandai belum tersinkron.
+                const status=document.getElementById('gpsRestrictionAdminStatus');
+                if(status) status.textContent='STATUS BELUM TERSINKRON — periksa koneksi Apps Script.';
                 if(!cached) await showSpreadsheetConnectionHelp(e);
             }
         }
@@ -2042,7 +2046,7 @@ async function adminRequest(action, data = {}) {
             Object.entries(data).forEach(([key, value]) => body.append(key, typeof value === 'string' ? value : JSON.stringify(value)));
             let response, result;
             try {
-                response = await fetch(SCRIPT_URL, { method: 'POST', body });
+                response = await fetch(SCRIPT_URL, { method: 'POST', body, cache: 'no-store' });
                 if(!response.ok) throw new Error(`Server Apps Script merespons HTTP ${response.status}.`);
                 result = await response.json();
             } catch(connectionError) {
