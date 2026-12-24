@@ -453,26 +453,40 @@
   }
 </style>
 </link><style id="ops-separation">
-/* OPS: gunakan scroll halaman normal, bukan scroll pada overlay fixed. */
-html, body { width:100%!important; min-height:100%!important; height:auto!important; overflow-x:hidden!important; overflow-y:auto!important; overscroll-behavior-y:contain; }
-body { position:static!important; padding:0!important; margin:0!important; touch-action:pan-y; }
-main.ez-shell { display:block!important; width:100%!important; max-width:none!important; min-height:100vh!important; height:auto!important; overflow:visible!important; padding:0!important; margin:0!important; }
-main.ez-shell > #dashboardHeader, main.ez-shell > #searchContainer, main.ez-shell > #studentListCard,
-main.ez-shell > #passcodeModal, main.ez-shell > #locationModal, main.ez-shell > #infoModal,
-main.ez-shell > #deadlineLockOverlay, body > footer.ez-footer { display:none!important; }
+/* Aturan dasar tidak bergantung pada Tailwind/CDN. */
+html, body { width:100%!important; min-height:100%!important; height:auto!important; overflow-x:hidden!important; overflow-y:auto!important; }
+body { margin:0!important; touch-action:pan-y; }
 
-/* Dashboard mengikuti alur dokumen agar halaman dapat discroll normal. */
-#adminPanel { display:block!important; position:relative!important; inset:auto!important; z-index:1!important;
- width:100%!important; height:auto!important; min-height:100vh!important; max-height:none!important;
- overflow:visible!important; overflow-x:hidden!important; overflow-y:visible!important;
- pointer-events:auto!important; isolation:auto!important; }
-#adminPanel, #adminPanel * { pointer-events:auto; }
-#adminPanel button, #adminPanel a, #adminPanel input, #adminPanel select, #adminPanel textarea { touch-action:manipulation; }
+/* Elemen hidden selalu benar-benar tersembunyi walau CDN gagal. */
+.hidden { display:none!important; }
 
-/* Monitoring dan peta tetap overlay, dengan scroll internal masing-masing. */
-#verificationCenterPanel, #studentDistributionPanel { position:fixed!important; inset:0!important; z-index:100020!important;
- overflow-y:auto!important; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
-#toastViewport, .ez-toast-viewport { position:fixed!important; z-index:100100!important; pointer-events:none!important; }
+/* Dashboard admin dengan scroll sentuh yang aktif. */
+#adminPanel {
+ display:block!important; position:fixed!important; inset:0!important; z-index:1000!important;
+ width:100vw!important; height:100vh!important; height:100dvh!important; max-height:100dvh!important;
+ overflow-x:hidden!important; overflow-y:auto!important; -webkit-overflow-scrolling:touch!important;
+ overscroll-behavior-y:contain!important; touch-action:pan-y!important; pointer-events:auto!important; isolation:isolate;
+}
+#adminPanel button, #adminPanel a, #adminPanel input, #adminPanel select, #adminPanel textarea {
+ pointer-events:auto!important; touch-action:manipulation!important;
+}
+
+/* Overlay hanya tampil setelah class hidden dilepas. */
+#verificationCenterPanel.hidden, #studentDistributionPanel.hidden, #infoModal.hidden,
+#deadlineLockOverlay.hidden, #passcodeModal.hidden, #locationModal.hidden,
+#adminLoginModal.hidden { display:none!important; }
+#verificationCenterPanel:not(.hidden), #studentDistributionPanel:not(.hidden) {
+ display:block!important; position:fixed!important; inset:0!important; z-index:2000!important;
+ overflow-x:hidden!important; overflow-y:auto!important; -webkit-overflow-scrolling:touch!important;
+ touch-action:pan-y!important; pointer-events:auto!important;
+}
+#infoModal:not(.hidden), #deadlineLockOverlay:not(.hidden), #passcodeModal:not(.hidden),
+#locationModal:not(.hidden), #adminLoginModal:not(.hidden) { pointer-events:auto!important; }
+
+/* Lapisan toast tidak menghalangi klik pada area kosong. */
+.ez-toast-viewport, #toastViewport { pointer-events:none!important; z-index:3000!important; }
+.ez-toast-viewport .ez-toast, #toastViewport button { pointer-events:auto!important; }
+body:not(.swal2-shown) { overflow-y:auto!important; }
 </style></head>
 <body class="bg-gradient-to-br from-slate-50 to-blue-100 min-h-screen p-4 pb-10">
 <main class="ez-shell">
@@ -1458,8 +1472,8 @@ function closeInfoModal() {
 
         // Muat pertama kali dan tampilkan popup informasi
 window.onload = () => {
-    // Tidak menjalankan inisialisasi portal publik pada halaman ops.
-    // Bootstrap ADMIN di bagian akhir file memvalidasi token dan memuat data.
+    // Halaman ops tidak menjalankan startup portal publik.
+    // Data admin dimuat setelah token sesi diverifikasi oleh bootstrap di akhir dokumen.
 };
 
 		// Fungsi untuk menghitung dan menampilkan statistik
@@ -2941,9 +2955,6 @@ async function adminRequest(action, data = {}) {
      if(!token){goLogin();return;}
      ['infoModal','deadlineLockOverlay','passcodeModal','locationModal'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('hidden');});
      adminToken=token;
-     document.documentElement.style.overflowY='auto';
-     document.body.style.overflowY='auto';
-     document.body.style.height='auto';
      await openAdminPanelWithSession();
      document.querySelectorAll('main.ez-shell > section, main.ez-shell > div').forEach(el=>{
        if(!['adminPanel','verificationCenterPanel','studentDistributionPanel'].includes(el.id)) el.style.display='none';
