@@ -649,15 +649,12 @@
 <!-- Overlay penguncian otomatis setelah batas waktu -->
 <div id="deadlineLockOverlay" class="fixed inset-0 z-[99999] hidden items-center justify-center bg-slate-950/95 backdrop-blur-md px-6 text-center" role="alertdialog" aria-modal="true" aria-labelledby="deadlineLockTitle">
     <div class="w-full max-w-md rounded-3xl border border-white/10 bg-slate-900 p-8 shadow-2xl">
-        <div class="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-red-500/15 text-red-400">
-            <svg class="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v4m0 4h.01M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0Z"/></svg>
+        <div id="deadlineAdminTrigger" class="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-red-500/15 text-red-400 cursor-default select-none" role="button" tabindex="0" aria-label="Ikon peringatan" title="">
+            <svg class="h-10 w-10 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v4m0 4h.01M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0Z"/></svg>
         </div>
         <h2 id="deadlineLockTitle" class="text-xl sm:text-2xl font-bold tracking-wide text-white">WAKTU PENGISIAN TELAH HABIS</h2>
         <p class="mt-3 text-sm leading-relaxed text-slate-300">Batas waktu pengisian dan verifikasi koordinat telah berakhir. Halaman ini tidak dapat digunakan lagi.</p>
         <p class="mt-6 rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-xs font-semibold tracking-wider text-red-300">BATAS WAKTU: DITETAPKAN OLEH SEKOLAH</p>
-        <button type="button" onclick="openAdminLogin()" class="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-900 shadow-lg hover:bg-slate-100">
-            <span aria-hidden="true">⚙️</span> Login ADMIN
-        </button>
     </div>
 </div>
 
@@ -2058,6 +2055,38 @@ async function adminRequest(action, data = {}) {
             if (result.success === false) throw new Error(result.message || 'Permintaan gagal.');
             return result;
         }
+        // Akses tersembunyi ADMIN pada layar tenggat: klik ikon peringatan 3 kali.
+        // Tiga klik harus berurutan dalam rentang 2,5 detik.
+        (function installHiddenDeadlineAdminAccess(){
+            const trigger = document.getElementById('deadlineAdminTrigger');
+            if (!trigger || trigger.dataset.adminTripleClickInstalled === '1') return;
+            trigger.dataset.adminTripleClickInstalled = '1';
+            let clickCount = 0;
+            let resetTimer = null;
+            const registerClick = () => {
+                clickCount += 1;
+                if (resetTimer) clearTimeout(resetTimer);
+                if (clickCount >= 3) {
+                    clickCount = 0;
+                    clearTimeout(resetTimer);
+                    resetTimer = null;
+                    openAdminLogin();
+                    return;
+                }
+                resetTimer = setTimeout(() => {
+                    clickCount = 0;
+                    resetTimer = null;
+                }, 2500);
+            };
+            trigger.addEventListener('click', registerClick);
+            trigger.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    registerClick();
+                }
+            });
+        })();
+
         async function openAdminLogin() {
             const modal = document.getElementById('adminLoginModal');
             const password = document.getElementById('adminPassword');
