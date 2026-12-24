@@ -705,6 +705,17 @@
           </div>
           <p class="text-[11px] text-amber-800 mt-3">Impor file GeoJSON batas kelurahan/desa yang sumber dan edisinya sudah Anda pastikan. Pilih 1 sampai 24 file kabupaten/kota Sulawesi Selatan; setiap file disimpan sebagai partisi tersendiri di Google Drive. Pemeriksaan GPS memprioritaskan wilayah siswa, lalu memeriksa partisi wilayah lain secara bertahap bila diperlukan. Aktivasi hanya mencakup partisi yang sudah diimpor dan lolos pemeriksaan. Dua kode yang dikecualikan: 73.09.13.2003 (Maros) dan 73.73.04.1007 (Palopo).</p>
         </div>
+        <div class="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 mb-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <h3 class="text-base font-bold text-indigo-950">📍 Pembatasan GPS berdasarkan Kelurahan</h3>
+              <p class="mt-1 text-xs leading-relaxed text-indigo-900">Jika aktif, titik GPS hanya dapat disimpan apabila berada di dalam batas kelurahan/desa siswa. Jika dinonaktifkan, koordinat tetap diambil dan direkam, tetapi tidak ditolak karena berada di luar batas wilayah terdaftar.</p>
+              <p id="gpsRestrictionAdminStatus" class="mt-2 text-xs font-bold text-emerald-800">Memeriksa pengaturan...</p>
+            </div>
+            <button id="gpsRestrictionToggleBtn" type="button" onclick="toggleGpsRestriction()" class="shrink-0 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-700">Nonaktifkan Pembatasan GPS</button>
+          </div>
+          <p class="mt-3 text-[11px] leading-relaxed text-indigo-800">Catatan: fitur ini tidak mematikan GPS perangkat, tidak menghilangkan izin lokasi browser, dan tidak menghapus koordinat. Gunakan hanya sesuai kebijakan penerimaan sekolah.</p>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <button onclick="openAddStudentPopup()" class="rounded-2xl bg-blue-600 hover:bg-blue-700 p-4 text-left text-white shadow-sm transition">
             <span class="block text-lg font-bold">＋ Tambah Siswa</span>
@@ -751,7 +762,7 @@
               <option value="all">Semua status</option><option value="verified">Sudah verifikasi</option><option value="unverified">Belum verifikasi</option><option value="review">Perlu pemeriksaan</option>
             </select>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mt-3"><span id="verificationCenterCount" class="text-xs text-slate-500"></span><button onclick="loadVerificationOverview(true)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">↻ Muat ulang data</button></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-3"><span id="verificationCenterCount" class="text-xs text-slate-500"></span><button type="button" onclick="loadVerificationOverview(true)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">↻ Muat ulang data</button></div>
         </div>
         <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
           <div class="overflow-x-auto"><table class="w-full text-sm min-w-[720px]"><thead class="bg-slate-100 text-slate-600"><tr><th class="p-3 text-left">No.</th><th class="p-3 text-left">Nama Peserta Didik</th><th class="p-3 text-left">Status</th><th class="p-3 text-left">Waktu Verifikasi</th><th class="p-3 text-left">Koordinat</th><th class="p-3 text-left">Tindakan</th></tr></thead><tbody id="verificationCenterTable" class="divide-y divide-slate-100"><tr><td colspan="6" class="p-6 text-center text-slate-400">Memuat data...</td></tr></tbody></table></div>
@@ -771,7 +782,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-[1fr_220px_auto] gap-2">
             <input id="distributionSearch" oninput="renderDistributionMap()" placeholder="Cari nama siswa..." class="w-full rounded-xl border border-slate-200 px-3 py-3 outline-none focus:ring-2 focus:ring-teal-500">
             <select id="distributionFilter" onchange="renderDistributionMap()" class="w-full rounded-xl border border-slate-200 px-3 py-3 bg-white"><option value="all">Semua status</option><option value="verified">Sudah verifikasi</option><option value="unverified">Belum verifikasi</option><option value="review">Perlu pemeriksaan</option></select>
-            <button onclick="loadVerificationOverview(true)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50">↻ Muat ulang</button>
+            <button type="button" onclick="loadVerificationOverview(true)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50">↻ Muat ulang</button>
           </div>
           <div class="flex flex-wrap gap-3 mt-3 text-xs text-slate-600"><span>🟢 Terverifikasi</span><span>🟠 Belum verifikasi</span><span>🔴 Perlu pemeriksaan</span><span id="distributionCount" class="font-semibold ml-auto"></span></div>
         </div>
@@ -900,7 +911,7 @@
         }
 
         // --- ⚠️ GANTI URL INI DENGAN URL APPS SCRIPT ANDA ⚠️ ---
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyoCq1mKefPCwnF5TC4vMxFWzShoY4niCWOadttO4n-wdsvwEQZ3Elzuri807_5M8Ga/exec'; 
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxMD0wLGJcjgJbQNa930f57UtFzvlopBNYdePRITlOcoJ8UspepRMossATkIc3FZuU/exec'; 
         
         let allStudents = [];
         let targetStudent = null; 
@@ -914,7 +925,7 @@
             catch (_) { return null; }
         })();
         let adminStudents = [];
-        let schoolSettings = {schoolName:'Nama Sekolah',headName:'',headContact:'',operatorName:'',operatorContact:'',deadline:'',verificationEnabled:'true'};
+        let schoolSettings = {schoolName:'Nama Sekolah',headName:'',headContact:'',operatorName:'',operatorContact:'',deadline:'',verificationEnabled:'true',gpsRestrictionEnabled:'true'};
 
         // Batas waktu ditentukan secara terpisah oleh masing-masing sekolah melalui Pengaturan Sekolah.
         let DEADLINE = Infinity;
@@ -985,11 +996,22 @@
                 const overlay = document.getElementById('deadlineLockOverlay');
                 const adminLogin = document.getElementById('adminLoginModal');
                 const adminPanel = document.getElementById('adminPanel');
+                const verificationPanel = document.getElementById('verificationCenterPanel');
+                const distributionPanel = document.getElementById('studentDistributionPanel');
+                // Dua panel monitoring merupakan bagian dari ruang kerja ADMIN,
+                // walaupun posisinya sejajar (bukan anak) dari #adminPanel.
+                // Seluruh tombol, input, dropdown, kontrol Leaflet, dan popup
+                // di dalam kedua panel harus tetap menerima interaksi setelah tenggat.
                 return !!(
                     (overlay && overlay.contains(target)) ||
                     (adminLogin && adminLogin.contains(target)) ||
                     (adminPanel && adminPanel.contains(target)) ||
-                    target.closest('.swal2-container')
+                    (verificationPanel && verificationPanel.contains(target)) ||
+                    (distributionPanel && distributionPanel.contains(target)) ||
+                    target.closest('.swal2-container') ||
+                    // Unduhan dibuat dari tombol ADMIN dan harus tetap diizinkan
+                    // meskipun halaman publik terkunci setelah batas waktu.
+                    target.closest('.ez-download-anchor')
                 );
             };
 
@@ -1316,7 +1338,7 @@
             currentVerificationRegion = region || currentVerificationRegion;
             document.getElementById('modalStudentName').innerText = name;
             const areaBox=document.getElementById('gpsAreaStatus');
-            if(areaBox){const w=currentVerificationRegion||{};areaBox.className='mb-4 rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-xs text-blue-800';areaBox.textContent='Wilayah terdaftar: '+[w.kelurahan,w.kecamatan,w.kabupatenKota].filter(Boolean).join(', ')+'. GPS hanya dapat disimpan jika berada di dalam batas wilayah ini.';}
+            if(areaBox){const w=currentVerificationRegion||{};areaBox.className='mb-4 rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-xs text-blue-800';areaBox.textContent=isGpsRestrictionEnabled()?'Wilayah terdaftar: '+[w.kelurahan,w.kecamatan,w.kabupatenKota].filter(Boolean).join(', ')+'. GPS hanya dapat disimpan jika berada di dalam batas wilayah ini.':'Pembatasan GPS dinonaktifkan oleh ADMIN. Koordinat tetap akan direkam, tetapi tidak diperiksa terhadap batas kelurahan/desa.';}
             
             // Tampilkan struktur Modal Peta
             document.getElementById('locationModal').classList.remove('hidden');
@@ -1378,10 +1400,16 @@
 
         function resetModalState() {
             currentLat = null; currentLng = null;
-            currentLocationInsideRegion = false;
+            currentLocationInsideRegion = !isGpsRestrictionEnabled();
             marker = null;
             const areaBox=document.getElementById('gpsAreaStatus');
-            if(areaBox && currentVerificationRegion){const w=currentVerificationRegion;areaBox.className='mb-4 rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-xs text-blue-800';areaBox.textContent='Wilayah terdaftar: '+[w.kelurahan,w.kecamatan,w.kabupatenKota].filter(Boolean).join(', ')+'. Silakan lacak GPS untuk memeriksa posisi.';}
+            if(areaBox){
+                const w=currentVerificationRegion||{};
+                areaBox.className='mb-4 rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-xs text-blue-800';
+                areaBox.textContent=isGpsRestrictionEnabled()
+                    ?'Wilayah terdaftar: '+[w.kelurahan,w.kecamatan,w.kabupatenKota].filter(Boolean).join(', ')+'. Silakan lacak GPS untuk memeriksa posisi.'
+                    :'Pembatasan GPS dinonaktifkan oleh ADMIN. Koordinat tetap direkam tanpa pemeriksaan batas kelurahan.';
+            }
             document.getElementById('btnSubmit').disabled = true;
             document.getElementById('btnSubmit').classList.add('opacity-40', 'cursor-not-allowed');
             document.getElementById('coordText').classList.add('hidden');
@@ -1401,51 +1429,92 @@ function closeInfoModal() {
 		
         // 6. Ambil Geolocation
         async function getLocation() {
-            const btn = document.getElementById('btnGetLocation');
-            const submit = document.getElementById('btnSubmit');
-            const areaBox = document.getElementById('gpsAreaStatus');
-            currentLocationInsideRegion = false;
-            submit.disabled = true;
-            submit.classList.add('opacity-40', 'cursor-not-allowed');
-            btn.disabled = true;
-            btn.innerHTML = 'Mencari Satelit GPS...';
-            if (!navigator.geolocation) {
+            const btn=document.getElementById('btnGetLocation');
+            const submit=document.getElementById('btnSubmit');
+            const areaBox=document.getElementById('gpsAreaStatus');
+            currentLocationInsideRegion=!isGpsRestrictionEnabled();
+            submit.disabled=true;
+            submit.classList.add('opacity-40','cursor-not-allowed');
+            btn.disabled=true;
+            btn.innerHTML='Mencari Satelit GPS...';
+
+            if(!navigator.geolocation){
                 alert('Browser tidak mendukung pencarian lokasi.');
-                btn.disabled=false;btn.innerHTML='Lacak Ulang GPS';return;
+                btn.disabled=false;
+                btn.innerHTML='Lacak Ulang GPS';
+                return;
             }
-            navigator.geolocation.getCurrentPosition(async pos => {
-                try {
-                    currentLat = pos.coords.latitude;
-                    currentLng = pos.coords.longitude;
-                    map.setView([currentLat, currentLng], 18);
-                    if (marker) map.removeLayer(marker);
-                    marker = L.marker([currentLat, currentLng]).addTo(map);
-                    document.getElementById('coordText').innerText = `Lat: ${currentLat.toFixed(6)} | Lng: ${currentLng.toFixed(6)} | Akurasi: ±${Math.round(pos.coords.accuracy||0)} m`;
-                    document.getElementById('coordText').classList.remove('hidden');
-                    if(areaBox){areaBox.className='mb-4 rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-xs text-blue-800';areaBox.textContent='Memeriksa apakah koordinat berada di dalam kelurahan/desa terdaftar...';}
-                    const check = await adminRequest('validateLocation',{nama:currentStudent,verificationToken:verificationToken,lat:currentLat,lng:currentLng});
-                    currentLocationInsideRegion = check.inside === true;
-                    if(currentLocationInsideRegion){
-                        if(areaBox){areaBox.className='mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-xs font-semibold text-emerald-800';areaBox.textContent='✓ '+check.message;}
-                        submit.disabled=false;submit.classList.remove('opacity-40','cursor-not-allowed');
-                        btn.innerHTML='GPS Sesuai Wilayah';
-                    }else{
+
+            navigator.geolocation.getCurrentPosition(async pos=>{
+                try{
+                    currentLat=pos.coords.latitude;
+                    currentLng=pos.coords.longitude;
+                    map.setView([currentLat,currentLng],18);
+                    if(marker)map.removeLayer(marker);
+                    marker=L.marker([currentLat,currentLng]).addTo(map);
+
+                    const coord=document.getElementById('coordText');
+                    coord.innerText=`Lat: ${currentLat.toFixed(6)} | Lng: ${currentLng.toFixed(6)} | Akurasi: ±${Math.round(pos.coords.accuracy||0)} m`;
+                    coord.classList.remove('hidden');
+
+                    if(!isGpsRestrictionEnabled()){
+                        // GPS tetap diambil dan disimpan. Hanya pemeriksaan polygon
+                        // kelurahan yang dilewati ketika ADMIN menonaktifkan pembatasan.
+                        currentLocationInsideRegion=true;
                         if(areaBox){
                             areaBox.className='mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs font-semibold text-amber-900';
-                            areaBox.textContent='⚠ '+(check.message||'Lokasi berada di luar wilayah terdaftar.');
+                            areaBox.textContent='Pembatasan GPS sedang NONAKTIF oleh ADMIN. Koordinat berhasil diperoleh dan tetap akan direkam tanpa pemeriksaan batas kelurahan/desa.';
                         }
-                        btn.innerHTML='Lacak Ulang GPS';
+                        submit.disabled=false;
+                        submit.classList.remove('opacity-40','cursor-not-allowed');
+                        btn.innerHTML='GPS Berhasil Diperoleh';
+                    }else{
+                        if(areaBox){
+                            areaBox.className='mb-4 rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-xs text-blue-800';
+                            areaBox.textContent='Memeriksa apakah koordinat berada di dalam kelurahan/desa terdaftar...';
+                        }
+                        const check=await adminRequest('validateLocation',{
+                            nama:currentStudent,
+                            verificationToken:verificationToken,
+                            lat:currentLat,
+                            lng:currentLng
+                        });
+                        currentLocationInsideRegion=check.inside===true;
+                        if(currentLocationInsideRegion){
+                            if(areaBox){
+                                areaBox.className='mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-xs font-semibold text-emerald-800';
+                                areaBox.textContent='✓ '+check.message;
+                            }
+                            submit.disabled=false;
+                            submit.classList.remove('opacity-40','cursor-not-allowed');
+                            btn.innerHTML='GPS Sesuai Wilayah';
+                        }else{
+                            if(areaBox){
+                                areaBox.className='mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs font-semibold text-amber-900';
+                                areaBox.textContent='⚠ '+(check.message||'Lokasi berada di luar wilayah terdaftar.');
+                            }
+                            btn.innerHTML='Lacak Ulang GPS';
+                        }
                     }
-                } catch(e) {
+                }catch(e){
                     currentLocationInsideRegion=false;
-                    if(areaBox){areaBox.className='mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-3 text-xs text-rose-800';areaBox.textContent='Validasi wilayah gagal: '+(e.message||'Periksa koneksi dan database batas wilayah.');}
+                    if(areaBox){
+                        areaBox.className='mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-3 text-xs text-rose-800';
+                        areaBox.textContent='Validasi wilayah gagal: '+(e.message||'Periksa koneksi dan database batas wilayah.');
+                    }
                     btn.innerHTML='Coba Validasi Ulang';
-                } finally { btn.disabled=false; }
-            }, err => {
+                }finally{
+                    btn.disabled=false;
+                }
+            },err=>{
                 alert('Izin GPS ditolak atau sinyal lemah. Pastikan GPS HP Anda menyala.');
-                btn.disabled=false;btn.innerHTML='Lacak Ulang GPS';
-                if(areaBox){areaBox.className='mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs text-amber-800';areaBox.textContent='GPS belum berhasil diperoleh. Aktifkan lokasi dan coba kembali.';}
-            }, {enableHighAccuracy:true,timeout:25000,maximumAge:0});
+                btn.disabled=false;
+                btn.innerHTML='Lacak Ulang GPS';
+                if(areaBox){
+                    areaBox.className='mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs text-amber-800';
+                    areaBox.textContent='GPS belum berhasil diperoleh. Aktifkan lokasi dan coba kembali.';
+                }
+            },{enableHighAccuracy:true,timeout:25000,maximumAge:0});
         }
 
         // 7. Kirim Data — dilindungi dari klik ganda dan permintaan paralel.
@@ -1458,7 +1527,7 @@ function closeInfoModal() {
                 alert('Sesi verifikasi tidak tersedia. Silakan ulangi verifikasi passcode.');
                 return;
             }
-            if (!currentLocationInsideRegion) {
+            if (isGpsRestrictionEnabled() && !currentLocationInsideRegion) {
                 alert('GPS belum dinyatakan berada di dalam kelurahan/desa terdaftar. Lokasi di luar wilayah tidak dapat disimpan.');
                 return;
             }
@@ -1515,7 +1584,7 @@ function closeInfoModal() {
                 if (!saveCompleted) {
                     isSubmittingVerification = false;
                     btn.innerText = originalText || 'Simpan Verifikasi';
-                    btn.disabled = !(Number.isFinite(Number(currentLat)) && Number.isFinite(Number(currentLng)) && verificationToken);
+                    btn.disabled = !(Number.isFinite(Number(currentLat)) && Number.isFinite(Number(currentLng)) && verificationToken && (!isGpsRestrictionEnabled() || currentLocationInsideRegion));
                     btn.classList.remove('opacity-60', 'cursor-wait');
                     if (btn.disabled) btn.classList.add('opacity-40', 'cursor-not-allowed');
                     else btn.classList.remove('opacity-40', 'cursor-not-allowed');
@@ -1803,6 +1872,78 @@ window.onload = () => {
                 if(!cached) await showSpreadsheetConnectionHelp(e);
             }
         }
+        function isGpsRestrictionEnabled(){
+            // Kompatibilitas data lama: bila properti belum ada, pembatasan dianggap aktif.
+            return String(schoolSettings.gpsRestrictionEnabled)!=='false';
+        }
+        function updateGpsRestrictionAdminUI(){
+            const enabled=isGpsRestrictionEnabled();
+            const status=document.getElementById('gpsRestrictionAdminStatus');
+            const button=document.getElementById('gpsRestrictionToggleBtn');
+            if(status){
+                status.textContent=enabled
+                    ? '● AKTIF — lokasi di luar kelurahan siswa akan ditolak.'
+                    : '● NONAKTIF — lokasi tetap direkam tanpa pemeriksaan batas kelurahan.';
+                status.className=enabled?'mt-2 text-xs font-bold text-emerald-800':'mt-2 text-xs font-bold text-amber-800';
+            }
+            if(button){
+                button.textContent=enabled?'Nonaktifkan Pembatasan GPS':'Aktifkan Kembali Pembatasan GPS';
+                button.className=enabled
+                    ?'shrink-0 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-700'
+                    :'shrink-0 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700';
+            }
+        }
+        async function toggleGpsRestriction(){
+            if(!adminToken){
+                showToast('warning','Login ADMIN diperlukan','Silakan login ADMIN terlebih dahulu.');
+                return;
+            }
+            const currentlyEnabled=isGpsRestrictionEnabled();
+            const nextEnabled=!currentlyEnabled;
+            const confirmation=await Swal.fire({
+                target:document.body,
+                heightAuto:false,
+                customClass:{container:'ez-admin-swal-container'},
+                title:nextEnabled?'Aktifkan kembali pembatasan GPS?':'Nonaktifkan pembatasan GPS?',
+                html:nextEnabled
+                    ?'<p class="text-sm text-slate-600">Setelah diaktifkan, koordinat yang berada di luar batas kelurahan/desa siswa akan ditolak.</p>'
+                    :'<div class="text-left text-sm text-slate-700"><p class="font-semibold text-amber-700 mb-2">Perhatian: pemeriksaan batas wilayah akan dilewati.</p><p>GPS perangkat tetap digunakan dan koordinat tetap direkam. Siswa dapat menyimpan lokasi meskipun titik berada di luar polygon kelurahan/desa yang terdaftar.</p><p class="mt-2">Pengaturan ini berlaku untuk seluruh peserta didik pada sekolah ini.</p></div>',
+                icon:nextEnabled?'question':'warning',
+                showCancelButton:true,
+                confirmButtonText:nextEnabled?'Ya, Aktifkan':'Ya, Nonaktifkan',
+                cancelButtonText:'Batal',
+                confirmButtonColor:nextEnabled?'#059669':'#d97706',
+                focusCancel:true
+            });
+            if(!confirmation.isConfirmed)return;
+            const button=document.getElementById('gpsRestrictionToggleBtn');
+            if(button){button.disabled=true;button.textContent='Menyimpan...';}
+            try{
+                const nextSettings={...schoolSettings,gpsRestrictionEnabled:nextEnabled?'true':'false'};
+                await adminRequest('saveSchoolSettings',{token:adminToken,settings:JSON.stringify(nextSettings)});
+                schoolSettings=nextSettings;
+                writeLocalCache(EZ_CACHE_KEYS.settings,schoolSettings);
+                applySchoolSettings();
+                await Swal.fire({
+                    target:document.body,
+                    heightAuto:false,
+                    customClass:{container:'ez-admin-swal-container'},
+                    title:'Pengaturan berhasil disimpan',
+                    text:nextEnabled
+                        ?'Pembatasan GPS aktif kembali. Lokasi di luar kelurahan siswa akan ditolak.'
+                        :'Pembatasan GPS dinonaktifkan. GPS tetap merekam koordinat tanpa menolak lokasi berdasarkan batas kelurahan.',
+                    icon:'success',
+                    confirmButtonColor:'#2563eb'
+                });
+            }catch(error){
+                updateGpsRestrictionAdminUI();
+                showToast('error','Gagal menyimpan pengaturan',error.message||'Periksa koneksi Apps Script.');
+            }finally{
+                if(button)button.disabled=false;
+                updateGpsRestrictionAdminUI();
+            }
+        }
+
         function applySchoolSettings(){
             const name=(schoolSettings.schoolName||'Nama Sekolah').trim(), title=`E-Zonasi ${name}`;
             ['dashboardSchoolTitle','footerSchoolTitle','adminSchoolLabel'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=title;});
@@ -1842,6 +1983,7 @@ window.onload = () => {
                 updateDeadlineCountdown();
             }
             updateDeadlineAdminStatus();
+            updateGpsRestrictionAdminUI();
             const enabled=String(schoolSettings.verificationEnabled)!=='false';
             const search=document.getElementById('searchInput');
             if(search){search.disabled=!enabled;search.placeholder=enabled?'Cari nama siswa...':'Verifikasi sedang ditutup oleh sekolah';}
@@ -1867,7 +2009,7 @@ window.onload = () => {
                 <div class="border-t pt-3"><p class="text-sm font-bold text-slate-700 mb-2">Operator</p><label class="block text-xs font-semibold text-slate-600 mb-1">Nama Operator</label><input id="setOperatorName" class="swal2-input" style="width:100%;margin:0 0 8px" placeholder="Nama operator" value="${escapeAdminText(v.operatorName||'')}"><label class="block text-xs font-semibold text-slate-600 mb-1">Kontak Operator</label><input id="setOperatorContact" class="swal2-input" style="width:100%;margin:0" placeholder="Nomor telepon / kontak" value="${escapeAdminText(v.operatorContact||'')}"></div>
                 <div class="border-t pt-3"><p class="text-sm font-bold text-slate-700 mb-2">Periode Verifikasi</p><label class="block text-xs font-semibold text-slate-600 mb-1">Batas waktu (mengikuti zona waktu perangkat operator)</label><input id="setDeadline" type="datetime-local" class="swal2-input" style="width:100%;margin:0 0 10px" value="${escapeAdminText(dateToLocalInputValue(v.deadline||''))}"><label class="flex items-center gap-2 text-sm font-semibold text-slate-700"><input id="setVerificationEnabled" type="checkbox" ${String(v.verificationEnabled)!=='false'?'checked':''}> Aktifkan pengisian/verifikasi lokasi</label><p class="text-xs text-slate-500 mt-2">Jika dinonaktifkan, orang tua tidak dapat mengirim verifikasi lokasi baru.</p></div></div>`,
                 showCancelButton:true,confirmButtonText:'Simpan Pengaturan',cancelButtonText:'Batal',confirmButtonColor:'#4f46e5',focusConfirm:false,
-                preConfirm:()=>{const x={schoolName:document.getElementById('setSchoolName').value.trim(),headName:document.getElementById('setHeadName').value.trim(),headContact:document.getElementById('setHeadContact').value.trim(),operatorName:document.getElementById('setOperatorName').value.trim(),operatorContact:document.getElementById('setOperatorContact').value.trim(),deadline:document.getElementById('setDeadline').value?new Date(document.getElementById('setDeadline').value).toISOString():'',verificationEnabled:document.getElementById('setVerificationEnabled').checked?'true':'false'};if(!x.schoolName){Swal.showValidationMessage('Nama sekolah wajib diisi.');return false;}if(x.deadline && isNaN(new Date(x.deadline).getTime())){Swal.showValidationMessage('Batas waktu tidak valid. Kosongkan jika tidak ingin menetapkan batas waktu.');return false;}return x;}
+                preConfirm:()=>{const x={...v,schoolName:document.getElementById('setSchoolName').value.trim(),headName:document.getElementById('setHeadName').value.trim(),headContact:document.getElementById('setHeadContact').value.trim(),operatorName:document.getElementById('setOperatorName').value.trim(),operatorContact:document.getElementById('setOperatorContact').value.trim(),deadline:document.getElementById('setDeadline').value?new Date(document.getElementById('setDeadline').value).toISOString():'',verificationEnabled:document.getElementById('setVerificationEnabled').checked?'true':'false',gpsRestrictionEnabled:String(v.gpsRestrictionEnabled)!=='false'?'true':'false'};if(!x.schoolName){Swal.showValidationMessage('Nama sekolah wajib diisi.');return false;}if(x.deadline && isNaN(new Date(x.deadline).getTime())){Swal.showValidationMessage('Batas waktu tidak valid. Kosongkan jika tidak ingin menetapkan batas waktu.');return false;}return x;}
             });
             if(!result.isConfirmed)return;
             try{await adminRequest('saveSchoolSettings',{token:adminToken,settings:JSON.stringify(result.value)});schoolSettings=result.value;applySchoolSettings();await Swal.fire('Berhasil','Pengaturan identitas sekolah berhasil disimpan.','success');}
@@ -2069,12 +2211,28 @@ async function adminRequest(action, data = {}) {
             try{const r=await adminRequest('adminApproveBoundaries',{token:adminToken});await refreshBoundaryStatus();showToast('success','Pembatasan GPS aktif',`${r.featureCount} polygon dari ${r.regencyCount} kabupaten/kota digunakan. Dua kode bermasalah dikecualikan.`);}
             catch(e){showToast('error','Tidak dapat mengaktifkan batas',e.message||'Periksa data polygon.');}
         }
-        async function loadBoundaryRegions(){
-            const r=await adminRequest('adminGetRegions',{token:adminToken});boundaryRegions=r.regions||[];return boundaryRegions;
+        let boundaryRegionsLoadedAt = 0;
+        let boundaryRegionsLoadPromise = null;
+        async function loadBoundaryRegions(force=false){
+            const cacheFresh = boundaryRegions.length > 0 && (Date.now()-boundaryRegionsLoadedAt) < 10*60*1000;
+            if(!force && cacheFresh) return boundaryRegions;
+            if(boundaryRegionsLoadPromise) return boundaryRegionsLoadPromise;
+            boundaryRegionsLoadPromise = (async()=>{
+                const r=await adminRequest('adminGetRegions',{token:adminToken});
+                if(!r || !Array.isArray(r.regions)) throw new Error('Data wilayah tidak lengkap dari server.');
+                boundaryRegions=r.regions;
+                boundaryRegionsLoadedAt=Date.now();
+                return boundaryRegions;
+            })();
+            try{return await boundaryRegionsLoadPromise;}
+            finally{boundaryRegionsLoadPromise=null;}
         }
         function setupRegionSelects(selected={}){
             const city=document.getElementById('popupStudentCity'),district=document.getElementById('popupStudentDistrict'),village=document.getElementById('popupStudentVillage');
             if(!city||!district||!village)return;
+            city.disabled=false;
+            district.disabled=false;
+            village.disabled=false;
             const cities=[...new Set(boundaryRegions.map(x=>x.kabupatenKota))].sort();
             city.innerHTML='<option value="">Pilih Kabupaten/Kota</option>'+cities.map(x=>`<option value="${escapeAdminText(x)}">${escapeAdminText(x)}</option>`).join('');
             function fillDistrict(){const ds=[...new Set(boundaryRegions.filter(x=>x.kabupatenKota===city.value).map(x=>x.kecamatan))].sort();district.innerHTML='<option value="">Pilih Kecamatan</option>'+ds.map(x=>`<option value="${escapeAdminText(x)}">${escapeAdminText(x)}</option>`).join('');fillVillage();}
@@ -2121,6 +2279,14 @@ async function adminRequest(action, data = {}) {
             const nama=decodeURIComponent(encodedName||'').trim();
             if(!nama)return;
             Swal.fire({
+                // Tempatkan dialog langsung pada body agar tidak terpotong overflow
+                // panel verifikasi dan selalu berada di atas seluruh panel ADMIN.
+                target: document.body,
+                heightAuto: false,
+                customClass: {
+                    container: 'ez-admin-swal-container ez-student-location-container',
+                    popup: 'ez-student-map-popup'
+                },
                 title: 'Lokasi Siswa',
                 html: `<div class="text-left">
                     <div class="font-semibold text-slate-800 mb-1">${escapeAdminText(nama)}</div>
@@ -2129,8 +2295,7 @@ async function adminRequest(action, data = {}) {
                   </div>`,
                 showConfirmButton:false,
                 showCloseButton:true,
-                allowOutsideClick:true,
-                customClass:{popup:'ez-student-map-popup'}
+                allowOutsideClick:true
             });
             try{
                 const result=await adminRequest('adminFindStudentLocation',{token:adminToken,nama});
@@ -2266,15 +2431,86 @@ async function adminRequest(action, data = {}) {
 
         function resetAdminForm(){}
         async function openAddStudentPopup(){
-            try{await loadBoundaryRegions();}catch(e){showToast('warning','Database wilayah belum tersedia','Sinkronkan batas wilayah terlebih dahulu.');return;}
+            let regionLoadPromise = null;
+            let regionLoadError = null;
+            const hasRegionCache = Array.isArray(boundaryRegions) && boundaryRegions.length > 0;
+
             const result=await Swal.fire({
+                target:document.body,
+                heightAuto:false,
+                customClass:{container:'ez-admin-swal-container ez-add-student-container'},
                 title:'Tambah Siswa',
-                html:`<div class="text-left"><label class="block text-xs font-semibold text-slate-600 mb-1">Nama siswa</label><input id="popupStudentName" class="swal2-input" placeholder="Nama lengkap siswa" style="width:100%;margin:0 0 10px"><label class="block text-xs font-semibold text-slate-600 mb-1">Passcode</label><input id="popupStudentPasscode" class="swal2-input" placeholder="Passcode siswa" style="width:100%;margin:0 0 10px"><label class="block text-xs font-semibold text-slate-600 mb-1">Kabupaten/Kota</label><select id="popupStudentCity" class="swal2-select" style="width:100%;margin:0 0 8px"></select><label class="block text-xs font-semibold text-slate-600 mb-1">Kecamatan</label><select id="popupStudentDistrict" class="swal2-select" style="width:100%;margin:0 0 8px"></select><label class="block text-xs font-semibold text-slate-600 mb-1">Kelurahan/Desa</label><select id="popupStudentVillage" class="swal2-select" style="width:100%;margin:0"></select></div>`,
-                showCancelButton:true,confirmButtonText:'Simpan Siswa',cancelButtonText:'Batal',confirmButtonColor:'#2563eb',focusConfirm:false,
-                didOpen:()=>setupRegionSelects(),
-                preConfirm:()=>{const data={nama:document.getElementById('popupStudentName').value.trim(),passcode:document.getElementById('popupStudentPasscode').value.trim(),kabupatenKota:document.getElementById('popupStudentCity').value,kecamatan:document.getElementById('popupStudentDistrict').value,kelurahan:document.getElementById('popupStudentVillage').value};if(!data.nama||!data.passcode||!data.kabupatenKota||!data.kecamatan||!data.kelurahan){Swal.showValidationMessage('Nama, passcode, dan seluruh data wilayah wajib diisi.');return false;}return data;}
+                html:`<div class="text-left">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama siswa</label>
+                    <input id="popupStudentName" class="swal2-input" placeholder="Nama lengkap siswa" autocomplete="name" style="width:100%;margin:0 0 10px">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Passcode</label>
+                    <input id="popupStudentPasscode" class="swal2-input" placeholder="Passcode siswa" autocomplete="off" style="width:100%;margin:0 0 10px">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kabupaten/Kota</label>
+                    <select id="popupStudentCity" class="swal2-select" style="width:100%;margin:0 0 8px"><option value="">${hasRegionCache?'Pilih Kabupaten/Kota':'Memuat wilayah...'}</option></select>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kecamatan</label>
+                    <select id="popupStudentDistrict" class="swal2-select" style="width:100%;margin:0 0 8px" disabled><option value="">Pilih kecamatan</option></select>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kelurahan/Desa</label>
+                    <select id="popupStudentVillage" class="swal2-select" style="width:100%;margin:0" disabled><option value="">Pilih kelurahan/desa</option></select>
+                    <p id="popupRegionLoadStatus" class="mt-2 text-xs ${hasRegionCache?'text-emerald-600':'text-slate-500'}">${hasRegionCache?'Data wilayah siap digunakan.':'Sedang mengambil daftar wilayah. Anda dapat mengisi nama dan passcode terlebih dahulu.'}</p>
+                  </div>`,
+                showCancelButton:true,
+                confirmButtonText:'Simpan Siswa',
+                cancelButtonText:'Batal',
+                confirmButtonColor:'#2563eb',
+                focusConfirm:false,
+                didOpen:()=>{
+                    const nameInput=document.getElementById('popupStudentName');
+                    if(nameInput)setTimeout(()=>nameInput.focus(),80);
+
+                    if(hasRegionCache){
+                        setupRegionSelects();
+                        const status=document.getElementById('popupRegionLoadStatus');
+                        if(status){status.textContent='Data wilayah siap digunakan.';status.className='mt-2 text-xs text-emerald-600';}
+                    }else{
+                        const city=document.getElementById('popupStudentCity');
+                        const district=document.getElementById('popupStudentDistrict');
+                        const village=document.getElementById('popupStudentVillage');
+                        if(city)city.disabled=true;
+                        if(district)district.disabled=true;
+                        if(village)village.disabled=true;
+                    }
+
+                    // Jangan menahan tampilan popup ketika Apps Script sedang
+                    // mengambil database wilayah.
+                    regionLoadPromise=loadBoundaryRegions().then(()=>{
+                        if(!Swal.isVisible())return;
+                        setupRegionSelects();
+                        const status=document.getElementById('popupRegionLoadStatus');
+                        if(status){status.textContent=`${boundaryRegions.length.toLocaleString('id-ID')} data wilayah siap digunakan.`;status.className='mt-2 text-xs text-emerald-600';}
+                    }).catch(error=>{
+                        regionLoadError=error;
+                        const status=document.getElementById('popupRegionLoadStatus');
+                        if(status){status.textContent='Gagal memuat data wilayah. Periksa koneksi lalu coba Simpan kembali.';status.className='mt-2 text-xs text-rose-600';}
+                        console.error('Memuat wilayah untuk tambah siswa:',error);
+                    });
+                },
+                preConfirm:async()=>{
+                    if(regionLoadPromise)await regionLoadPromise;
+                    if(regionLoadError || !Array.isArray(boundaryRegions) || !boundaryRegions.length){
+                        Swal.showValidationMessage('Data batas wilayah belum tersedia. Periksa koneksi Apps Script dan buka kembali popup.');
+                        return false;
+                    }
+                    const data={
+                        nama:document.getElementById('popupStudentName').value.trim(),
+                        passcode:document.getElementById('popupStudentPasscode').value.trim(),
+                        kabupatenKota:document.getElementById('popupStudentCity').value,
+                        kecamatan:document.getElementById('popupStudentDistrict').value,
+                        kelurahan:document.getElementById('popupStudentVillage').value
+                    };
+                    if(!data.nama||!data.passcode||!data.kabupatenKota||!data.kecamatan||!data.kelurahan){
+                        Swal.showValidationMessage('Nama, passcode, dan seluruh data wilayah wajib diisi.');
+                        return false;
+                    }
+                    return data;
+                }
             });
-            if(!result.isConfirmed)return;await saveStudentData(result.value);
+            if(!result.isConfirmed)return;
+            await saveStudentData(result.value);
         }
         async function editAdminStudent(encodedName){
             const name=decodeURIComponent(encodedName),student=adminStudents.find(x=>x.nama===name);if(!student)return;
@@ -2366,9 +2602,21 @@ async function adminRequest(action, data = {}) {
             return result;
         }
         function downloadBlobFile(blob, filename){
-            const url=URL.createObjectURL(blob), a=document.createElement('a');
-            a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
-            setTimeout(()=>URL.revokeObjectURL(url),2000);
+            if(!(blob instanceof Blob)) throw new Error('Data unduhan tidak valid.');
+            const url=URL.createObjectURL(blob);
+            const a=document.createElement('a');
+            a.className='ez-download-anchor';
+            a.href=url;
+            a.download=filename;
+            a.rel='noopener';
+            a.style.cssText='position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+            const host=document.getElementById('adminPanel')||document.body;
+            host.appendChild(a);
+            try{a.click();}
+            finally{
+                setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},10000);
+            }
+            return true;
         }
         async function downloadFullBackup(){
             try{
@@ -2588,24 +2836,58 @@ async function adminRequest(action, data = {}) {
             const body=document.getElementById('verificationCenterTable');if(!body)return;
             if(!rows.length){body.innerHTML='<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada siswa yang sesuai dengan pencarian/filter.</td></tr>';return;}
             body.innerHTML=rows.map((s,i)=>{
-              const coord=s.latitude!=null&&s.longitude!=null?`${Number(s.latitude).toFixed(6)}, ${Number(s.longitude).toFixed(6)}`:'—';
-              const action=s.status==='verified'?`<button onclick="openAdminStudentLocation('${encodeURIComponent(s.nama)}')" class="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Lihat lokasi</button>`:'<span class="text-xs text-slate-400">Belum ada titik</span>';
+              const hasCoordinates=s.latitude!==''&&s.longitude!==''&&s.latitude!=null&&s.longitude!=null&&Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude))&&Math.abs(Number(s.latitude))<=90&&Math.abs(Number(s.longitude))<=180;
+              const coord=hasCoordinates?`${Number(s.latitude).toFixed(6)}, ${Number(s.longitude).toFixed(6)}`:'—';
+              const action=hasCoordinates?`<button type="button" onclick="openAdminStudentLocation('${encodeURIComponent(s.nama)}')" class="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100">Lihat lokasi</button>`:'<span class="text-xs text-slate-400">Belum ada titik</span>';
               return `<tr><td class="p-3 text-slate-500">${i+1}</td><td class="p-3 font-semibold text-slate-800">${escapeAdminText(s.nama)}</td><td class="p-3">${verificationStatusLabel(s)}</td><td class="p-3 text-xs text-slate-600">${escapeAdminText(s.timestamp||'—')}</td><td class="p-3 font-mono text-xs text-slate-600">${coord}</td><td class="p-3">${action}</td></tr>`;
             }).join('');
         }
-        function openVerificationCenter(){
+        async function openVerificationCenter(){
+            // adminToken adalah variabel sesi di ruang lingkup utama aplikasi,
+            // bukan window.adminToken.
+            if(!adminToken){
+                showToast('warning','Sesi ADMIN diperlukan','Silakan login kembali.');
+                openAdminLogin();
+                return;
+            }
             closeAdminFeaturePanels();
-            document.getElementById('verificationCenterPanel').classList.remove('hidden');
-            loadVerificationOverview().catch(e=>showToast('error','Gagal memuat pusat pemeriksaan',e.message||'Periksa koneksi.'));
+            const panel=document.getElementById('verificationCenterPanel');
+            if(!panel)return;
+            panel.classList.remove('hidden');
+            try{
+                await loadVerificationOverview(true);
+            }catch(e){
+                showToast('error','Gagal memuat pusat pemeriksaan',e.message||'Periksa koneksi.');
+            }
         }
-        function openStudentDistributionMap(){
+        async function openStudentDistributionMap(){
+            if(!adminToken){
+                showToast('warning','Sesi ADMIN diperlukan','Silakan login kembali.');
+                openAdminLogin();
+                return;
+            }
             closeAdminFeaturePanels();
-            document.getElementById('studentDistributionPanel').classList.remove('hidden');
-            loadVerificationOverview().then(()=>setTimeout(()=>{if(distributionLeafletMap)distributionLeafletMap.invalidateSize();},180)).catch(e=>showToast('error','Gagal memuat peta',e.message||'Periksa koneksi.'));
+            const panel=document.getElementById('studentDistributionPanel');
+            if(!panel)return;
+            panel.classList.remove('hidden');
+            try{
+                await loadVerificationOverview(true);
+                setTimeout(()=>{
+                    try{
+                        if(distributionLeafletMap)distributionLeafletMap.invalidateSize(true);
+                        renderDistributionMap();
+                    }catch(e){console.error('Gagal menyesuaikan peta:',e);}
+                },180);
+            }catch(e){
+                showToast('error','Gagal memuat peta',e.message||'Periksa koneksi.');
+            }
         }
         function closeAdminFeaturePanels(){
             document.getElementById('verificationCenterPanel')?.classList.add('hidden');
             document.getElementById('studentDistributionPanel')?.classList.add('hidden');
+            if(distributionLeafletMap){
+                setTimeout(()=>{try{distributionLeafletMap.invalidateSize(true);}catch(e){}},120);
+            }
         }
         function renderDistributionMap(){
             const mapElement=document.getElementById('studentDistributionMap');
@@ -2639,13 +2921,33 @@ async function adminRequest(action, data = {}) {
             }
             distributionMarkerLayer.clearLayers();
             const rows=filteredVerificationRows('distributionSearch','distributionFilter');
-            const valid=rows.filter(s=>s.status==='verified'&&Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude))&&Math.abs(Number(s.latitude))<=90&&Math.abs(Number(s.longitude))<=180);
+            const valid=rows.filter(s=>
+                s.latitude!==''&&s.longitude!==''&&s.latitude!=null&&s.longitude!=null&&
+                Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude))&&
+                Math.abs(Number(s.latitude))<=90&&Math.abs(Number(s.longitude))<=180
+            );
             valid.forEach(s=>{
-                const marker=L.circleMarker([Number(s.latitude),Number(s.longitude)],{radius:8,color:'#ffffff',weight:2,fillColor:'#059669',fillOpacity:.95});
-                marker.bindPopup(`<div style="min-width:180px"><b>${escapeAdminText(s.nama)}</b><br><span style="color:#047857">Sudah verifikasi</span><br><small>${escapeAdminText(s.timestamp||'')}</small><br><small>${Number(s.latitude).toFixed(6)}, ${Number(s.longitude).toFixed(6)}</small></div>`);
+                const status=s.status||'unverified';
+                const isVerified=status==='verified';
+                const isReview=status==='review';
+                const color=isVerified?'#059669':(isReview?'#dc2626':'#f59e0b');
+                const statusText=isVerified?'Sudah verifikasi':(isReview?'Perlu pemeriksaan':'Belum verifikasi');
+                const marker=L.circleMarker([Number(s.latitude),Number(s.longitude)],{
+                    radius:8,color:'#ffffff',weight:2,fillColor:color,fillOpacity:.95
+                });
+                const studentName=String(s.nama||s.name||s.studentName||'Nama siswa tidak tersedia').trim();
+                marker.bindPopup(`<div style="min-width:190px;max-width:260px;line-height:1.55">
+                  <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:5px">${escapeAdminText(studentName)}</div>
+                  <div style="font-size:12px;font-weight:700;color:${color};margin-bottom:4px">${statusText}</div>
+                  <div style="font-size:11px;color:#64748b">${escapeAdminText(s.timestamp||'Waktu verifikasi tidak tersedia')}</div>
+                  <div style="font-size:11px;color:#475569;font-family:monospace;margin-top:5px">${Number(s.latitude).toFixed(6)}, ${Number(s.longitude).toFixed(6)}</div>
+                </div>`,{closeButton:true,autoPan:true,keepInView:true});
+                marker.bindTooltip(escapeAdminText(studentName),{direction:'top',offset:[0,-8],opacity:.95});
                 marker.addTo(distributionMarkerLayer);
             });
-            const count=document.getElementById('distributionCount');if(count)count.textContent=`${valid.length} titik dari ${rows.length} siswa yang ditampilkan`;
+            const count=document.getElementById('distributionCount');
+            if(count)count.textContent=`${valid.length} titik koordinat dari ${rows.length} siswa sesuai filter`;
+            mapElement.setAttribute('aria-label',valid.length?`Peta menampilkan ${valid.length} titik lokasi siswa. Klik titik untuk melihat nama dan detail.`:'Belum ada koordinat siswa yang sesuai dengan filter.');
             if(valid.length){
                 const bounds=L.latLngBounds(valid.map(s=>[Number(s.latitude),Number(s.longitude)]));
                 distributionLeafletMap.fitBounds(bounds,{padding:[28,28],maxZoom:15});
@@ -2689,7 +2991,10 @@ async function adminRequest(action, data = {}) {
                 info['!cols']=[{wch:27},{wch:85}];
                 XLSX.utils.book_append_sheet(wb,info,'Informasi');
                 const safe=meta.schoolName.replace(/[^a-z0-9_-]+/gi,'_');
-                XLSX.writeFile(wb,`Laporan_Verifikasi_EZonasi_${safe}_${new Date().toISOString().slice(0,10)}.xlsx`);
+                const filename=`Laporan_Verifikasi_EZonasi_${safe}_${new Date().toISOString().slice(0,10)}.xlsx`;
+                const excelBytes=XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true});
+                const excelBlob=new Blob([excelBytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+                downloadBlobFile(excelBlob,filename);
                 Swal.close();
                 showToast('success','Ekspor Excel berhasil',`${rows.length} baris data verifikasi berhasil diekspor.`,6000);
             }catch(e){
@@ -2822,7 +3127,16 @@ async function adminRequest(action, data = {}) {
             }catch(e){showToast('error','Gagal memuat log',e.message||'Tidak dapat mengambil riwayat aktivitas.');}
         }
 
-        function downloadStudentTemplate(){const rows=[['Nama','Passcode','Kabupaten/Kota','Kecamatan','Kelurahan/Desa'],['CONTOH NAMA SISWA','1234567890','Kota Makassar','Rappocini','Gunung Sari']];const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:35},{wch:20},{wch:24},{wch:24},{wch:24}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'DataSiswa');XLSX.writeFile(wb,'Template_Import_DataSiswa.xlsx');}
+        function downloadStudentTemplate(){
+            if(!window.XLSX)throw new Error('Komponen Excel belum tersedia. Periksa koneksi internet.');
+            const rows=[['Nama','Passcode','Kabupaten/Kota','Kecamatan','Kelurahan/Desa'],['CONTOH NAMA SISWA','1234567890','Kota Makassar','Rappocini','Gunung Sari']];
+            const ws=XLSX.utils.aoa_to_sheet(rows);
+            ws['!cols']=[{wch:35},{wch:20},{wch:24},{wch:24},{wch:24}];
+            const wb=XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb,ws,'DataSiswa');
+            const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true});
+            downloadBlobFile(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Template_Import_DataSiswa.xlsx');
+        }
         async function openImportStudentPopup(){
             const result=await Swal.fire({
                 title:'Import Siswa dari Excel',
@@ -3019,6 +3333,71 @@ async function adminRequest(action, data = {}) {
     width:100% !important; max-width:none !important; box-sizing:border-box !important;
   }
 }
+</style>
+
+<style id="ez-feature-panels-fix">
+  /* Panel fitur harus berada di atas panel admin, sedangkan dialog harus di atas semuanya. */
+  #verificationCenterPanel{z-index:100010!important}
+  #studentDistributionPanel{z-index:100011!important}
+  .swal2-container,.ez-admin-swal-container{z-index:100200!important}
+  #verificationCenterPanel button,#studentDistributionPanel button{touch-action:manipulation}
+  #studentDistributionMap{position:relative;z-index:1;isolation:isolate}
+  .leaflet-control{z-index:800!important}
+  /* Jangan samakan z-index semua .leaflet-pane: popupPane harus tetap berada
+     di atas markerPane agar nama siswa terbaca saat marker diklik. */
+  #studentDistributionMap .leaflet-tile-pane{z-index:200!important}
+  #studentDistributionMap .leaflet-overlay-pane{z-index:400!important}
+  #studentDistributionMap .leaflet-shadow-pane{z-index:500!important}
+  #studentDistributionMap .leaflet-marker-pane{z-index:600!important}
+  #studentDistributionMap .leaflet-tooltip-pane{z-index:650!important}
+  #studentDistributionMap .leaflet-popup-pane{z-index:700!important}
+  .leaflet-top,.leaflet-bottom{z-index:800!important}
+  @media(max-width:640px){
+    #verificationCenterPanel>div,#studentDistributionPanel>div{padding:12px!important}
+    #verificationCenterPanel h2,#studentDistributionPanel h2{font-size:1.2rem;line-height:1.5rem}
+    #verificationCenterPanel>div>div:first-child,#studentDistributionPanel>div>div:first-child{align-items:flex-start}
+    #verificationCenterPanel>div>div:first-child button,#studentDistributionPanel>div>div:first-child button{flex-shrink:0}
+    #studentDistributionMap{height:65vh!important;min-height:340px!important}
+  }
+</style>
+
+<style id="ez-student-location-popup-layer-fix">
+  /* Dialog lokasi harus melampaui kedua panel fixed, termasuk saat deadline terkunci. */
+  body.admin-locked .swal2-container,
+  body.admin-locked .swal2-container.ez-admin-swal-container,
+  body.admin-locked .swal2-container.ez-student-location-container,
+  .swal2-container.ez-student-location-container {
+    z-index: 300000 !important;
+  }
+  .swal2-container.ez-student-location-container .swal2-popup,
+  .swal2-popup.ez-student-map-popup {
+    position: relative !important;
+    z-index: 300001 !important;
+  }
+  .swal2-container.ez-student-location-container {
+    overflow-y: auto !important;
+    padding: 12px !important;
+  }
+  .swal2-container.ez-student-location-container .swal2-popup {
+    margin: auto !important;
+    max-height: calc(100vh - 24px) !important;
+    overflow-y: auto !important;
+  }
+  #adminStudentLocationMap { position: relative; z-index: 0; }
+</style>
+
+<style id="ez-add-student-download-fix">
+  .swal2-container.ez-add-student-container{z-index:300000!important;padding:12px!important}
+  .swal2-container.ez-add-student-container .swal2-popup{max-height:calc(100vh - 24px)!important;overflow-y:auto!important}
+  .swal2-container.ez-add-student-container .swal2-select,
+  .swal2-container.ez-add-student-container .swal2-input{box-sizing:border-box!important;max-width:100%!important}
+</style>
+
+<style id="ez-gps-restriction-admin-style">
+  #gpsRestrictionToggleBtn:disabled{opacity:.65;cursor:wait}
+  @media(max-width:640px){
+    #gpsRestrictionToggleBtn{width:100%;white-space:normal}
+  }
 </style>
 </body>
 </html>
