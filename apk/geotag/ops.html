@@ -1829,9 +1829,14 @@ async function adminRequest(action, data = {}) {
             setTimeout(() => document.getElementById('adminPassword').focus(), 100);
         }
         function closeAdminLogin() {
-            const m=document.getElementById('adminLoginModal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
+            // ops.html tidak memuat modal login karena autentikasi dilakukan di login.html.
+            // Fungsi ini tetap dipakai bersama oleh beberapa alur lama, jadi harus aman
+            // ketika elemen modal memang tidak ada pada halaman dashboard admin.
+            const m = document.getElementById('adminLoginModal');
+            if (m) {
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            }
         }
         function saveAdminSession(token) {
             adminToken = token;
