@@ -462,6 +462,29 @@
     #studentList > li > div { display:flex !important; width:100% !important; max-width:none !important; min-width:0 !important; box-sizing:border-box !important; }
   }
 </style>
+
+<style id="ezonasi-admin-scroll-fix">
+  /* Panel ADMIN harus dapat discroll mandiri meskipun tenggat publik telah habis. */
+  #adminPanel:not(.hidden) {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483001 !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    touch-action: pan-y !important;
+    pointer-events: auto !important;
+  }
+  #adminPanel:not(.hidden) > div {
+    min-height: 100%;
+    padding-bottom: max(28px, env(safe-area-inset-bottom)) !important;
+  }
+  #deadlineLockOverlay[aria-hidden="true"] { display: none !important; }
+</style>
 </head>
 <body class="bg-gradient-to-br from-slate-50 to-blue-100 min-h-screen p-4 pb-10">
 
@@ -1808,7 +1831,35 @@ async function adminRequest(action, data = {}) {
             // adminList sekaligus memvalidasi token sesi di server.
             await loadAdminStudents();
             closeAdminLogin();
-            document.getElementById('adminPanel').classList.remove('hidden');
+
+            // MODE ADMIN: nonaktifkan lapisan pengunci visual tenggat.
+            // Elemen publik tetap inert dari lockPageAfterDeadline(), tetapi
+            // overlay tidak boleh menutupi/menahan interaksi panel administrator.
+            const deadlineOverlay = document.getElementById('deadlineLockOverlay');
+            if (deadlineOverlay) {
+                deadlineOverlay.classList.add('hidden');
+                deadlineOverlay.classList.remove('flex');
+                deadlineOverlay.setAttribute('aria-hidden', 'true');
+            }
+            document.body.classList.remove('admin-locked');
+
+            const adminPanel = document.getElementById('adminPanel');
+            adminPanel.classList.remove('hidden');
+            // Tetapkan panel sebagai scroll container mandiri, tidak bergantung
+            // pada scroll body yang mungkin dikunci oleh modal/overlay tenggat.
+            Object.assign(adminPanel.style, {
+                position: 'fixed',
+                inset: '0',
+                zIndex: '2147483001',
+                height: '100vh',
+                height: '100dvh',
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                WebkitOverflowScrolling: 'touch',
+                overscrollBehavior: 'contain',
+                touchAction: 'pan-y'
+            });
+            adminPanel.scrollTop = 0;
         }
         function backToDashboard() {
             document.getElementById('adminPanel').classList.add('hidden');
@@ -2802,7 +2853,8 @@ async function adminRequest(action, data = {}) {
     try {
       if (typeof openAdminPanelWithSession !== 'function') throw new Error('Modul admin belum siap.');
       await openAdminPanelWithSession();
-      document.getElementById('adminPanel')?.scrollIntoView({behavior:'instant', block:'start'});
+      const panel = document.getElementById('adminPanel');
+      if (panel) panel.scrollTop = 0;
     } catch (error) {
       try { sessionStorage.removeItem('ezonasi_admin_session_token'); } catch (_) {}
       window.location.replace('login-admin.html?expired=1');
