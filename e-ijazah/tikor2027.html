@@ -629,14 +629,13 @@
             <p>Kami tidak bertanggung jawab atas Masalah SPMB SMP Siswa yang timbul akibat <strong>"tidak mengisi/kesalahan pengisian"</strong> karena tidak mengikuti petunjuk.  
 				</p>
             <ol class="list-decimal pl-4 space-y-1 mt-1.5">
-                <li>Lakukan pengambilan GPS saat berada di alamat tempat tinggal siswa yang tercatat.</li>
-                <li>Aktifkan Lokasi/GPS HP Anda.</li>
-				<li>Pilih nama siswa pada daftar.</li>
+                <li>Lakukan kunci GPS saat berada di <strong>alamat tempat tinggal siswa yang tercatat.</strong></li>
+                <li>Aktifkan <strong>Lokasi/GPS HP Anda</strong>.</li>
+				<li>Pilih <strong>nama siswa</strong> pada daftar.</li>
                 <li>Masukkan <strong>NISN</strong> sebagai kode keamanan.</li>
-				<li>Jika muncul peringatan, tekan Allow/Izinkan/Yes/Ok.</li>
+				<li>Jika muncul peringatan, tekan <strong>Allow/Izinkan/Yes/Ok</strong>.</li>
                 <li>Klik tombol <strong>Lacak GPS</strong> dan <em>Izinkan (Allow)</em> akses lokasi pada browser.</li>
-				<li>Periksa kembali titik pada peta dan pastikan lokasinya sesuai sebelum menekan <strong>Simpan Verifikasi</strong>.</li>
-                <li>Klik <strong>Simpan Verifikasi</strong> setelah lokasi ditemukan.</li>
+				<li>Klik <strong>Simpan Verifikasi</strong> setelah lokasi ditemukan.</li>
                 <li>Hubungi <strong>Operator</strong> jika terjadi kesalahan penetapan lokasi.</li>
             </ol>
         </div>
@@ -911,7 +910,7 @@
         }
 
         // --- ⚠️ GANTI URL INI DENGAN URL APPS SCRIPT ANDA ⚠️ ---
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx6gfi0xbCkv4eKRRGU6ZrmwLR5jfWXSV1OA5h1zGvImygnQFhmDEUuecb6pAFqdJsj/exec'; 
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyETiSsiwnUjmrxo-xIcjudr-_cqba_1wUAnkROjC-WZEuFB3Xr72uuTyz_Lk8bXJjz/exec'; 
         
         let allStudents = [];
         let targetStudent = null; 
@@ -1343,7 +1342,7 @@
             currentVerificationRegion = region || currentVerificationRegion;
             document.getElementById('modalStudentName').innerText = name;
             const areaBox=document.getElementById('gpsAreaStatus');
-            if(areaBox){const w=currentVerificationRegion||{};areaBox.className='mb-4 rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-xs text-blue-800';areaBox.textContent=isGpsRestrictionEnabled()?'Wilayah terdaftar: '+[w.kelurahan,w.kecamatan,w.kabupatenKota].filter(Boolean).join(', ')+'. GPS hanya dapat disimpan jika berada di dalam batas wilayah ini.':'Pembatasan GPS dinonaktifkan oleh ADMIN. Koordinat tetap akan direkam, tetapi tidak diperiksa terhadap batas kelurahan/desa.';}
+            if(areaBox){const w=currentVerificationRegion||{};areaBox.className='mb-4 rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-xs text-blue-800';areaBox.textContent=isGpsRestrictionEnabled()?'Wilayah terdaftar: '+[w.kelurahan,w.kecamatan,w.kabupatenKota].filter(Boolean).join(', ')+'. GPS hanya dapat disimpan jika berada di dalam batas wilayah ini.':'-';}
             
             // Tampilkan struktur Modal Peta
             document.getElementById('locationModal').classList.remove('hidden');
@@ -1412,8 +1411,8 @@
                 const w=currentVerificationRegion||{};
                 areaBox.className='mb-4 rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-xs text-blue-800';
                 areaBox.textContent=isGpsRestrictionEnabled()
-                    ?'Wilayah terdaftar: '+[w.kelurahan,w.kecamatan,w.kabupatenKota].filter(Boolean).join(', ')+'. Silakan lacak GPS untuk memeriksa posisi.'
-                    :'Pembatasan GPS dinonaktifkan oleh ADMIN. Koordinat tetap direkam tanpa pemeriksaan batas kelurahan.';
+                    ?'Wilayah terdaftar: '+[w.kelurahan,w.kecamatan,w.kabupatenKota].filter(Boolean).join(', ')+'. Silakan lacak GPS.'
+                    :'Pembatasan GPS dinonaktifkan Admin.';
             }
             document.getElementById('btnSubmit').disabled = true;
             document.getElementById('btnSubmit').classList.add('opacity-40', 'cursor-not-allowed');
@@ -1479,7 +1478,9 @@ function closeInfoModal() {
                         writeLocalCache(EZ_CACHE_KEYS.settings,schoolSettings);
                         updateGpsRestrictionAdminUI();
                     }
-                    currentLocationInsideRegion=check.inside===true;
+                    // Saat geofence dinonaktifkan, server mengizinkan koordinat
+                    // tanpa memeriksa polygon; jangan blokir tombol simpan di browser.
+                    currentLocationInsideRegion=check.restrictionDisabled===true || check.gpsRestrictionEnabled===false || check.inside===true;
                     if(currentLocationInsideRegion){
                         if(areaBox){
                             areaBox.className=check.restrictionDisabled
@@ -1489,7 +1490,7 @@ function closeInfoModal() {
                         }
                         submit.disabled=false;
                         submit.classList.remove('opacity-40','cursor-not-allowed');
-                        btn.innerHTML=check.restrictionDisabled?'GPS Diperoleh — Pembatasan Nonaktif':'GPS Sesuai Wilayah';
+                        btn.innerHTML=check.restrictionDisabled?'Kunci GPS':'GPS Sesuai Wilayah';
                     }else{
                         if(areaBox){
                             areaBox.className='mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs font-semibold text-amber-900';
