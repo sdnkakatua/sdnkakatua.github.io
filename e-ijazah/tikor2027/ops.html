@@ -5,6 +5,8 @@
 
 <!DOCTYPE html>
 
+<!DOCTYPE html>
+
 <html lang="id">
 <head>
 <meta charset="utf-8"/>
@@ -275,7 +277,6 @@
     .ez-identity-card .ez-footer-identity{padding:17px}
   }
 </style>
-
 <style id="ez-branding-inside-banner">
   .ez-topbar{display:none!important}
   #dashboardHeader.ez-hero{
@@ -970,6 +971,13 @@ body.swal2-shown {
             const countdown=document.getElementById('deadlineCountdown');
             if(countdown)countdown.textContent='Verifikasi dibuka sementara oleh ADMIN';
         }
+
+
+        // Compatibility alias: older deadline-setting code may call this legacy name.
+        function unlockPageAfterDeadline(){
+            return unlockPageAfterDeadlineReopen();
+        }
+
 
         function updateDeadlineCountdown() {
             const overrideUntil=schoolSettings.deadlineOverrideUntil?new Date(schoolSettings.deadlineOverrideUntil).getTime():0;
@@ -1735,7 +1743,7 @@ window.onload = () => {
             else {DEADLINE=Infinity;const label=document.querySelector('#deadlineLockOverlay p.mt-6');if(label)label.textContent='BATAS WAKTU: TIDAK DITETAPKAN';}
             const overrideUntil=schoolSettings.deadlineOverrideUntil?new Date(schoolSettings.deadlineOverrideUntil).getTime():0;
             if(Number.isFinite(overrideUntil)&&overrideUntil>Date.now()&&String(schoolSettings.verificationEnabled)!=='false'){
-                unlockPageAfterDeadline();
+                unlockPageAfterDeadlineReopen();
             }else if(Number.isFinite(DEADLINE)&&DEADLINE<=Date.now()){
                 updateDeadlineCountdown();
             }
