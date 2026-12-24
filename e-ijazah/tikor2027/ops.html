@@ -3,6 +3,8 @@
 
 <!DOCTYPE html>
 
+<!DOCTYPE html>
+
 <html lang="id">
 <head>
 <meta charset="utf-8"/>
@@ -273,12 +275,7 @@
     .ez-identity-card .ez-footer-identity{padding:17px}
   }
 </style>
-<style id="ez-admin-modal-session-fix">
-  .swal2-container.ez-admin-swal-container,
-  .swal2-container{z-index:200000!important}
-  .swal2-popup{position:relative;z-index:200001!important}
-  body.swal2-shown{overflow:hidden!important}
-</style>
+
 <style id="ez-branding-inside-banner">
   .ez-topbar{display:none!important}
   #dashboardHeader.ez-hero{
@@ -473,6 +470,40 @@
   overscroll-behavior:contain !important; touch-action:pan-y !important;
 }
 body.ops-authenticated { overflow:hidden !important; }
+</style><style id="ez-admin-modal-layer-fix">
+/* E-ZONASI OPS: MODAL LAYER FIX
+   SweetAlert2 is mounted under <body>, outside #adminPanel.
+   Its stacking level must be above the fixed admin workspace and all feature panels. */
+:root { --ez-ops-workspace-z: 1000000; --ez-ops-modal-z: 3000000; }
+#adminPanel {
+  z-index: var(--ez-ops-workspace-z) !important;
+  isolation: auto !important;
+}
+#verificationCenterPanel, #studentDistributionPanel {
+  z-index: calc(var(--ez-ops-workspace-z) + 10) !important;
+}
+.swal2-container,
+.swal2-container.ez-admin-swal-container {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: var(--ez-ops-modal-z) !important;
+  display: grid !important;
+  place-items: center !important;
+  overflow-y: auto !important;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) !important;
+  pointer-events: auto !important;
+}
+.swal2-popup {
+  position: relative !important;
+  z-index: calc(var(--ez-ops-modal-z) + 1) !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  pointer-events: auto !important;
+}
+body.swal2-shown {
+  overflow: hidden !important;
+}
 </style></head>
 <body class="bg-gradient-to-br from-slate-50 to-blue-100 min-h-screen p-4 pb-10"><section class="fixed inset-0 z-[2000000] flex items-center justify-center overflow-y-auto bg-slate-100 px-4 py-8" id="opsLoginScreen">
 <div class="w-full max-w-md overflow-hidden rounded-3xl border border-white bg-white shadow-2xl">
@@ -828,7 +859,7 @@ body.ops-authenticated { overflow:hidden !important; }
               <p style="margin:10px 0 5px"><b>6. Hubungkan file HTML E-Zonasi</b></p>
               <ol style="padding-left:19px;margin:0 0 8px"><li>Buka file HTML aplikasi dengan editor teks seperti Notepad atau VS Code.</li><li>Cari <b>const SCRIPT_URL =</b>.</li><li>Ganti URL di antara tanda kutip dengan URL Web App /exec dari langkah 5. Jangan hapus tanda kutip.</li><li>Simpan HTML dan unggah/hosting pada layanan HTTPS sekolah.</li><li>Buka halaman HTML untuk menguji koneksi.</li></ol>
               <p style="margin:10px 0 5px"><b>7. Isi data dan pengaturan sekolah</b></p>
-              <ol style="padding-left:19px;margin:0 0 8px"><li>Buka aplikasi dan login melalui ikon Login Admin.</li><li>Tambahkan siswa atau impor Excel dengan kolom <b>Nama</b> dan <b>Passcode</b>.</li><li>Buka Pengaturan Sekolah, isi nama sekolah, kepala sekolah, kontak, operator, dan kontak operator.</li><li>Atur status verifikasi serta tenggat waktu sesuai kebutuhan.</li></ol>
+              <ol style="padding-left:19px;margin:0 0 8px"><li>Buka halaman ops.html untuk login administrator.</li><li>Tambahkan siswa atau impor Excel dengan kolom <b>Nama</b> dan <b>Passcode</b>.</li><li>Buka Pengaturan Sekolah, isi nama sekolah, kepala sekolah, kontak, operator, dan kontak operator.</li><li>Atur status verifikasi serta tenggat waktu sesuai kebutuhan.</li></ol>
               <p style="margin:10px 0 5px"><b>8. Jika koneksi masih gagal</b></p>
               <ul style="padding-left:19px;margin:0 0 8px"><li>Pastikan spreadsheet dan Apps Script berada pada akun yang benar.</li><li>Pastikan nama sheet dan header tidak diubah.</li><li>Gunakan URL deployment <b>/exec</b>, bukan URL editor <b>/dev</b>.</li><li>Jika backend diperbarui: <b>Deploy → Manage deployments → Edit → New version → Deploy</b>, lalu periksa URL /exec di HTML.</li><li>Pastikan pemilik script memiliki akses edit spreadsheet dan internet tersedia.</li></ul>
               <div style="padding:9px 10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;color:#9a3412"><b>Penting:</b> Jangan membagikan spreadsheet kepada publik. Bagikan hanya URL halaman HTML kepada orang tua. Passcode dan koordinat rumah merupakan data pribadi; batasi akses operator dan pastikan sekolah memiliki dasar pengelolaan data yang sesuai.</div>
