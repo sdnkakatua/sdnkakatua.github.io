@@ -453,54 +453,26 @@
   }
 </style>
 </link><style id="ops-separation">
-/* Halaman ops hanya menampilkan dashboard administrator. */
-main.ez-shell > #dashboardHeader,
-main.ez-shell > #searchContainer,
-main.ez-shell > #studentListCard,
-main.ez-shell > #passcodeModal,
-main.ez-shell > #locationModal,
-main.ez-shell > #infoModal,
-main.ez-shell > #deadlineLockOverlay,
-body > footer.ez-footer { display:none !important; }
+/* OPS: gunakan scroll halaman normal, bukan scroll pada overlay fixed. */
+html, body { width:100%!important; min-height:100%!important; height:auto!important; overflow-x:hidden!important; overflow-y:auto!important; overscroll-behavior-y:contain; }
+body { position:static!important; padding:0!important; margin:0!important; touch-action:pan-y; }
+main.ez-shell { display:block!important; width:100%!important; max-width:none!important; min-height:100vh!important; height:auto!important; overflow:visible!important; padding:0!important; margin:0!important; }
+main.ez-shell > #dashboardHeader, main.ez-shell > #searchContainer, main.ez-shell > #studentListCard,
+main.ez-shell > #passcodeModal, main.ez-shell > #locationModal, main.ez-shell > #infoModal,
+main.ez-shell > #deadlineLockOverlay, body > footer.ez-footer { display:none!important; }
 
-main.ez-shell {
-  display:block !important;
-  width:100% !important;
-  min-height:100vh;
-  padding:0 !important;
-  margin:0 !important;
-}
-
-/* Dashboard admin harus menjadi lapisan teratas dan menerima semua klik.
-   Jangan mengubahnya menjadi position:relative karena panel-panelnya
-   menggunakan overlay dan tombol dengan posisi tetap. */
-#adminPanel {
-  display:block !important;
-  position:fixed !important;
-  inset:0 !important;
-  z-index:100000 !important;
-  width:100vw !important;
-  height:100dvh !important;
-  min-height:100vh !important;
-  overflow-y:auto !important;
-  overflow-x:hidden !important;
-  pointer-events:auto !important;
-  isolation:isolate;
-}
+/* Dashboard mengikuti alur dokumen agar halaman dapat discroll normal. */
+#adminPanel { display:block!important; position:relative!important; inset:auto!important; z-index:1!important;
+ width:100%!important; height:auto!important; min-height:100vh!important; max-height:none!important;
+ overflow:visible!important; overflow-x:hidden!important; overflow-y:visible!important;
+ pointer-events:auto!important; isolation:auto!important; }
 #adminPanel, #adminPanel * { pointer-events:auto; }
-#adminPanel button, #adminPanel a, #adminPanel input,
-#adminPanel select, #adminPanel textarea { position:relative; z-index:1; }
+#adminPanel button, #adminPanel a, #adminPanel input, #adminPanel select, #adminPanel textarea { touch-action:manipulation; }
 
-/* Notifikasi harus tetap bisa muncul di atas dashboard. */
-#toastViewport, .ez-toast-viewport {
-  display:flex !important;
-  pointer-events:none !important;
-  z-index:100010 !important;
-}
-#verificationCenterPanel, #studentDistributionPanel {
-  position:fixed !important;
-  z-index:100020 !important;
-}
+/* Monitoring dan peta tetap overlay, dengan scroll internal masing-masing. */
+#verificationCenterPanel, #studentDistributionPanel { position:fixed!important; inset:0!important; z-index:100020!important;
+ overflow-y:auto!important; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+#toastViewport, .ez-toast-viewport { position:fixed!important; z-index:100100!important; pointer-events:none!important; }
 </style></head>
 <body class="bg-gradient-to-br from-slate-50 to-blue-100 min-h-screen p-4 pb-10">
 <main class="ez-shell">
@@ -1486,13 +1458,8 @@ function closeInfoModal() {
 
         // Muat pertama kali dan tampilkan popup informasi
 window.onload = () => {
-    // Memunculkan modal informasi (hapus class hidden)
-    document.getElementById('infoModal').classList.remove('hidden');
-    
-    // Muat data siswa dan identitas sekolah dari spreadsheet.
-    loadData();
-    loadSchoolSettings();
-    // Validasi sesi ADMIN ditunda sampai ikon ADMIN diklik agar halaman publik tidak menunggu permintaan tambahan.
+    // Tidak menjalankan inisialisasi portal publik pada halaman ops.
+    // Bootstrap ADMIN di bagian akhir file memvalidasi token dan memuat data.
 };
 
 		// Fungsi untuk menghitung dan menampilkan statistik
@@ -2974,6 +2941,9 @@ async function adminRequest(action, data = {}) {
      if(!token){goLogin();return;}
      ['infoModal','deadlineLockOverlay','passcodeModal','locationModal'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('hidden');});
      adminToken=token;
+     document.documentElement.style.overflowY='auto';
+     document.body.style.overflowY='auto';
+     document.body.style.height='auto';
      await openAdminPanelWithSession();
      document.querySelectorAll('main.ez-shell > section, main.ez-shell > div').forEach(el=>{
        if(!['adminPanel','verificationCenterPanel','studentDistributionPanel'].includes(el.id)) el.style.display='none';
