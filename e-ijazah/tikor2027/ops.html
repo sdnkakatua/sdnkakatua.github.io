@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b57">
+  <title>Login Ops | E-Zonasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:'Plus Jakarta Sans',sans-serif;margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#dbeafe 0,transparent 32%),radial-gradient(circle at 90% 85%,#e0e7ff 0,transparent 30%),linear-gradient(145deg,#f8fbff,#edf3fc);color:#172554}
+    .login-card{box-shadow:0 28px 80px rgba(15,35,75,.13)}
+    .field:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 4px rgba(59,130,246,.12)}
+    button:disabled{opacity:.65;cursor:wait}
+  </style>
+</head>
+<body class="flex min-h-screen items-center justify-center p-4">
+  <main class="w-full max-w-md">
+    <section class="login-card overflow-hidden rounded-[28px] border border-white bg-white/95">
+      <div class="bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-800 px-7 pb-8 pt-8 text-white">
+        <div class="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-white/10">
+          <svg viewBox="0 0 24 24" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.2c0 4.6 3.2 7.8 7.5 9.8 4.3-2 7.5-5.2 7.5-9.8V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <p class="text-xs font-bold uppercase tracking-[.2em] text-blue-200">E-Zonasi Sekolah</p>
+        <h1 class="mt-2 text-2xl font-extrabold tracking-tight">Login Administrator</h1>
+        <p class="mt-2 text-sm leading-relaxed text-blue-100">Masuk untuk mengelola data siswa, memantau verifikasi, dan mengatur sistem sekolah.</p>
+      </div>
+      <form id="loginForm" class="space-y-5 px-7 py-7">
+        <div>
+          <label for="adminPassword" class="mb-2 block text-sm font-bold text-slate-700">Passcode Administrator</label>
+          <div class="relative">
+            <input id="adminPassword" class="field h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 pr-12 text-sm text-slate-800 transition" type="password" autocomplete="current-password" placeholder="Masukkan passcode ADMIN" required maxlength="128">
+            <button id="togglePassword" type="button" class="absolute inset-y-0 right-0 px-4 text-slate-400 hover:text-blue-700" aria-label="Tampilkan passcode">
+              <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="errorBox" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-700" role="alert"></div>
+        <div id="infoBox" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800" role="status"></div>
+        <button id="submitButton" type="submit" class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white shadow-lg shadow-blue-900/15 transition hover:bg-blue-800">
+          <span id="buttonLabel">Masuk ke Panel Admin</span>
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>
+        <a href="tikor2027_revisi.html" class="block text-center text-sm font-semibold text-slate-500 hover:text-blue-700">← Kembali ke halaman verifikasi siswa</a>
+      </form>
+    </section>
+    <p class="mt-5 text-center text-xs leading-relaxed text-slate-400">Akses terbatas untuk administrator/operator sekolah.<br>© E-ZONASI · IST | IHSAN SYAH 2026</p>
+  </main>
+<script>
+  // Samakan URL backend dengan aplikasi utama. Gunakan URL Web App yang berakhiran /exec.
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwjEhxI4SgbahpXGm7oeL15vtmYrFLvZXfqL9U1SKSQoY9Qhyn_7n4N1t1NonYvnwZEGg/exec';
+  const MAIN_PAGE = 'tikor2027_revisi.html';
+  const form = document.getElementById('loginForm');
+  const passwordInput = document.getElementById('adminPassword');
+  const submitButton = document.getElementById('submitButton');
+  const buttonLabel = document.getElementById('buttonLabel');
+  const errorBox = document.getElementById('errorBox');
+  const infoBox = document.getElementById('infoBox');
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.classList.remove('hidden');
+  }
+  function showInfo(message) {
+    infoBox.textContent = message;
+    infoBox.classList.remove('hidden');
+  }
+
+  document.getElementById('togglePassword').addEventListener('click', () => {
+    const visible = passwordInput.type === 'password';
+    passwordInput.type = visible ? 'text' : 'password';
+    document.getElementById('togglePassword').setAttribute('aria-label', visible ? 'Sembunyikan passcode' : 'Tampilkan passcode');
+  });
+
+  if (new URLSearchParams(location.search).get('expired') === '1') {
+    showInfo('Sesi administrator sebelumnya tidak valid atau telah kedaluwarsa. Silakan login kembali.');
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorBox.classList.add('hidden');
+    infoBox.classList.add('hidden');
+    const password = passwordInput.value;
+    if (!password.trim()) return showError('Passcode ADMIN wajib diisi.');
+
+    submitButton.disabled = true;
+    buttonLabel.textContent = 'Memverifikasi...';
+    try {
+      const body = new FormData();
+      body.append('action', 'adminLogin');
+      body.append('password', password);
+      const response = await fetch(SCRIPT_URL, { method: 'POST', body });
+      if (!response.ok) throw new Error('Server Apps Script merespons HTTP ' + response.status + '.');
+      const result = await response.json();
+      if (!result || result.success !== true || !result.token) {
+        throw new Error((result && result.message) || 'Login gagal. Periksa passcode administrator.');
+      }
+      // Token sesi saja yang disimpan; passcode tidak pernah disimpan di browser.
+      sessionStorage.setItem('ezonasi_admin_session_token', result.token);
+      location.replace(MAIN_PAGE + '?admin=1');
+    } catch (error) {
+      const message = error && error.message ? error.message : 'Tidak dapat menghubungi server.';
+      if (message.includes('Failed to fetch') || message.includes('NetworkError')) {
+        showError('Tidak dapat terhubung ke Apps Script. Periksa koneksi internet, URL Web App /exec, dan izin deployment.');
+      } else {
+        showError(message);
+      }
+    } finally {
+      submitButton.disabled = false;
+      buttonLabel.textContent = 'Masuk ke Panel Admin';
+    }
+  });
+  passwordInput.focus();
+</script>
+</body>
+</html>
