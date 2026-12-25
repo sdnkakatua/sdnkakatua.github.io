@@ -742,6 +742,24 @@
           <p id="deadlineOverrideInfo" class="text-xs text-slate-500 mt-2"></p>
         </div>
         <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-100"><div class="flex items-center justify-between gap-2 mb-3"><h3 class="font-bold text-slate-800">Daftar Siswa</h3><span id="adminStudentCount" class="text-xs text-slate-500"></span></div><input id="adminSearch" oninput="renderAdminStudents()" placeholder="Cari nama siswa..." class="w-full rounded-xl border border-slate-200 px-3 py-2 mb-3 outline-none focus:ring-2 focus:ring-blue-500"><div id="adminStudentTable" class="divide-y divide-slate-100"></div></div>
+        <!-- Salinan statistik dan Bagikan Rekap dari halaman publik untuk ADMIN -->
+        <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-100 mt-4" id="adminRecapSection">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div><h3 class="font-bold text-slate-800">Statistik Verifikasi</h3></div>
+            <span class="text-xs text-slate-400" id="adminRecapUpdated">Mengikuti data terbaru</span>
+          </div>
+          <div class="ez-stats-card admin-recap-stats-card">
+            <div class="ez-stat-panel">
+              <div class="ez-stat-item"><span class="ez-stat-label">Total Peserta Didik</span><strong id="adminStatTotal">0</strong></div>
+              <div class="ez-stat-item is-verified"><span class="ez-stat-label">Sudah Verifikasi</span><strong id="adminStatVerified">0</strong></div>
+              <div class="ez-stat-item is-pending"><span class="ez-stat-label">Belum Verifikasi</span><strong id="adminStatUnverified">0</strong></div>
+              <button id="btnAdminShareRecap" type="button" onclick="shareRecapAsImage('btnAdminShareRecap')" class="ez-share-button" aria-label="Bagikan rekap dalam bentuk gambar" title="Bagikan rekap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>
+                <span>Bagikan Rekap</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1611,10 +1629,31 @@ window.onload = () => {
             const verified = data.filter(student => normalizeVerificationStatus(student.sudahVerifikasi)).length;
             const unverified = total - verified;
 
-            // Masukkan angka ke dalam elemen HTML
+            // Statistik halaman publik.
             document.getElementById('statTotal').innerText = total;
             document.getElementById('statVerified').innerText = verified;
             document.getElementById('statUnverified').innerText = unverified;
+
+            // Salinan statistik di bagian bawah panel ADMIN memakai sumber data yang sama.
+            renderAdminRecapStats(data);
+        }
+
+        function renderAdminRecapStats(data) {
+            const students = Array.isArray(data) ? data : (Array.isArray(allStudents) ? allStudents : []);
+            const total = students.length;
+            const verified = students.filter(student => normalizeVerificationStatus(student.sudahVerifikasi)).length;
+            const unverified = total - verified;
+            const values = {
+                adminStatTotal: total,
+                adminStatVerified: verified,
+                adminStatUnverified: unverified
+            };
+            Object.keys(values).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = values[id];
+            });
+            const updated = document.getElementById('adminRecapUpdated');
+            if (updated) updated.textContent = `Diperbarui ${new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit'}).format(new Date())}`;
         }
 
         // Akses Share Rekap menggunakan verifikasi passcode ADMIN di server.
@@ -2136,6 +2175,7 @@ async function adminRequest(action, data = {}) {
             await loadSchoolSettings();
             // adminList sekaligus memvalidasi token sesi di server.
             await loadAdminStudents();
+            renderAdminRecapStats(allStudents);
             closeAdminLogin();
             const panel = document.getElementById('adminPanel');
             panel.removeAttribute('inert');
