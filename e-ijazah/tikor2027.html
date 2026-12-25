@@ -696,7 +696,9 @@
         </div>
         <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 mb-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="min-w-0 flex-1"><span class="block text-base font-bold text-amber-900">🗺️ Database Batas Kelurahan/Desa</span><span class="block text-xs text-amber-800 mt-1">Database batas kelurahan/desa yang sudah diimpor untuk pemeriksaan GPS siswa. Cakupan mengikuti kabupaten/kota yang tersedia dan telah diaktifkan. Dua kode wilayah yang bermasalah dikecualikan.</span><p id="boundaryStatusText" class="text-xs text-amber-900 mt-2">Memeriksa database wilayah...</p></div>
+            <div class="min-w-0 flex-1"><span class="block text-base font-bold text-amber-900">🗺️ Database Batas Kelurahan/Desa</span><span class="block text-xs text-amber-800 mt-1">
+			
+			-</span><p id="boundaryStatusText" class="text-xs text-amber-900 mt-2">Memeriksa database wilayah...</p></div>
             <div class="flex flex-wrap gap-2"><button type="button" onclick="importBoundaryGeoJSON()" class="rounded-xl border border-amber-300 bg-white px-3 py-2.5 text-xs font-bold text-amber-800 hover:bg-amber-100">Import GeoJSON</button><button type="button" onclick="approveBoundaryData()" class="rounded-xl border border-emerald-300 bg-white px-3 py-2.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50">Setujui & Aktifkan</button><button type="button" onclick="resetBoundaryDatabase()" class="rounded-xl border border-rose-300 bg-white px-3 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-50">Reset Wilayah</button></div>
           </div>
           <p class="text-[11px] text-amber-800 mt-3">Impor file GeoJSON batas kelurahan/desa yang sumber dan edisinya sudah Anda pastikan. Pilih 1 sampai 24 file kabupaten/kota Sulawesi Selatan; setiap file disimpan sebagai partisi tersendiri di Google Drive. Pemeriksaan GPS memprioritaskan wilayah siswa, lalu memeriksa partisi wilayah lain secara bertahap bila diperlukan. Aktivasi hanya mencakup partisi yang sudah diimpor dan lolos pemeriksaan. Dua kode yang dikecualikan: 73.09.13.2003 (Maros) dan 73.73.04.1007 (Palopo).</p>
