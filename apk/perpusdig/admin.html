@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perpustakaan Digital Sekolah</title>
+  <style>
+    :root{--navy:#183153;--blue:#2864dc;--sky:#eef4ff;--ink:#172338;--muted:#718096;--line:#e6ebf2;--bg:#f5f7fb;--green:#16845b;--red:#c74646;--amber:#b7791f}
+    *{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}
+    .hidden{display:none!important}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(140deg,#eaf1ff,#f7f9fd)}
+    .login-card{width:min(440px,100%);background:white;border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:0 18px 60px #18315314}.login-logo{width:54px;height:54px;border-radius:16px;background:var(--sky);display:grid;place-items:center;font-size:28px;margin-bottom:18px}
+    h1{font-size:23px;margin:0 0 6px}.login-card p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 20px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}.field label{font-size:11px;font-weight:700;color:#526176}.field input,.field select{border:1px solid #dce3ec;border-radius:9px;padding:11px 12px;width:100%;font-size:13px;outline:none;background:white}.field input:focus,.field select:focus{border-color:#7da4f4;box-shadow:0 0 0 3px #2864dc14}
+    .btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-size:12px;font-weight:700;cursor:pointer}.btn:hover{filter:brightness(.95)}.btn:disabled{opacity:.55;cursor:wait}.btn.block{width:100%;padding:12px}.btn.secondary{background:#edf2f8;color:#34445a}.btn.danger{background:#fff0f0;color:var(--red)}.btn.small{padding:7px 9px;font-size:10px}.error{color:#b42318;background:#fff1f0;border:1px solid #ffd1cc;padding:10px;border-radius:8px;font-size:11px;margin:10px 0}.hint{font-size:11px;color:var(--muted);line-height:1.55;margin-top:12px}
+    header{background:linear-gradient(115deg,#183153,#2859a8);color:white;padding:17px 25px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:#ffffff20;display:grid;place-items:center;font-size:23px}header h1{font-size:18px;margin:0 0 3px}.subtitle{font-size:11px;color:#d9e5ff}.head-user{display:flex;align-items:center;gap:12px;font-size:11px;color:#e3ecff}.head-user strong{display:block;color:white;font-size:12px;margin-bottom:2px;text-align:right}
+    .layout{display:flex;min-height:calc(100vh - 76px)}aside{width:225px;background:white;border-right:1px solid var(--line);padding:18px 12px;flex-shrink:0}.nav-label{font-size:10px;font-weight:800;color:#9aa6b6;letter-spacing:1.2px;padding:8px 12px}nav button{width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:9px;color:#526176;font-weight:650;cursor:pointer;margin:2px 0;font-size:12px}nav button.active,nav button:hover{background:var(--sky);color:var(--blue)}nav button span{display:inline-block;width:25px;font-size:15px}
+    main{padding:25px;max-width:1500px;width:100%;margin:auto}.page{display:none}.page.active{display:block}.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}h2{font-size:22px;margin:0 0 5px}.desc{font-size:12px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}.stat{background:white;border:1px solid var(--line);border-radius:13px;padding:16px}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:26px;margin-top:8px}.stat small{color:var(--muted);font-size:10px}
+    .panel{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:16px}.panel-title{font-weight:800;font-size:13px;margin-bottom:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}.search{flex:1;min-width:190px}.toolbar input,.toolbar select{border:1px solid #dce3ec;border-radius:8px;padding:9px 11px;font-size:12px;background:white}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:11px}th{text-align:left;color:#718096;font-size:9px;text-transform:uppercase;letter-spacing:.5px;background:#f8fafd}th,td{padding:11px 9px;border-bottom:1px solid #edf0f5;white-space:nowrap}tbody tr:hover{background:#fbfcff}.tag{display:inline-block;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:800;background:#edf2f8;color:#526176}.tag.available,.tag.returned,.tag.active{background:#e7f7ef;color:var(--green)}.tag.borrowed{background:#fff4df;color:var(--amber)}.tag.late,.tag.inactive{background:#fff0f0;color:var(--red)}.empty{text-align:center;padding:28px;color:var(--muted);font-size:11px}.muted{color:var(--muted);font-size:10px}.bookname{font-weight:750}.actions{display:flex;gap:5px}.notice{padding:11px 13px;border-radius:9px;background:#eef5ff;color:#315b9f;font-size:11px;line-height:1.6;margin-bottom:14px}.report-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.report-card{border:1px solid var(--line);border-radius:10px;padding:13px}.report-card span{font-size:10px;color:var(--muted)}.report-card strong{display:block;font-size:22px;margin-top:6px}.inv-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:15px}.inv-stat{background:white;border:1px solid var(--line);border-radius:11px;padding:13px}.inv-stat span{font-size:10px;color:var(--muted)}.inv-stat strong{display:block;font-size:22px;margin-top:6px}.status-damaged{background:#fff0f0;color:#b42318}.status-lost{background:#fee2e2;color:#991b1b}.status-repair{background:#fff4df;color:#9a640b}.status-available{background:#e7f7ef;color:var(--green)}.status-withdrawn{background:#edf2f8;color:#718096}.stocktake-box{border:1px dashed #a9bddf;background:#f8fbff;border-radius:11px;padding:14px}.stocktake-result{max-height:180px;overflow:auto;font-size:11px}.stocktake-result div{padding:6px 0;border-bottom:1px solid #e8edf5}.modal-backdrop{position:fixed;inset:0;background:#10213c80;display:none;align-items:center;justify-content:center;padding:15px;z-index:5}.modal-backdrop.show{display:flex}.modal{background:white;border-radius:15px;padding:21px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 70px #10213c35}.modal h3{margin:0 0 16px;font-size:17px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.form-grid .full{grid-column:1/-1}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.toast{position:fixed;right:18px;bottom:18px;background:#172338;color:white;padding:12px 16px;border-radius:10px;font-size:12px;box-shadow:0 8px 30px #10213c35;z-index:10;max-width:360px}.toast.bad{background:#a52d2d}.scan-modal{width:min(560px,100%)}.scan-modal .notice{margin:8px 0 12px}.scan-actions{display:flex;gap:8px;flex-wrap:wrap}.scan-actions .btn{flex:1}.scan-reader-note{font-size:11px;color:var(--muted);line-height:1.55}.scan-status{min-height:35px}.scan-file{font-size:11px}.scan-code-row{display:flex;gap:8px}.scan-code-row input{flex:1;min-width:0}.scan-code-row button{white-space:nowrap}footer{text-align:center;color:#9aa6b6;font-size:10px;padding:18px}
+    @media(max-width:850px){.layout{display:block}aside{width:100%;padding:7px;border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto;gap:3px}nav button{white-space:nowrap;width:auto;padding:9px}.nav-label{display:none}main{padding:15px}header{padding:13px 15px}.head-user .user-meta{display:none}}
+    @media(max-width:1050px){.inv-stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:550px){.inv-stats{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:12px}.stat strong{font-size:22px}.report-cards{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.page-head{align-items:flex-start;flex-direction:column}.page-head .btn{width:100%}}
+  </style>
+</head>
+<body>
+<div id="authView" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">📚</div>
+    <h1 id="authTitle">Perpustakaan Digital</h1>
+    <p id="authDesc">Sistem informasi perpustakaan sekolah. Silakan masuk menggunakan akun Anda.</p>
+    <div id="authError" class="error hidden"></div>
+    <form id="loginForm">
+      <div class="field"><label>USERNAME</label><input id="loginUsername" autocomplete="username" required></div>
+      <div class="field"><label>PASSWORD</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+      <button class="btn block" type="submit">Masuk ke Aplikasi</button>
+    </form>
+    <form id="setupForm" class="hidden">
+      <div class="notice">Selamat datang! Buat akun Admin pertama. Google Spreadsheet database akan dibuat otomatis pada akun Google yang memasang aplikasi.</div>
+      <div class="field"><label>NAMA ADMIN</label><input id="setupName" required></div>
+      <div class="field"><label>USERNAME ADMIN</label><input id="setupUsername" minlength="4" required></div>
+      <div class="field"><label>PASSWORD ADMIN (MINIMAL 10 KARAKTER)</label><input id="setupPassword" type="password" minlength="10" required></div>
+      <button class="btn block" type="submit">Buat Database & Akun Admin</button>
+    </form>
+    <div class="hint">Akses aplikasi dibatasi oleh akun Admin dan Petugas. Jangan membagikan password kepada orang lain.</div>
+    <div class="hint"><a href="./index.html" style="color:#2864dc;font-weight:700;text-decoration:none">← Kembali ke Beranda Siswa</a></div>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+<header>
+  <div class="brand"><div class="logo">📚</div><div><h1>Perpustakaan Digital</h1><div class="subtitle">Sistem Informasi Perpustakaan Sekolah · Google Spreadsheet</div></div></div>
+  <div class="head-user"><div class="user-meta"><strong id="userName"></strong><div id="userRole"></div></div><button class="btn secondary small" onclick="logout()">Keluar</button></div>
+</header>
+<div class="layout">
+<aside><div class="nav-label">MENU UTAMA</div><nav id="mainNav">
+ <button class="active" data-page="dashboard"><span>▦</span>Dashboard</button>
+ <button data-page="books"><span>▤</span>Katalog Buku</button>
+ <button data-page="inventory"><span>▦</span>Inventaris & Stok Opname</button>
+ <button data-page="loans"><span>⇄</span>Peminjaman</button>
+ <button data-page="reservations"><span>▣</span>Pemesanan Buku</button>
+ <button data-page="members"><span>♙</span>Data Anggota</button>
+ <button data-page="history"><span>◷</span>Riwayat</button>
+ <button data-page="reports"><span>▥</span>Laporan</button>
+ <button data-page="settings" id="settingsNav" class="hidden"><span>⚙</span>Pengaturan & Backup</button>
+</nav></aside>
+<main>
+<section class="page active" id="dashboard">
+ <div class="page-head"><div><h2>Dashboard</h2><div class="desc">Ringkasan aktivitas perpustakaan.</div></div><button class="btn" onclick="openModal('loan')">＋ Catat Peminjaman</button></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-top">Total buku <span>📚</span></div><strong id="statBooks">0</strong><small>Jumlah seluruh eksemplar</small></div>
+  <div class="stat"><div class="stat-top">Anggota <span>👥</span></div><strong id="statMembers">0</strong><small>Anggota terdaftar</small></div>
+  <div class="stat"><div class="stat-top">Sedang dipinjam <span>📖</span></div><strong id="statLoans">0</strong><small>Transaksi aktif</small></div>
+  <div class="stat"><div class="stat-top">Terlambat <span>⏰</span></div><strong id="statLate">0</strong><small>Melewati batas pengembalian</small></div>
+ </div>
+ <div class="panel"><div class="panel-title">Transaksi Terbaru</div><div class="table-wrap"><table><thead><tr><th>Anggota</th><th>Buku</th><th>Tanggal pinjam</th><th>Batas kembali</th><th>Status</th><th></th></tr></thead><tbody id="dashboardRows"></tbody></table></div></div>
+</section>
+<section class="page" id="books">
+ <div class="page-head"><div><h2>Katalog Buku</h2><div class="desc">Tambah, cari, perbarui koleksi, scan kode, dan cetak QR/barcode buku.</div></div><div class="actions"><button class="btn secondary" onclick="openScanner('catalog')">▣ Scan QR/Barcode</button><button class="btn" onclick="openModal('book')">＋ Tambah Buku</button></div></div>
+ <div class="panel"><div class="toolbar"><input id="bookSearch" class="search" placeholder="Cari judul, penulis, ISBN, barcode..." oninput="renderBooks()"><select id="bookCategory" onchange="renderBooks()"><option value="">Semua kategori</option></select></div><div class="table-wrap"><table><thead><tr><th>Kode / Barcode</th><th>Judul buku</th><th>Penulis</th><th>Kategori</th><th>Stok tersedia</th><th>Stok total</th><th>Aksi</th></tr></thead><tbody id="bookRows"></tbody></table></div></div>
+</section>
+<section class="page" id="inventory">
+ <div class="page-head"><div><h2>Inventaris & Stok Opname</h2><div class="desc">Catat buku masuk/keluar, kondisi eksemplar, scan barcode fisik, dan riwayat mutasi.</div></div><div class="actions"><button class="btn secondary" onclick="openModal('stockIn')">＋ Buku Masuk</button><button class="btn secondary" onclick="openModal('stockOut')">− Buku Keluar</button><button class="btn" onclick="startStocktake()">▣ Mulai Stok Opname</button></div></div>
+ <div class="inv-stats">
+  <div class="inv-stat"><span>Total eksemplar</span><strong id="invTotal">0</strong></div>
+  <div class="inv-stat"><span>Tersedia</span><strong id="invAvailable">0</strong></div>
+  <div class="inv-stat"><span>Dipinjam</span><strong id="invBorrowed">0</strong></div>
+  <div class="inv-stat"><span>Dipesan</span><strong id="invReserved">0</strong></div>
+  <div class="inv-stat"><span>Rusak / Perbaikan</span><strong id="invRepair">0</strong></div>
+  <div class="inv-stat"><span>Hilang</span><strong id="invLost">0</strong></div>
+ </div>
+ <div class="panel">
+  <div class="panel-title">Stok Opname Fisik</div>
+  <div class="stocktake-box">
+   <div id="stocktakeStatus" class="notice">Belum ada sesi stok opname aktif. Mulai sesi untuk memindai barcode masing-masing eksemplar buku.</div>
+   <div class="toolbar"><button class="btn" onclick="openScanner('stocktake')">📷 Scan Barcode Eksemplar</button><input id="stocktakeManual" class="search" placeholder="Masukkan kode eksemplar, contoh CP-..." onkeydown="if(event.key==='Enter'){event.preventDefault();scanStocktakeManual()}"><button class="btn secondary" onclick="scanStocktakeManual()">Catat Scan</button></div>
+   <div id="stocktakeActions" class="toolbar hidden"><button class="btn secondary" onclick="finishStocktake(false)">Selesaikan tanpa mengubah status</button><button class="btn danger" onclick="finishStocktake(true)">Selesaikan & tandai yang tak ditemukan sebagai hilang</button></div>
+   <div id="stocktakeScanList" class="stocktake-result"></div>
+  </div>
+ </div>
+ <div class="panel">
+  <div class="panel-title">Daftar Eksemplar Buku</div>
+  <div class="toolbar"><input id="copySearch" class="search" placeholder="Cari kode eksemplar, judul, atau kode buku..." oninput="renderInventory()"><select id="copyStatusFilter" onchange="renderInventory()"><option value="">Semua status</option><option value="available">Tersedia</option><option value="borrowed">Dipinjam</option><option value="reserved">Dipesan</option><option value="damaged">Rusak</option><option value="repair">Diperbaiki</option><option value="lost">Hilang</option><option value="withdrawn">Dikeluarkan</option></select></div>
+  <div class="table-wrap"><table><thead><tr><th>Barcode eksemplar</th><th>Judul buku</th><th>Status</th><th>Kondisi</th><th>Lokasi</th><th>Pembaruan</th><th>Aksi</th></tr></thead><tbody id="copyRows"></tbody></table></div>
+ </div>
+ <div class="panel">
+  <div class="panel-title">Riwayat Perubahan Stok</div>
+  <div class="toolbar"><input id="movementSearch" class="search" placeholder="Cari buku, kode eksemplar, alasan, atau petugas..." oninput="renderInventory()"></div>
+  <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis mutasi</th><th>Buku / Eksemplar</th><th>Jumlah</th><th>Perubahan status</th><th>Alasan</th><th>Petugas</th></tr></thead><tbody id="movementRows"></tbody></table></div>
+ </div>
+</section>
+<section class="page" id="loans">
+ <div class="page-head"><div><h2>Peminjaman & Pengembalian</h2><div class="desc">Catat peminjaman, cetak bukti, dan proses pengembalian.</div></div><button class="btn" onclick="openModal('loan')">＋ Peminjaman Baru</button></div>
+ <div class="panel"><div class="toolbar"><button class="btn secondary" onclick="openScanner('return')">▣ Scan Pengembalian</button><input id="loanSearch" class="search" placeholder="Cari anggota, buku, atau nomor transaksi..." oninput="renderLoans()"><select id="loanFilter" onchange="renderLoans()"><option value="">Semua transaksi aktif</option><option value="late">Terlambat</option><option value="borrowed">Belum terlambat</option></select></div><div class="table-wrap"><table><thead><tr><th>No. transaksi</th><th>Anggota</th><th>Buku</th><th>Tanggal pinjam</th><th>Batas kembali</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="loanRows"></tbody></table></div></div>
+</section>
+<section class="page" id="reservations">
+ <div class="page-head"><div><h2>Pemesanan Buku</h2><div class="desc">Tinjau permintaan siswa, setujui, siapkan buku, dan proses saat diambil.</div></div><button class="btn secondary" onclick="loadData()">↻ Perbarui daftar</button></div>
+ <div class="notice">Alur: siswa mengajukan pemesanan dari portal → petugas menyetujui (eksemplar ditahan) → petugas menandai siap diambil → saat siswa datang, proses menjadi peminjaman resmi.</div>
+ <div class="panel"><div class="toolbar"><input id="reservationSearch" class="search" placeholder="Cari nama siswa, judul buku, atau kode pemesanan..." oninput="renderReservations()"><select id="reservationFilter" onchange="renderReservations()"><option value="">Semua status</option><option value="pending">Menunggu persetujuan</option><option value="approved">Disetujui</option><option value="ready_for_pickup">Siap diambil</option><option value="fulfilled">Sudah diambil</option><option value="rejected">Ditolak</option><option value="cancelled">Dibatalkan</option><option value="expired">Kedaluwarsa</option></select></div>
+ <div class="table-wrap"><table><thead><tr><th>Kode</th><th>Siswa</th><th>Buku</th><th>Tanggal permintaan</th><th>Status</th><th>Batas pengambilan</th><th>Aksi</th></tr></thead><tbody id="reservationRows"></tbody></table></div></div>
+</section>
+<section class="page" id="members">
+ <div class="page-head"><div><h2>Data Anggota</h2><div class="desc">Kelola anggota dan cetak kartu anggota perpustakaan.</div></div><button class="btn" onclick="openModal('member')">＋ Tambah Anggota</button></div>
+ <div class="panel"><div class="toolbar"><input id="memberSearch" class="search" placeholder="Cari ID, nama, kelas, atau nomor HP..." oninput="renderMembers()"></div><div class="table-wrap"><table><thead><tr><th>ID anggota</th><th>Nama</th><th>Kelas / Jabatan</th><th>No. HP</th><th>Akses portal</th><th>Pinjaman aktif</th><th>Aksi</th></tr></thead><tbody id="memberRows"></tbody></table></div></div>
+</section>
+<section class="page" id="history">
+ <div class="page-head"><div><h2>Riwayat Peminjaman</h2><div class="desc">Seluruh transaksi, termasuk yang telah dikembalikan.</div></div><button class="btn secondary" onclick="exportHistoryCsv()">⇩ Ekspor CSV</button></div>
+ <div class="panel"><div class="toolbar"><input id="historySearch" class="search" placeholder="Cari nama, buku, atau nomor transaksi..." oninput="renderHistory()"></div><div class="table-wrap"><table><thead><tr><th>No. transaksi</th><th>Anggota</th><th>Buku</th><th>Tgl pinjam</th><th>Batas kembali</th><th>Tgl kembali</th><th>Status</th><th></th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+</section>
+<section class="page" id="reports">
+ <div class="page-head"><div><h2>Laporan Perpustakaan</h2><div class="desc">Rekap peminjaman bulanan dan tahunan berdasarkan tanggal transaksi.</div></div><button class="btn secondary" onclick="printReport()">Cetak Laporan</button></div>
+ <div class="panel"><div class="toolbar"><select id="reportMode" onchange="renderReport()"><option value="month">Laporan Bulanan</option><option value="year">Laporan Tahunan</option></select><input id="reportMonth" type="month" onchange="renderReport()"><input id="reportYear" type="number" min="2000" max="2100" style="max-width:120px" onchange="renderReport()"></div>
+ <div class="report-cards"><div class="report-card"><span>Total peminjaman</span><strong id="repTotal">0</strong></div><div class="report-card"><span>Dikembalikan</span><strong id="repReturned">0</strong></div><div class="report-card"><span>Masih dipinjam</span><strong id="repActive">0</strong></div><div class="report-card"><span>Terlambat (aktif)</span><strong id="repLate">0</strong></div></div>
+ <div class="table-wrap"><table><thead><tr><th>No. transaksi</th><th>Anggota</th><th>Buku</th><th>Tanggal pinjam</th><th>Batas kembali</th><th>Tanggal kembali</th><th>Status</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
+</section>
+<section class="page" id="settings">
+ <div class="page-head"><div><h2>Pengaturan & Backup</h2><div class="desc">Manajemen petugas, salinan data, dan pemulihan database.</div></div></div>
+ <div class="notice">Database Google Spreadsheet tersimpan pada akun Google pemilik aplikasi. Petugas mengakses data melalui aplikasi ini; tidak perlu diberi akses langsung ke file database.</div>
+ <div class="panel"><div class="page-head"><div><div class="panel-title">Akun Petugas Perpustakaan</div><div class="muted">Admin dapat membuat dan menonaktifkan akun petugas.</div></div><button class="btn" onclick="openModal('staff')">＋ Tambah Petugas</button></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="userRows"></tbody></table></div></div>
+ <div class="panel"><div class="panel-title">Backup Database</div><div class="desc" style="margin-bottom:12px">Unduh file JSON berisi data buku, eksemplar, anggota, transaksi, riwayat mutasi, stok opname, dan pemesanan buku. Data akun pengguna tidak disertakan dalam file backup.</div><button class="btn" onclick="downloadBackup()">⇩ Unduh Backup JSON</button></div>
+ <div class="panel"><div class="panel-title">Restore Database</div><div class="desc" style="margin-bottom:12px">Pulihkan data dari file backup JSON. Data buku, eksemplar, anggota, transaksi, pemesanan, mutasi, dan stok opname saat ini akan diganti. Akun Admin/Petugas tetap dipertahankan.</div><div class="toolbar"><input type="file" id="restoreFile" accept=".json,application/json" style="max-width:360px"><button class="btn danger" onclick="restoreBackup()">Pulihkan Database</button></div></div>
+ <div class="panel"><div class="panel-title">Database Google Spreadsheet</div><div class="desc" style="margin-bottom:12px">Data aplikasi disimpan pada spreadsheet yang dibuat otomatis saat setup pertama.</div><a id="sheetLink" href="#" target="_blank" rel="noopener" class="btn secondary" style="display:inline-block;text-decoration:none">Buka Google Spreadsheet</a></div>
+</section>
+<footer>Perpustakaan Digital Sekolah · Database online Google Spreadsheet · Zona waktu Asia/Makassar</footer>
+</main></div></div>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><h3 id="modalTitle"></h3><form id="modalForm"><div id="modalFields" class="form-grid"></div><div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal()">Batal</button><button class="btn" type="submit">Simpan</button></div></form></div></div>
+<div id="toast" class="toast hidden"></div>
+<div class="modal-backdrop" id="scanBackdrop" onclick="if(event.target===this)closeScanner()">
+ <div class="modal scan-modal">
+  <h3 id="scanModalTitle">Scan QR Code / Barcode Buku</h3>
+  <div class="notice scan-status" id="scanStatus">Pilih kamera, ambil foto kode, atau gunakan scanner USB.</div>
+  <div class="field"><label>URL Scanner Kamera (HTTPS)</label><div class="scan-code-row"><input id="scannerPageUrl" type="url" placeholder="https://alamat-situs/scanner.html"><button type="button" class="btn secondary" onclick="saveScannerUrl()">Simpan</button></div><div class="scan-reader-note">Halaman scanner.html berada di hosting yang sama atau hosting HTTPS lain. Kamera memerlukan izin browser.</div></div>
+  <div class="scan-actions"><button type="button" class="btn" onclick="openLiveScanner()">📷 Buka Kamera Live</button><label class="btn secondary" style="text-align:center;cursor:pointer">Ambil Foto QR/Barcode<input id="scanImageInput" class="hidden" type="file" accept="image/*" capture="environment" onchange="scanImageFile(event)"></label></div>
+  <div class="field" style="margin-top:13px"><label id="scanCodeLabel">Kode Buku / ISBN (scanner USB juga bisa digunakan)</label><div class="scan-code-row"><input id="scanManualInput" placeholder="Contoh: BK000012 atau ISBN" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();processManualScan()}"><button type="button" class="btn" onclick="processManualScan()">Cari Kode</button></div></div>
+  <div id="scanImageReader" class="hidden"></div>
+  <div class="modal-actions"><button type="button" class="btn secondary" onclick="closeScanner()">Tutup</button></div>
+ </div>
+</div>
+
+<iframe id="gasBridgeFrame" title="Koneksi database perpustakaan" aria-hidden="true" style="position:fixed;width:1px;height:1px;left:-10px;bottom:-10px;border:0;opacity:0;pointer-events:none"></iframe>
+<script src="./config.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.9/html5-qrcode.min.js"></script>
+<script>
+const state={token:sessionStorage.getItem('perpus_token')||'',user:null,data:{books:[],members:[],loans:[],reservations:[],users:[],copies:[],inventoryMovements:[],stocktakes:[],stocktakeScans:[]},page:'dashboard',modalType:null,activeStocktakeId:''};
+let scanMode='loan', scanPopup=null, imageScanner=null, loanScanSequence=false;
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'});
+const datePlus=n=>{const d=new Date();d.setDate(d.getDate()+n);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// Koneksi GAS Bridge. HtmlService membungkus HTML pengguna dalam iframe internal,
+// sehingga pesan harus dikirim ke window.top dan target Bridge dicari pada frame turunan.
+let bridgeFrame=null, bridgeTargetWindow=null, bridgeOrigin='', bridgeReadyPromise=null, bridgeSeq=0;
+const bridgePending=new Map();
+function isDescendantWindow(root,target,maxDepth=8){
+ if(!root||!target||root===target)return false;
+ const queue=[{win:root,depth:0}],seen=[];
+ while(queue.length){
+  const item=queue.shift();if(item.depth>=maxDepth)continue;
+  if(seen.indexOf(item.win)!==-1)continue;seen.push(item.win);
+  let count=0;try{count=Number(item.win.length)||0}catch(e){continue}
+  for(let i=0;i<count;i++){
+   let child;try{child=item.win.frames[i]}catch(e){continue}
+   if(!child)continue;if(child===target)return true;
+   queue.push({win:child,depth:item.depth+1});
+  }
+ }
+ return false;
+}
+window.addEventListener('message',function(event){
+ if(!bridgeFrame || !event.data || typeof event.data!=='object')return;
+ const data=event.data;
+ if(data.type==='perpus:bridge-ready'){
+  if(!isDescendantWindow(bridgeFrame.contentWindow,event.source))return;
+  bridgeTargetWindow=event.source;bridgeOrigin=event.origin;
+  if(bridgeReadyPromise && bridgeReadyPromise.resolve){bridgeReadyPromise.resolve(true);bridgeReadyPromise.resolve=null;}
+  return;
+ }
+ if((data.type==='perpus:bridge-response' || data.type==='perpus:bridge-denied') &&
+    event.source===bridgeTargetWindow && event.origin===bridgeOrigin){
+  const pending=bridgePending.get(data.requestId);if(!pending)return;
+  bridgePending.delete(data.requestId);clearTimeout(pending.timer);
+  if(data.ok)pending.resolve(data.result);else pending.reject(new Error(data.error||'Permintaan ke backend gagal.'));
+ }
+});
+function connectBridge(){
+ if(bridgeReadyPromise)return bridgeReadyPromise.promise;
+ const configured=String(window.PERPUS_CONFIG?.GAS_WEB_APP_URL||'').trim();
+ if(!configured || configured.includes('GANTI_DENGAN_URL_GAS'))return Promise.reject(new Error('URL backend GAS belum diisi pada config.js.'));
+ let url;try{url=new URL(configured)}catch(e){return Promise.reject(new Error('URL backend GAS pada config.js tidak valid.'))}
+ if(url.protocol!=='https:' || url.hostname!=='script.google.com' || !/\/macros\/s\/.+\/exec$/.test(url.pathname))return Promise.reject(new Error('Gunakan URL Web App GAS HTTPS yang berakhiran /exec.'));
+ url.searchParams.set('bridge','1');
+ bridgeFrame=$('gasBridgeFrame');
+ let resolveReady,rejectReady;
+ const promise=new Promise((resolve,reject)=>{resolveReady=resolve;rejectReady=reject});
+ const timer=setTimeout(()=>{bridgeReadyPromise=null;rejectReady(new Error('Koneksi Bridge GAS tidak merespons. Periksa URL deployment, izin akses Web App, dan daftar origin.'))},30000);
+ bridgeReadyPromise={promise,resolve:(v)=>{clearTimeout(timer);resolveReady(v)},reject:(e)=>{clearTimeout(timer);rejectReady(e)}};
+ bridgeFrame.src=url.toString();
+ return promise;
+}
+async function call(method,...args){
+ await connectBridge();
+ if(!bridgeOrigin || !bridgeTargetWindow)throw new Error('Bridge GAS belum siap. Muat ulang halaman.');
+ return new Promise((resolve,reject)=>{
+  const requestId='r'+Date.now()+'_'+(++bridgeSeq);
+  const timer=setTimeout(()=>{bridgePending.delete(requestId);reject(new Error('Permintaan ke server melewati batas waktu. Coba lagi.'))},45000);
+  bridgePending.set(requestId,{resolve,reject,timer});
+  bridgeTargetWindow.postMessage({type:'perpus:request',requestId,method,args},bridgeOrigin);
+ });
+}
+function notify(msg,bad=false){const t=$('toast');t.textContent=msg;t.className='toast'+(bad?' bad':'');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.classList.add('hidden'),3500)}
+function showError(msg){$('authError').textContent=msg;$('authError').classList.remove('hidden')}
+async function init(){try{await connectBridge();const status=await call('apiGetStatus');if(status.setupRequired){showAuth('setup');return}if(state.token){try{await loadData();return}catch(e){sessionStorage.removeItem('perpus_token');state.token=''}}showAuth('login')}catch(e){showAuth('login');showError('Koneksi backend belum tersedia: '+e.message+' Pastikan config.js dan deployment GAS sudah benar.')}}
+function showAuth(mode){$('authView').classList.remove('hidden');$('appView').classList.add('hidden');$('authError').classList.add('hidden');$('loginForm').classList.toggle('hidden',mode!=='login');$('setupForm').classList.toggle('hidden',mode!=='setup');$('authTitle').textContent=mode==='setup'?'Buat Admin Pertama':'Perpustakaan Digital';$('authDesc').textContent=mode==='setup'?'Langkah awal untuk mengaktifkan database online perpustakaan.':'Silakan masuk menggunakan akun Admin atau Petugas.'}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const res=await call('apiLogin',{username:$('loginUsername').value,password:$('loginPassword').value});state.token=res.token;sessionStorage.setItem('perpus_token',state.token);await loadData()}catch(err){showError(err.message)}finally{b.disabled=false}});
+$('setupForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await call('apiSetupAdmin',{name:$('setupName').value,username:$('setupUsername').value,password:$('setupPassword').value});notify('Admin awal berhasil dibuat. Silakan login.');showAuth('login');$('loginUsername').value=$('setupUsername').value;$('loginPassword').value=''}catch(err){showError(err.message)}finally{b.disabled=false}});
+async function loadData(){const d=await call('apiGetData',state.token);state.data=d;state.user=d.user;$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('userName').textContent=d.user.name+' ('+d.user.username+')';$('userRole').textContent=d.user.role==='admin'?'Administrator':'Petugas Perpustakaan';$('settingsNav').classList.toggle('hidden',d.user.role!=='admin');$('sheetLink').href=d.spreadsheetUrl||'#';renderAll();}
+async function logout(){try{await call('apiLogout',state.token)}catch(e){}state.token='';state.user=null;sessionStorage.removeItem('perpus_token');showAuth('login')}
+$('mainNav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
+function showPage(id){if(id==='settings'&&state.user.role!=='admin')return;state.page=id;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='reports')renderReport();if(id==='inventory')renderInventory();if(id==='reservations')renderReservations()}
+function statusOf(l){return l.status==='returned'?'returned':(l.due<today()?'late':'borrowed')}
+function tag(s){const t={returned:'Dikembalikan',late:'Terlambat',borrowed:'Dipinjam',active:'Aktif',inactive:'Nonaktif'};return `<span class="tag ${s}">${t[s]||s}</span>`}
+function fmt(d){if(!d)return '—';const p=String(d).slice(0,10).split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d}
+function renderAll(){renderDashboard();renderBooks();renderInventory();renderMembers();renderLoans();renderReservations();renderHistory();renderUsers();renderReport();}
+function renderDashboard(){const d=state.data,active=d.loans.filter(l=>l.status!=='returned');$('statBooks').textContent=d.books.reduce((n,b)=>n+Number(b.totalStock||0),0);$('statMembers').textContent=d.members.length;$('statLoans').textContent=active.length;$('statLate').textContent=active.filter(l=>statusOf(l)==='late').length;const arr=d.loans.slice().sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,6);$('dashboardRows').innerHTML=arr.length?arr.map(l=>`<tr><td>${esc(l.memberName)}</td><td>${esc(l.bookTitle)}</td><td>${fmt(l.date)}</td><td>${fmt(l.due)}</td><td>${tag(statusOf(l))}</td><td><button class="btn secondary small" onclick="printReceipt('${esc(l.id)}')">Bukti</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Belum ada transaksi peminjaman.</td></tr>'}
+function renderBooks(){const q=($('bookSearch')?.value||'').toLowerCase(),cat=$('bookCategory')?.value||'';const arr=state.data.books.filter(b=>(!cat||b.category===cat)&&[b.id,b.title,b.author,b.category,b.isbn].join(' ').toLowerCase().includes(q));const cats=[...new Set(state.data.books.map(b=>b.category).filter(Boolean))],old=$('bookCategory').value;$('bookCategory').innerHTML='<option value="">Semua kategori</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');$('bookCategory').value=cats.includes(old)?old:'';$('bookRows').innerHTML=arr.length?arr.map(b=>`<tr><td><b>${esc(b.id)}</b><div class="muted">${esc(b.isbn||'')}</div></td><td><span class="bookname">${esc(b.title)}</span><div class="muted">${esc(b.year||'')}</div></td><td>${esc(b.author)}</td><td>${esc(b.category)}</td><td><b>${Number(b.availableStock||0)}</b></td><td>${Number(b.totalStock||0)}</td><td><div class="actions"><button class="btn secondary small" onclick="printBarcode('${esc(b.id)}')">Barcode</button><button class="btn secondary small" onclick="openModal('book','${esc(b.id)}')">Edit</button><button class="btn danger small" onclick="deleteBook('${esc(b.id)}')">Hapus</button></div></td></tr>`).join(''):'<tr><td colspan="7" class="empty">Buku tidak ditemukan.</td></tr>'}
+function inventoryStatusLabel(s){return ({available:'Tersedia',borrowed:'Dipinjam',reserved:'Dipesan',damaged:'Rusak',repair:'Diperbaiki',lost:'Hilang',withdrawn:'Dikeluarkan'})[s]||s||'—'}
+function renderInventory(){
+ const copies=state.data.copies||[],moves=state.data.inventoryMovements||[],scans=state.data.stocktakeScans||[],stocktakes=state.data.stocktakes||[];
+ const counts={available:0,borrowed:0,reserved:0,damaged:0,repair:0,lost:0,withdrawn:0};copies.forEach(c=>counts[c.status]=(counts[c.status]||0)+1);
+ $('invTotal').textContent=copies.filter(c=>c.status!=='withdrawn').length;$('invAvailable').textContent=counts.available;$('invBorrowed').textContent=counts.borrowed;$('invReserved').textContent=counts.reserved;
+ $('invRepair').textContent=counts.damaged+counts.repair;$('invLost').textContent=counts.lost;
+ const active=stocktakes.find(x=>x.status==='active');state.activeStocktakeId=active?.id||'';
+ if(active){$('stocktakeStatus').textContent=`${active.title} · ${active.id} · Dipindai ${active.scannedCount||0} dari perkiraan ${active.expectedCount||0} eksemplar. Scan setiap label barcode eksemplar satu per satu.`;$('stocktakeActions').classList.remove('hidden');
+  const log=scans.filter(x=>x.stocktakeId===active.id).slice().reverse().slice(0,20);
+  $('stocktakeScanList').innerHTML=log.map(x=>`<div><b>${esc(x.copyId)}</b> · ${esc(x.bookTitle)} <span class="tag ${x.result==='found'?'available':'late'}">${x.result==='found'?'Ditemukan':'Perlu diperiksa: '+inventoryStatusLabel(x.copyStatus)}</span></div>`).join('')||'<div class="muted">Belum ada barcode yang dipindai.</div>';
+ }else{$('stocktakeStatus').textContent='Belum ada sesi stok opname aktif. Mulai sesi untuk memindai barcode masing-masing eksemplar buku.';$('stocktakeActions').classList.add('hidden');$('stocktakeScanList').innerHTML='';}
+ const q=($('copySearch')?.value||'').toLowerCase(),filter=$('copyStatusFilter')?.value||'';
+ const arr=copies.filter(c=>(!filter||c.status===filter)&&[c.copyId,c.bookId,c.bookTitle,c.location,c.condition].join(' ').toLowerCase().includes(q)).slice().sort((a,b)=>String(a.bookTitle).localeCompare(String(b.bookTitle)));
+ $('copyRows').innerHTML=arr.length?arr.map(c=>`<tr><td><b>${esc(c.copyId)}</b><div class="muted">${esc(c.bookId)}</div></td><td>${esc(c.bookTitle)}</td><td><span class="tag status-${esc(c.status)}">${inventoryStatusLabel(c.status)}</span></td><td>${esc(c.condition||'—')}</td><td>${esc(c.location||'—')}</td><td>${fmt(String(c.updatedAt||'').slice(0,10))}</td><td><div class="actions"><button class="btn secondary small" onclick="printCopyBarcode('${esc(c.copyId)}')">Label</button><button class="btn secondary small" onclick="openCopyStatus('${esc(c.copyId)}')" ${['borrowed','reserved'].includes(c.status)?'disabled':''}>Ubah status</button></div></td></tr>`).join(''):'<tr><td colspan="7" class="empty">Belum ada eksemplar atau data tidak ditemukan.</td></tr>';
+ const mq=($('movementSearch')?.value||'').toLowerCase();const movementRows=moves.filter(m=>[m.bookTitle,m.bookId,m.copyId,m.reason,m.performedBy,m.type].join(' ').toLowerCase().includes(mq)).slice().reverse().slice(0,100);
+ const typeNames={initial_stock:'Stok awal',stock_in:'Buku masuk',stock_out:'Buku keluar',status_change:'Ubah status',loan_out:'Dipinjam',loan_return:'Pengembalian',reservation_hold:'Eksemplar ditahan untuk pemesanan',reservation_release:'Pemesanan dilepas',reservation_pickup:'Pemesanan diambil',stocktake_missing:'Tidak ditemukan saat opname',migration:'Migrasi stok'};
+ $('movementRows').innerHTML=movementRows.length?movementRows.map(m=>`<tr><td>${esc(String(m.dateTime||'').replace('T',' '))}</td><td>${esc(typeNames[m.type]||m.type)}</td><td>${esc(m.bookTitle||m.bookId)}<div class="muted">${esc(m.copyId||'')}</div></td><td>${Number(m.quantity||0)}</td><td>${esc(m.fromStatus?inventoryStatusLabel(m.fromStatus):'—')} → ${esc(m.toStatus?inventoryStatusLabel(m.toStatus):'—')}</td><td>${esc(m.reason||'—')}</td><td>${esc(m.performedBy||'—')}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Belum ada riwayat perubahan stok.</td></tr>';
+}
+function renderMembers(){const q=($('memberSearch')?.value||'').toLowerCase(),arr=state.data.members.filter(m=>[m.id,m.name,m.classRole,m.phone].join(' ').toLowerCase().includes(q));$('memberRows').innerHTML=arr.length?arr.map(m=>`<tr><td><b>${esc(m.id)}</b></td><td><b>${esc(m.name)}</b></td><td>${esc(m.classRole)}</td><td>${esc(m.phone||'—')}</td><td>${`<span class="tag ${m.portalAccess?'active':'inactive'}">${m.portalAccess?'Aktif':'Belum diatur'}</span>`}</td><td>${state.data.loans.filter(l=>l.memberId===m.id&&l.status!=='returned').length}</td><td><div class="actions"><button class="btn secondary small" onclick="printMemberCard('${esc(m.id)}')">Kartu</button><button class="btn secondary small" onclick="openModal('member','${esc(m.id)}')">Edit</button><button class="btn danger small" onclick="deleteMember('${esc(m.id)}')">Hapus</button></div></td></tr>`).join(''):'<tr><td colspan="7" class="empty">Anggota tidak ditemukan.</td></tr>'}
+function renderLoans(){const q=($('loanSearch')?.value||'').toLowerCase(),filter=$('loanFilter')?.value||'',arr=state.data.loans.filter(l=>l.status!=='returned'&&[l.id,l.memberName,l.bookTitle].join(' ').toLowerCase().includes(q)&&(!filter||statusOf(l)===filter));$('loanRows').innerHTML=arr.length?arr.map(l=>`<tr><td><b>${esc(l.id)}</b></td><td>${esc(l.memberName)}</td><td>${esc(l.bookTitle)}</td><td>${fmt(l.date)}</td><td>${fmt(l.due)}</td><td>${tag(statusOf(l))}</td><td><div class="actions"><button class="btn secondary small" onclick="printReceipt('${esc(l.id)}')">Bukti</button><button class="btn small" onclick="returnLoan('${esc(l.id)}')">Kembalikan</button></div></td></tr>`).join(''):'<tr><td colspan="7" class="empty">Tidak ada peminjaman aktif.</td></tr>'}
+function reservationStatusLabel(status){return ({pending:'Menunggu persetujuan',approved:'Disetujui · buku ditahan',ready_for_pickup:'Siap diambil',fulfilled:'Sudah diambil',rejected:'Ditolak',cancelled:'Dibatalkan',expired:'Kedaluwarsa'})[status]||status||'—'}
+function reservationTag(status){const cls=({pending:'borrowed',approved:'active',ready_for_pickup:'active',fulfilled:'returned',rejected:'inactive',cancelled:'inactive',expired:'inactive'})[status]||'';return `<span class="tag ${cls}">${reservationStatusLabel(status)}</span>`}
+function renderReservations(){if(!$('reservationRows'))return;const q=($('reservationSearch')?.value||'').toLowerCase(),f=$('reservationFilter')?.value||'';const arr=(state.data.reservations||[]).filter(r=>(!f||r.status===f)&&[r.id,r.memberName,r.memberId,r.bookTitle,r.bookId].join(' ').toLowerCase().includes(q)).slice().sort((a,b)=>String(b.requestedAt).localeCompare(String(a.requestedAt)));$('reservationRows').innerHTML=arr.length?arr.map(r=>{let actions='';if(r.status==='pending')actions=`<button class="btn small" onclick="approveReservation('${esc(r.id)}')">Setujui</button> <button class="btn danger small" onclick="rejectReservation('${esc(r.id)}')">Tolak</button>`;else if(r.status==='approved')actions=`<button class="btn small" onclick="prepareReservation('${esc(r.id)}')">Siapkan</button> <button class="btn danger small" onclick="cancelReservation('${esc(r.id)}')">Batalkan</button>`;else if(r.status==='ready_for_pickup')actions=`<button class="btn small" onclick="completeReservationPickup('${esc(r.id)}')">Proses diambil</button> <button class="btn danger small" onclick="cancelReservation('${esc(r.id)}')">Batalkan</button>`;else actions='<span class="muted">Tidak ada aksi</span>';return `<tr><td><b>${esc(r.id)}</b><div class="muted">${esc(r.memberId)}</div></td><td><b>${esc(r.memberName)}</b></td><td>${esc(r.bookTitle)}</td><td>${fmt(String(r.requestedAt||'').slice(0,10))}</td><td>${reservationTag(r.status)}</td><td>${fmt(r.pickupDeadline)}</td><td><div class="actions">${actions}</div></td></tr>`}).join(''):'<tr><td colspan="7" class="empty">Belum ada pemesanan yang sesuai.</td></tr>'}
+async function approveReservation(id){if(!confirm('Setujui permintaan ini dan tahan satu eksemplar buku yang tersedia?'))return;try{const r=await call('apiApproveReservation',state.token,id);await loadData();notify('Pemesanan disetujui. Eksemplar '+r.copyId+' telah ditahan.')}catch(e){notify(e.message,true)}}
+async function prepareReservation(id){const days=prompt('Berapa hari batas pengambilan? (1–14)','3');if(days===null)return;try{const r=await call('apiMarkReservationReady',state.token,id,Number(days));await loadData();notify('Buku siap diambil sampai '+fmt(r.pickupDeadline)+'.')}catch(e){notify(e.message,true)}}
+async function rejectReservation(id){const reason=prompt('Alasan penolakan/pembatalan (opsional):','');if(reason===null)return;if(!confirm('Tolak atau batalkan pemesanan ini? Eksemplar yang ditahan akan dikembalikan ke stok tersedia.'))return;try{await call('apiRejectReservation',state.token,id,reason);await loadData();notify('Pemesanan ditolak/dibatalkan.')}catch(e){notify(e.message,true)}}
+async function cancelReservation(id){const reason=prompt('Alasan pembatalan (opsional):','');if(reason===null)return;if(!confirm('Batalkan pemesanan yang sudah disetujui/disiapkan? Eksemplar akan dilepas kembali ke stok.'))return;try{await call('apiCancelReservation',state.token,id,reason);await loadData();notify('Pemesanan dibatalkan dan eksemplar dilepas.')}catch(e){notify(e.message,true)}}
+async function completeReservationPickup(id){const due=prompt('Tanggal pengembalian (YYYY-MM-DD):',datePlus(7));if(due===null)return;try{const r=await call('apiCompleteReservationPickup',state.token,id,due);await loadData();notify('Peminjaman berhasil dibuat: '+r.loanId);printReceipt(r.loanId)}catch(e){notify(e.message,true)}}
+
+function renderHistory(){const q=($('historySearch')?.value||'').toLowerCase(),arr=state.data.loans.filter(l=>[l.id,l.memberName,l.bookTitle].join(' ').toLowerCase().includes(q)).slice().sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));$('historyRows').innerHTML=arr.length?arr.map(l=>`<tr><td>${esc(l.id)}</td><td>${esc(l.memberName)}</td><td>${esc(l.bookTitle)}</td><td>${fmt(l.date)}</td><td>${fmt(l.due)}</td><td>${fmt(l.returnDate)}</td><td>${tag(statusOf(l))}</td><td><button class="btn secondary small" onclick="printReceipt('${esc(l.id)}')">Bukti</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">Riwayat masih kosong.</td></tr>'}
+function renderUsers(){if(state.user?.role!=='admin')return;const arr=state.data.users||[];$('userRows').innerHTML=arr.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.username)}</td><td>${u.role==='admin'?'Admin':'Petugas'}</td><td>${tag(u.active?'active':'inactive')}</td><td>${u.role==='petugas'?`<button class="btn ${u.active?'danger':'secondary'} small" onclick="toggleStaff('${esc(u.id)}',${!u.active})">${u.active?'Nonaktifkan':'Aktifkan'}</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada pengguna.</td></tr>'}
+function renderReport(){if(!$('reportRows'))return;const mode=$('reportMode').value||'month';$('reportMonth').classList.toggle('hidden',mode!=='month');$('reportYear').classList.toggle('hidden',mode!=='year');if(!$('reportMonth').value)$('reportMonth').value=today().slice(0,7);if(!$('reportYear').value)$('reportYear').value=today().slice(0,4);const key=mode==='month'?$('reportMonth').value:$('reportYear').value;const arr=state.data.loans.filter(l=>mode==='month'?String(l.date).slice(0,7)===key:String(l.date).slice(0,4)===key);const active=arr.filter(l=>l.status!=='returned');$('repTotal').textContent=arr.length;$('repReturned').textContent=arr.length-active.length;$('repActive').textContent=active.length;$('repLate').textContent=active.filter(l=>statusOf(l)==='late').length;$('reportRows').innerHTML=arr.length?arr.map(l=>`<tr><td>${esc(l.id)}</td><td>${esc(l.memberName)}</td><td>${esc(l.bookTitle)}</td><td>${fmt(l.date)}</td><td>${fmt(l.due)}</td><td>${fmt(l.returnDate)}</td><td>${tag(statusOf(l))}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Belum ada peminjaman pada periode ini.</td></tr>'}
+function field(label,name,value='',type='text',required=true,full=false,extra=''){return `<div class="field ${full?'full':''}"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${required?'required':''} ${extra}></div>`}
+function selectField(label,name,items,full=false){return `<div class="field ${full?'full':''}"><label>${label}</label><select name="${name}" required>${items}</select></div>`}
+function openModal(type,id=''){state.modalType=type;const record=type==='book'?state.data.books.find(x=>x.id===id):type==='member'?state.data.members.find(x=>x.id===id):null;let fields='',title='';
+ if(type==='book'){title=record?'Edit Buku':'Tambah Buku';fields=field('Judul buku','title',record?.title,'text',true,true)+field('Penulis','author',record?.author)+field('Kategori','category',record?.category)+field('ISBN','isbn',record?.isbn,'text',false)+field('Tahun terbit','year',record?.year,'number',false)+field('Jumlah stok total','totalStock',record?.totalStock??1,'number',true,false,'min="0" step="1"')+`<div class="field full"><div class="muted">Stok tersedia dihitung otomatis dengan memperhitungkan buku yang sedang dipinjam.</div></div>`}
+ if(type==='member'){title=record?'Edit Anggota':'Tambah Anggota';fields=field('Nama lengkap','name',record?.name,'text',true,true)+field('Kelas / Jabatan','classRole',record?.classRole)+field('Nomor HP','phone',record?.phone,'tel',false)+field('Email','email',record?.email,'email',false)+field('PIN akses siswa (6 angka)','portalPin','','password',false,true,'inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="new-password"')+`<div class="field full muted">${record?.portalAccess?'Akses portal siswa sudah aktif. Isi PIN baru hanya jika ingin mengganti PIN.':'Atur PIN agar siswa dapat masuk ke Dashboard Pribadi. PIN tidak ditampilkan kembali setelah disimpan.'} Jika dikosongkan, PIN lama tetap digunakan.</div>`}
+ if(type==='loan'){title='Peminjaman Buku';const members=state.data.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)} — ${esc(m.classRole)}</option>`).join('');const books=state.data.books.filter(b=>Number(b.availableStock)>0).map(b=>`<option value="${esc(b.id)}">${esc(b.title)} (tersedia ${b.availableStock})</option>`).join('');fields=selectField('Anggota','memberId',members,true)+selectField('Buku','bookId',books,true)+`<input type="hidden" name="copyId" id="loanCopyId" value=""><div class="field full"><button type="button" class="btn" onclick="startLoanScanSequence()">▣ Scan Kartu Anggota + Barcode Buku</button><div class="muted" id="loanScanSummary">Alur cepat: scan kartu anggota terlebih dahulu, lalu scan barcode eksemplar atau buku. Data akan terpilih otomatis.</div></div>`+field('Tanggal pinjam','date',today(),'date')+field('Batas pengembalian','due',datePlus(7),'date');if(!members||!books)fields='<div class="notice full">Tambahkan anggota dan pastikan ada buku dengan stok tersedia sebelum mencatat peminjaman.</div>'+fields}
+ if(type==='stockIn'||type==='stockOut'){title=type==='stockIn'?'Catat Buku Masuk':'Catat Buku Keluar';const bookOptions=state.data.books.map(b=>`<option value="${esc(b.id)}">${esc(b.title)} — tersedia ${Number(b.availableStock||0)}</option>`).join('');fields=selectField('Pilih buku','bookId',bookOptions,true)+field('Jumlah eksemplar','quantity',1,'number',true,false,'min="1" max="10000" step="1"')+field('Lokasi penyimpanan (opsional)','location','','text',false)+`<div class="field full"><label>Alasan / keterangan</label><input name="reason" required placeholder="Contoh: pembelian buku baru / penyiangan koleksi"></div>`;if(!bookOptions)fields='<div class="notice full">Tambahkan data buku terlebih dahulu.</div>'+fields;}
+ if(type==='copyStatus'){title='Ubah Status Eksemplar';const copyOptions=state.data.copies.filter(c=>!['borrowed','reserved'].includes(c.status)).map(c=>`<option value="${esc(c.copyId)}">${esc(c.copyId)} · ${esc(c.bookTitle)} · ${inventoryStatusLabel(c.status)}</option>`).join('');fields=selectField('Pilih eksemplar','copyId',copyOptions,true)+selectField('Status baru','newStatus',['<option value="available">Tersedia / Baik</option>','<option value="damaged">Rusak</option>','<option value="repair">Dalam perbaikan</option>','<option value="lost">Hilang</option>','<option value="withdrawn">Dikeluarkan dari koleksi</option>'].join(''))+field('Lokasi (opsional)','location','','text',false)+`<div class="field full"><label>Alasan / catatan</label><input name="reason" required placeholder="Contoh: sampul robek, halaman lepas, tidak ditemukan"></div>`;if(!copyOptions)fields='<div class="notice full">Tidak ada eksemplar yang dapat diubah. Buku yang sedang dipinjam harus dikembalikan terlebih dahulu.</div>'+fields;}
+ if(type==='staff'){title='Tambah Akun Petugas';fields=field('Nama petugas','name','','text',true,true)+field('Username (4–30 karakter)','username')+field('Password (minimal 10 karakter)','password','', 'password',true,true)}
+ if(record) fields += `<input type="hidden" name="id" value="${esc(record.id)}">`;
+ $('modalTitle').textContent=title;$('modalFields').innerHTML=fields;$('modalBackdrop').classList.add('show');$('modalForm').onsubmit=submitModal;if(type==='loan'){const bookSelect=$('modalForm').querySelector('select[name="bookId"]');bookSelect?.addEventListener('change',()=>{const hidden=$('modalForm').querySelector('input[name="copyId"]');if(hidden)hidden.value='';});}}
+function openScanner(mode='loan'){
+ scanMode=mode;$('scanBackdrop').classList.add('show');$('scanManualInput').value='';$('scanImageInput').value='';
+ const savedScannerUrl=localStorage.getItem('perpus_scanner_page_url');const configuredScannerUrl=window.PERPUS_CONFIG?.SCANNER_PAGE_URL||'./scanner.html';$('scannerPageUrl').value=savedScannerUrl||new URL(configuredScannerUrl,window.location.href).href;
+ const isMember=mode==='member',isStocktake=mode==='stocktake';
+ $('scanModalTitle').textContent=isMember?'Scan Kartu Anggota':isStocktake?'Scan Barcode Eksemplar untuk Stok Opname':'Scan QR Code / Barcode Buku';
+ $('scanCodeLabel').textContent=isMember?'Kode Anggota / ID pada Kartu (scanner USB juga bisa digunakan)':isStocktake?'Kode Eksemplar (scanner USB juga bisa digunakan)':'Kode Buku / ISBN / Eksemplar (scanner USB juga bisa digunakan)';
+ $('scanManualInput').placeholder=isMember?'Contoh: ANG000001':isStocktake?'Contoh: CP-ABC1234567':'Contoh: BK-ABC1234567, CP-... atau ISBN';
+ $('scanStatus').textContent=isMember?'Pindai QR/barcode pada kartu anggota untuk memilih siswa pada form peminjaman.':isStocktake?'Pindai barcode unik pada setiap eksemplar buku. Barcode judul buku tidak cukup untuk stok opname per eksemplar.':mode==='return'?'Pindai kode buku/eksemplar yang sedang dipinjam untuk mencari transaksi pengembaliannya.':mode==='catalog'?'Pindai kode buku atau eksemplar untuk menemukan buku pada katalog.':'Pindai kode buku atau barcode eksemplar untuk memilihnya pada form peminjaman.';
+ setTimeout(()=>$('scanManualInput').focus(),100);
+}
+function startLoanScanSequence(){
+ const form=$('modalForm');
+ if(!form.querySelector('select[name="memberId"]')||!form.querySelector('select[name="bookId"]')){notify('Buka form peminjaman terlebih dahulu.',true);return}
+ loanScanSequence=true;
+ $('loanScanSummary').textContent='Langkah 1 dari 2: pindai kartu anggota.';
+ openScanner('member');
+}
+function closeScanner(preserveLoanSequence=false){
+ if(!preserveLoanSequence)loanScanSequence=false;
+ $('scanBackdrop').classList.remove('show');
+ if(scanPopup&&!scanPopup.closed){try{scanPopup.close()}catch(e){}}
+ scanPopup=null;
+ if(imageScanner){try{imageScanner.clear()}catch(e){} imageScanner=null;}
+}
+function saveScannerUrl(){
+ const url=$('scannerPageUrl').value.trim();
+ if(url && !/^https:\/\//i.test(url)){notify('URL scanner harus menggunakan HTTPS.',true);return}
+ localStorage.setItem('perpus_scanner_page_url',url);notify(url?'URL scanner disimpan pada perangkat ini.':'URL scanner dihapus.');
+}
+function openLiveScanner(){
+ const url=$('scannerPageUrl').value.trim();
+ if(!url){notify('Masukkan dan simpan URL HTTPS dari scanner.html yang sudah di-host.',true);return}
+ if(!/^https:\/\//i.test(url)){notify('URL scanner harus menggunakan HTTPS.',true);return}
+ saveScannerUrl();
+ scanPopup=window.open(url,'perpusDigitalScanner','popup,width=520,height=760');
+ if(!scanPopup){notify('Popup diblokir. Izinkan popup untuk aplikasi ini.',true);return}
+ $('scanStatus').textContent='Scanner kamera terbuka pada jendela baru. Izinkan akses kamera lalu arahkan ke '+(scanMode==='member'?'QR/barcode kartu anggota.':scanMode==='stocktake'?'barcode unik setiap eksemplar buku.':'QR/barcode buku atau eksemplar.')+' Hasil scan akan kembali ke aplikasi ini.';
+}
+window.addEventListener('message',function(event){
+ if(!scanPopup || event.source!==scanPopup || !event.data || event.data.source!=='perpus-digital-scanner' || event.data.type!=='scan-result')return;
+ const scannerUrl=$('scannerPageUrl').value.trim();if(scannerUrl){try{if(event.origin!==new URL(scannerUrl).origin)return}catch(e){return}}
+ const code=String(event.data.code||''), mode=scanMode;
+ try{scanPopup.close()}catch(e){} scanPopup=null;closeScanner(true);handleScanResult(code,mode);
+});
+function normalizedCode(value){return String(value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function scanCandidates(raw){
+ const values=[String(raw||'').trim()];
+ try{const obj=JSON.parse(raw);if(obj&&typeof obj==='object')values.push(obj.id,obj.bookId,obj.book_id,obj.memberId,obj.member_id,obj.memberCode,obj.member_code,obj.isbn,obj.code,obj.barcode)}catch(e){}
+ try{const u=new URL(raw);['id','bookId','book_id','memberId','member_id','memberCode','member_code','isbn','code','barcode'].forEach(k=>values.push(u.searchParams.get(k)));const last=u.pathname.split('/').filter(Boolean).pop();if(last)values.push(decodeURIComponent(last))}catch(e){}
+ const result=[];values.filter(Boolean).forEach(v=>{let x=String(v).trim();x=x.replace(/^(BOOK|BUKU|ISBN|BARCODE)\s*[:#-]\s*/i,'');if(x)result.push(normalizedCode(x))});
+ return [...new Set(result.filter(Boolean))];
+}
+function findCopyFromScan(raw){const candidates=scanCandidates(raw);return (state.data.copies||[]).find(c=>candidates.includes(normalizedCode(c.copyId)))||null;}
+function findBookFromScan(raw){
+ const candidates=scanCandidates(raw),copy=findCopyFromScan(raw);
+ return copy?state.data.books.find(b=>b.id===copy.bookId)||null:state.data.books.find(b=>[b.id,b.isbn,b.barcode].some(v=>v&&candidates.includes(normalizedCode(v))))||null;
+}
+function findMemberFromScan(raw){
+ const candidates=scanCandidates(raw);
+ return state.data.members.find(m=>[m.id,m.memberCode,m.barcode].some(v=>v&&candidates.includes(normalizedCode(v))))||null;
+}
+function handleScanResult(raw,mode=scanMode){
+ if(mode==='member'){handleMemberScan(raw);return;}
+ if(mode==='stocktake'){scanStocktake(raw);return;}
+ handleBookScan(raw,mode);
+}
+function handleMemberScan(raw){
+ const code=String(raw||'').trim();
+ if(!code){notify('Kode kartu anggota kosong.',true);return;}
+ const member=findMemberFromScan(code);
+ if(!member){notify('Anggota tidak ditemukan. Pastikan QR/barcode kartu berisi ID anggota.',true);return;}
+ const select=$('modalForm').querySelector('select[name="memberId"]');
+ if(!select){notify('Form peminjaman belum terbuka. Buka peminjaman lalu scan kembali.',true);return;}
+ const option=[...select.options].find(o=>o.value===member.id);
+ if(!option){notify('Data anggota ditemukan tetapi tidak tersedia pada form ini.',true);return;}
+ select.value=member.id;select.dispatchEvent(new Event('change',{bubbles:true}));
+ if($('loanScanSummary'))$('loanScanSummary').textContent='Anggota terpilih: '+member.name+' ('+member.id+'). '+(loanScanSequence?'Langkah 2 dari 2: pindai barcode/QR buku.':'Silakan scan barcode buku.');
+ notify('Kartu anggota dikenali: '+member.name);
+ if(loanScanSequence){setTimeout(()=>openScanner('loan'),650);}
+}
+function handleBookScan(raw,mode=scanMode){
+ const code=String(raw||'').trim();if(!code){notify('Kode hasil scan kosong.',true);return}
+ const scannedCopy=findCopyFromScan(code);const book=findBookFromScan(code);
+ if(!book){notify('Buku tidak ditemukan. Cocokkan QR/barcode dengan Kode Buku atau ISBN pada katalog.',true);return}
+ if(mode==='catalog'){
+  showPage('books');$('bookSearch').value=book.id;renderBooks();notify('Buku ditemukan: '+book.title);return;
+ }
+ if(mode==='loan'){
+  const select=$('modalForm').querySelector('select[name="bookId"]');
+  if(!select){notify('Form peminjaman belum terbuka. Buka peminjaman lalu scan kembali.',true);return}
+  const option=[...select.options].find(o=>o.value===book.id);
+  if(!option || (scannedCopy && scannedCopy.status!=='available')){notify('Eksemplar yang dipindai tidak tersedia. Pilih buku lain atau scan eksemplar berstatus tersedia.',true);return}
+  select.value=book.id;select.dispatchEvent(new Event('change',{bubbles:true}));const copyInput=$('modalForm').querySelector('input[name="copyId"]');if(copyInput)copyInput.value=scannedCopy?scannedCopy.copyId:'';
+  if(loanScanSequence){loanScanSequence=false;const memberSelect=$('modalForm').querySelector('select[name="memberId"]');const member=state.data.members.find(m=>m.id===memberSelect?.value);if($('loanScanSummary'))$('loanScanSummary').textContent='Siap dipinjam: '+(member?.name||'anggota')+' — '+book.title+'. Periksa tanggal, lalu tekan Simpan.';notify('Kartu anggota dan buku berhasil dipindai. Periksa tanggal lalu simpan transaksi.');}
+  else notify('Buku dipilih: '+book.title);return;
+ }
+ if(mode==='return'){
+  let active=state.data.loans.filter(l=>l.bookId===book.id&&l.status!=='returned');if(scannedCopy)active=active.filter(l=>l.copyId===scannedCopy.copyId);
+  if(!active.length){notify('Tidak ada transaksi peminjaman aktif untuk buku '+book.title+'.',true);return}
+  let chosen=active[0];
+  if(active.length>1){const list=active.map((l,i)=>(i+1)+'. '+l.memberName+' — '+l.id).join('\n');const pick=prompt('Ada beberapa transaksi aktif untuk buku ini. Pilih nomor transaksi:\n'+list,'1');if(pick===null)return;const n=Number(pick);if(!Number.isInteger(n)||n<1||n>active.length){notify('Pilihan transaksi tidak valid.',true);return}chosen=active[n-1]}
+  showPage('loans');returnLoan(chosen.id);return;
+ }
+}
+async function startStocktake(){
+ if(state.activeStocktakeId){notify('Sesi stok opname masih aktif. Selesaikan sesi tersebut terlebih dahulu.',true);return}
+ const title=prompt('Nama sesi stok opname:','Stok Opname '+today());if(title===null)return;
+ try{const result=await call('apiStartStocktake',state.token,{title});await loadData();notify('Sesi stok opname dimulai. Scan barcode setiap eksemplar buku.')}catch(e){notify(e.message,true)}
+}
+async function scanStocktake(raw){
+ if(!state.activeStocktakeId){notify('Belum ada sesi stok opname aktif. Mulai stok opname terlebih dahulu.',true);return}
+ const copy=findCopyFromScan(raw);if(!copy){notify('Barcode eksemplar tidak dikenali. Cetak dan gunakan label eksemplar dari menu Inventaris.',true);return}
+ try{const result=await call('apiScanStocktake',state.token,state.activeStocktakeId,copy.copyId);await loadData();notify('Tercatat: '+result.copyId+' · '+result.bookTitle);}catch(e){notify(e.message,true)}
+}
+async function scanStocktakeManual(){const input=$('stocktakeManual'),code=input.value.trim();if(!code){notify('Masukkan atau scan kode eksemplar.',true);return}input.value='';await scanStocktake(code)}
+async function finishStocktake(markMissing){
+ if(!state.activeStocktakeId)return;
+ const message=markMissing?'Selesaikan stok opname dan otomatis ubah semua eksemplar tersedia/rusak/perbaikan yang tidak dipindai menjadi status HILANG? Tindakan ini akan dicatat pada riwayat inventaris.':'Selesaikan stok opname tanpa mengubah status eksemplar yang tidak ditemukan?';
+ if(!confirm(message))return;
+ try{const result=await call('apiCompleteStocktake',state.token,state.activeStocktakeId,markMissing);await loadData();notify(`Stok opname selesai. Terdeteksi ${result.scannedCount} dari ${result.expectedCount}; selisih ${result.missingCount}. ${result.markedLost} ditandai hilang.`)}catch(e){notify(e.message,true)}
+}
+function openCopyStatus(copyId){openModal('copyStatus');const select=$('modalForm').querySelector('select[name="copyId"]');if(select)select.value=copyId;}
+function processManualScan(){const value=$('scanManualInput').value.trim();if(!value){notify('Masukkan kode anggota, buku, atau ISBN.',true);return}const mode=scanMode;closeScanner(true);handleScanResult(value,mode)}
+async function scanImageFile(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ if(!window.Html5Qrcode){notify('Pustaka pemindai belum termuat. Periksa koneksi internet.',true);return}
+ $('scanStatus').textContent='Membaca QR/barcode dari gambar...';
+ try{
+  if(imageScanner){try{await imageScanner.clear()}catch(e){}imageScanner=null}
+  imageScanner=new Html5Qrcode('scanImageReader');
+  const decoded=await imageScanner.scanFile(file,true);
+  const mode=scanMode;closeScanner(true);handleScanResult(decoded,mode);
+ }catch(err){if(imageScanner){try{await imageScanner.clear()}catch(e){}imageScanner=null}$('scanStatus').textContent='Kode tidak terbaca dari gambar. Coba foto lebih dekat, terang, dan tidak buram.';notify('QR/barcode tidak berhasil dibaca dari gambar.',true)}
+}
+function closeModal(){loanScanSequence=false;$('modalBackdrop').classList.remove('show')}
+async function submitModal(e){e.preventDefault();const b=e.submitter;b.disabled=true;const v=Object.fromEntries(new FormData(e.target).entries()),type=state.modalType;try{if(type==='book')await call('apiSaveBook',state.token,v);else if(type==='member')await call('apiSaveMember',state.token,v);else if(type==='loan')await call('apiCreateLoan',state.token,v);else if(type==='staff')await call('apiCreateStaff',state.token,v);else if(type==='stockIn')await call('apiCreateInventoryMovement',state.token,{...v,type:'stock_in'});else if(type==='stockOut')await call('apiCreateInventoryMovement',state.token,{...v,type:'stock_out'});else if(type==='copyStatus')await call('apiCreateInventoryMovement',state.token,{...v,type:'status_change'});closeModal();await loadData();notify('Data berhasil disimpan.');if(type==='loan')notify('Peminjaman tercatat. Gunakan tombol Bukti untuk mencetak kuitansi.')}catch(err){notify(err.message,true)}finally{b.disabled=false}}
+async function deleteBook(id){if(!confirm('Hapus buku ini dari katalog?'))return;try{await call('apiDeleteBook',state.token,id);await loadData();notify('Buku berhasil dihapus.')}catch(e){notify(e.message,true)}}
+async function deleteMember(id){if(!confirm('Hapus data anggota ini?'))return;try{await call('apiDeleteMember',state.token,id);await loadData();notify('Anggota berhasil dihapus.')}catch(e){notify(e.message,true)}}
+async function returnLoan(id){if(!confirm('Konfirmasi bahwa buku telah diterima kembali?'))return;try{await call('apiReturnLoan',state.token,id);await loadData();notify('Pengembalian berhasil dicatat.')}catch(e){notify(e.message,true)}}
+async function toggleStaff(id,active){if(!confirm((active?'Aktifkan':'Nonaktifkan')+' akun petugas ini?'))return;try{await call('apiToggleStaff',state.token,id,active);await loadData();notify('Status akun diperbarui.')}catch(e){notify(e.message,true)}}
+function printWindow(title,body){const w=window.open('','_blank','width=800,height=700');if(!w){notify('Izinkan pop-up untuk mencetak dokumen.',true);return}w.document.open();w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;color:#172338;padding:25px}.card{border:1px solid #ccd5e2;border-radius:12px;padding:20px;max-width:600px;margin:auto}.brand{font-size:13px;color:#526176}.title{font-size:20px;font-weight:bold;margin:8px 0 18px}.line{border-top:1px dashed #aab5c4;margin:15px 0}.row{display:flex;justify-content:space-between;gap:15px;padding:7px 0;border-bottom:1px solid #edf0f5;font-size:13px}.label{color:#64748b}.value{font-weight:bold;text-align:right}.small{font-size:11px;color:#64748b}.barcode{text-align:center;margin:12px auto}.barcode svg{max-width:100%;height:75px}.barcode-code{font-family:monospace;letter-spacing:2px;font-size:12px}.printbtn{display:block;margin:20px auto;padding:10px 18px;background:#2864dc;color:white;border:0;border-radius:7px;cursor:pointer}@media print{.printbtn{display:none}body{padding:0}.card{border:0}}</style></head><body>${body}<button class="printbtn" onclick="window.print()">Cetak</button></body></html>`);w.document.close();return w}
+function printReceipt(id){const l=state.data.loans.find(x=>x.id===id);if(!l)return;const html=`<div class="card"><div class="brand">PERPUSTAKAAN DIGITAL SEKOLAH</div><div class="title">BUKTI PEMINJAMAN BUKU</div><div class="row"><span class="label">Nomor transaksi</span><span class="value">${esc(l.id)}</span></div><div class="row"><span class="label">Nama anggota</span><span class="value">${esc(l.memberName)}</span></div><div class="row"><span class="label">ID anggota</span><span class="value">${esc(l.memberId)}</span></div><div class="row"><span class="label">Judul buku</span><span class="value">${esc(l.bookTitle)}</span></div><div class="row"><span class="label">Kode buku</span><span class="value">${esc(l.bookId)}</span></div><div class="row"><span class="label">Tanggal pinjam</span><span class="value">${fmt(l.date)}</span></div><div class="row"><span class="label">Batas pengembalian</span><span class="value">${fmt(l.due)}</span></div><div class="row"><span class="label">Tanggal dikembalikan</span><span class="value">${fmt(l.returnDate)}</span></div><div class="line"></div><p class="small">Harap mengembalikan buku sebelum atau pada tanggal batas pengembalian. Simpan bukti ini sebagai arsip transaksi.</p><div style="display:flex;justify-content:space-between;margin-top:35px;font-size:12px"><span>Peminjam,<br><br><br>(________________)</span><span>Petugas,<br><br><br>(${esc(l.issuedBy||'')})</span></div></div>`;printWindow('Bukti Peminjaman',html)}
+function printMemberCard(id){const m=state.data.members.find(x=>x.id===id);if(!m)return;const memberCode=esc(m.id);const body=`<div class="card" style="max-width:500px;border:2px solid #244d86;background:linear-gradient(130deg,#f2f6ff,#fff)"><div class="brand" style="font-weight:bold;color:#244d86">KARTU ANGGOTA · PERPUSTAKAAN SEKOLAH</div><div class="title" style="margin-bottom:7px">${esc(m.name)}</div><div class="row"><span class="label">ID Anggota</span><span class="value">${memberCode}</span></div><div class="row"><span class="label">Kelas / Jabatan</span><span class="value">${esc(m.classRole)}</span></div><div class="row"><span class="label">No. HP</span><span class="value">${esc(m.phone||'—')}</span></div><div style="display:flex;align-items:center;justify-content:space-around;gap:18px;flex-wrap:wrap"><div class="barcode"><svg id="code"></svg><div class="barcode-code">${memberCode}</div><div class="small">BARCODE ANGGOTA</div></div><div class="barcode"><div id="memberQr"></div><div class="barcode-code">${memberCode}</div><div class="small">QR ANGGOTA</div></div></div><div class="small" style="text-align:center">Tunjukkan kartu ini saat meminjam buku di perpustakaan.</div></div><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"><\/script><script>window.onload=function(){if(window.JsBarcode)JsBarcode('#code','${memberCode}',{format:'CODE128',displayValue:false,height:55,margin:2});if(window.QRCode)new QRCode(document.getElementById('memberQr'),{text:'${memberCode}',width:112,height:112,correctLevel:QRCode.CorrectLevel.M});};<\/script>`;printWindow('Kartu Anggota',body)}
+function printBarcode(id){const b=state.data.books.find(x=>x.id===id);if(!b)return;const body=`<div class="card" style="max-width:460px;text-align:center"><div class="brand">LABEL QR CODE & BARCODE BUKU · PERPUSTAKAAN SEKOLAH</div><div class="title">${esc(b.title)}</div><div style="display:flex;justify-content:center;align-items:center;gap:24px;flex-wrap:wrap"><div class="barcode"><svg id="code"></svg><div class="barcode-code">${esc(b.id)}</div><div class="small">BARCODE</div></div><div class="barcode"><div id="qr"></div><div class="barcode-code">${esc(b.id)}</div><div class="small">QR CODE</div></div></div><div class="small">${esc(b.author)} · ${esc(b.category)} · ISBN: ${esc(b.isbn||'—')}</div></div><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"><\/script><script>window.onload=function(){if(window.JsBarcode)JsBarcode('#code','${esc(b.id)}',{format:'CODE128',displayValue:false,height:60,margin:4});if(window.QRCode)new QRCode(document.getElementById('qr'),{text:'${esc(b.id)}',width:110,height:110,correctLevel:QRCode.CorrectLevel.M});};<\/script>`;printWindow('QR & Barcode Buku',body)}
+function printCopyBarcode(copyId){const c=(state.data.copies||[]).find(x=>x.copyId===copyId);if(!c)return;const body=`<div class="card" style="max-width:460px;text-align:center"><div class="brand">LABEL BARCODE EKSEMPLAR · PERPUSTAKAAN SEKOLAH</div><div class="title">${esc(c.bookTitle)}</div><div style="display:flex;justify-content:center;align-items:center;gap:25px;flex-wrap:wrap"><div class="barcode"><svg id="code"></svg><div class="barcode-code">${esc(c.copyId)}</div><div class="small">BARCODE</div></div><div class="barcode"><div id="qr"></div><div class="barcode-code">${esc(c.copyId)}</div><div class="small">QR CODE</div></div></div><div class="small">Kode buku: ${esc(c.bookId)} · Status: ${esc(inventoryStatusLabel(c.status))}</div></div><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"><\/script><script>window.onload=function(){if(window.JsBarcode)JsBarcode('#code','${esc(c.copyId)}',{format:'CODE128',displayValue:false,height:65,margin:4});if(window.QRCode)new QRCode(document.getElementById('qr'),{text:'${esc(c.copyId)}',width:100,height:100,correctLevel:QRCode.CorrectLevel.M});};<\/script>`;printWindow('Barcode Eksemplar',body)}
+
+async function downloadBackup(){try{const b=await call('apiCreateBackup',state.token);downloadText(JSON.stringify(b,null,2),'backup-perpustakaan-'+today()+'.json','application/json');notify('Backup berhasil diunduh.')}catch(e){notify(e.message,true)}}
+function downloadText(content,name,mime){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([content],{type:mime}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+async function restoreBackup(){const f=$('restoreFile').files[0];if(!f){notify('Pilih file backup JSON terlebih dahulu.',true);return}if(!confirm('PERHATIAN: data buku, anggota, dan transaksi yang sekarang akan diganti oleh isi backup. Lanjutkan?'))return;try{const text=await f.text(),b=JSON.parse(text);await call('apiRestoreBackup',state.token,b);await loadData();$('restoreFile').value='';notify('Database berhasil dipulihkan.')}catch(e){notify('Restore gagal: '+e.message,true)}}
+function exportHistoryCsv(){const rows=[['No Transaksi','Anggota','ID Anggota','Buku','ID Buku','Tanggal Pinjam','Batas Kembali','Tanggal Kembali','Status'],...state.data.loans.map(l=>[l.id,l.memberName,l.memberId,l.bookTitle,l.bookId,l.date,l.due,l.returnDate,statusOf(l)])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadText('\ufeff'+csv,'riwayat-perpustakaan-'+today()+'.csv','text/csv;charset=utf-8');}
+function printReport(){renderReport();const mode=$('reportMode').value,key=mode==='month'?$('reportMonth').value:$('reportYear').value;const rows=$('reportRows').innerHTML;const html=`<div class="card"><div class="brand">PERPUSTAKAAN DIGITAL SEKOLAH</div><div class="title">LAPORAN PEMINJAMAN ${mode==='month'?'BULAN':'TAHUN'} ${esc(key)}</div><div class="row"><span class="label">Total peminjaman</span><span class="value">${$('repTotal').textContent}</span></div><div class="row"><span class="label">Dikembalikan</span><span class="value">${$('repReturned').textContent}</span></div><div class="row"><span class="label">Masih dipinjam</span><span class="value">${$('repActive').textContent}</span></div><div class="row"><span class="label">Terlambat</span><span class="value">${$('repLate').textContent}</span></div><div class="line"></div><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr><th>Transaksi</th><th>Anggota</th><th>Buku</th><th>Pinjam</th><th>Batas</th><th>Kembali</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;printWindow('Laporan Perpustakaan',html)}
+init();
+</script>
+</body>
+</html>
