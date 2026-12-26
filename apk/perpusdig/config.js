@@ -4,6 +4,6 @@
  * yang berakhiran /exec. File ini di-host bersama index.html.
  */
 window.PERPUS_CONFIG = {
-  GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbwwYrI7dsjZemgehn-w7gG2h22UA6o7sHMEo4lNZtowjSq-uWadJ8eHK-9RX-S-1ZG7rg/exec',
+  GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbxMCVd8oiQUq8w5F0vB_5YrruE44b6sXBo2XXrDQlfw7G2DKdMBLQljC2RWo5GLpAQWMg/exec',
   SCANNER_PAGE_URL: './scanner.html'
 };
