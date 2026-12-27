@@ -119,6 +119,24 @@
     .modal p{font-size:11px;color:var(--muted);line-height:1.5}
     .modal .field{margin:15px 0}
     .toast{position:fixed;right:22px;bottom:22px;z-index:40;padding:12px 16px;border-radius:11px;background:#233653;color:#fff;box-shadow:var(--shadow);font-size:12px;max-width:min(420px,90vw)}
+
+    .import-progress-backdrop{position:fixed;inset:0;background:rgba(17,29,51,.48);display:grid;place-items:center;padding:18px;z-index:60;backdrop-filter:blur(3px)}
+    .import-progress-card{width:min(620px,96vw);background:#fff;border:1px solid #e8edf5;border-radius:18px;padding:22px 24px;box-shadow:0 24px 70px #15274630}
+    .import-progress-top{display:flex;align-items:center;gap:14px}
+    .import-progress-icon{width:42px;height:42px;border-radius:12px;background:#eaf1fb;display:grid;place-items:center;font-size:23px;flex:0 0 auto}
+    .import-progress-title{font-size:14px;color:#26344d;line-height:1.5;min-width:0}
+    .import-progress-sub{font-size:11px;color:#6c7a91;margin-top:3px}
+    .import-progress-track{height:14px;background:#e9ebf0;border-radius:100px;overflow:hidden;margin:18px 0 9px;box-shadow:inset 0 1px 2px #00000012}
+    .import-progress-fill{height:100%;width:0%;border-radius:100px;background:linear-gradient(90deg,#9ba8f6,#7385e8);transition:width .25s ease;position:relative}
+    .import-progress-fill:after{content:"";position:absolute;right:0;top:0;bottom:0;width:16px;background:#fff8;border-radius:100px;filter:blur(2px)}
+    .import-progress-meta{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#596780}
+    .import-progress-percent{font-weight:800;color:#4d5db6}
+    .import-progress-time{margin-top:16px;padding:12px;border-radius:11px;background:#f7f8fb;text-align:center;font-size:10px;color:#718096}
+    .import-progress-status{margin-top:12px;font-size:11px;color:#66748a;line-height:1.5;min-height:17px}
+    .import-progress-done .import-progress-fill{background:linear-gradient(90deg,#48b58a,#22865a)}
+    .import-progress-error .import-progress-fill{background:linear-gradient(90deg,#e58b8b,#b44343)}
+    @media(max-width:560px){.import-progress-card{padding:18px}.import-progress-title{font-size:13px}}
+
     .login-brand{font-size:25px;margin-bottom:8px}
     .footer-note{font-size:10px;color:var(--muted);line-height:1.5;margin-top:14px}
     .mobile-menu{display:none}
@@ -381,6 +399,21 @@
       <button class="btn primary" id="loginBtn" style="width:100%;justify-content:center">Masuk ke Aplikasi</button>
       <p class="hint" id="loginError" style="color:var(--red);min-height:15px"></p>
       <div class="footer-note">Hubungkan terlebih dahulu URL Web App GAS pada konfigurasi file index.html. Ikuti README pada paket aplikasi.</div>
+    </div>
+  </div>
+
+  <div class="import-progress-backdrop hidden" id="importProgressModal" role="dialog" aria-modal="true" aria-labelledby="importProgressTitle">
+    <div class="import-progress-card" id="importProgressCard">
+      <div class="import-progress-top">
+        <div class="import-progress-icon">📚</div>
+        <div style="min-width:0;flex:1">
+          <div class="import-progress-title" id="importProgressTitle">Menyiapkan impor data rencana</div>
+          <div class="import-progress-sub" id="importProgressDetail">Mohon tunggu, jangan tutup halaman.</div>
+        </div>
+      </div>
+      <div class="import-progress-track"><div class="import-progress-fill" id="importProgressFill"></div></div>
+      <div class="import-progress-meta"><span id="importProgressStatus">Memulai proses...</span><span class="import-progress-percent" id="importProgressPercent">0%</span></div>
+      <div class="import-progress-time" id="importProgressTime">◷ Waktu: 0:00</div>
     </div>
   </div>
   <div class="toast hidden" id="toast"></div>
@@ -931,15 +964,64 @@ async function removeStudent(id){
   try{await api("deleteStudent",{siswaId:id});await refreshAll();toast("Peserta didik dihapus dari daftar aktif.");}
   catch(e){toast(e.message);}
 }
+let importProgressStartedAt=0, importProgressTimer=null;
+function formatElapsed(ms){const sec=Math.floor(ms/1000),m=Math.floor(sec/60),s=sec%60;return `${m}:${String(s).padStart(2,'0')}`;}
+function showImportProgress(title,detail){
+  importProgressStartedAt=Date.now();
+  $("importProgressCard").classList.remove("import-progress-done","import-progress-error");
+  const oldClose=$("importProgressCard").querySelector(".import-progress-close");if(oldClose)oldClose.remove();
+  $("importProgressModal").classList.remove("hidden");
+  updateImportProgress(0,title,detail);
+  clearInterval(importProgressTimer);
+  importProgressTimer=setInterval(()=>$("importProgressTime").textContent=`◷ Waktu: ${formatElapsed(Date.now()-importProgressStartedAt)}`,500);
+}
+function updateImportProgress(percent,title,detail){
+  const value=Math.max(0,Math.min(100,Math.round(percent)));
+  $("importProgressFill").style.width=value+"%";
+  $("importProgressPercent").textContent=value+"%";
+  if(title)$("importProgressTitle").textContent=title;
+  if(detail)$("importProgressStatus").textContent=detail;
+  $("importProgressTime").textContent=`◷ Waktu: ${formatElapsed(Date.now()-importProgressStartedAt)}`;
+}
+function finishImportProgress(success,title,detail){
+  updateImportProgress(success?100:Math.round(parseInt($("importProgressPercent").textContent)||0),title,detail);
+  $("importProgressCard").classList.toggle("import-progress-done",!!success);
+  $("importProgressCard").classList.toggle("import-progress-error",!success);
+  clearInterval(importProgressTimer);importProgressTimer=null;
+  if(success){setTimeout(()=>$("importProgressModal").classList.add("hidden"),1700);}
+  else{
+    const close=document.createElement("button");close.className="btn";close.textContent="Tutup";close.style.marginTop="12px";
+    close.onclick=()=>$("importProgressModal").classList.add("hidden");
+    const card=$("importProgressCard");const old=card.querySelector(".import-progress-close");if(old)old.remove();close.classList.add("import-progress-close");card.appendChild(close);
+  }
+}
 $("importPlansBtn").addEventListener("click",async()=>{
   const file=$("planImportFile").files[0]; if(!file){toast('Pilih file JSON rencana terlebih dahulu.');return;}
-  try{const data=JSON.parse(await file.text()); const records=Array.isArray(data)?data:data.records;
+  const btn=$("importPlansBtn");btn.disabled=true;
+  showImportProgress("Membaca file data rencana","Membuka dan memeriksa struktur file JSON...");
+  try{
+    const data=JSON.parse(await file.text()); const records=Array.isArray(data)?data:data.records;
     if(!Array.isArray(records)||!records.length)throw new Error('Format JSON tidak memiliki array records.');
+    updateImportProgress(5,"Memvalidasi data rencana",`${records.length} entri ditemukan. Menyiapkan pengiriman ke Google Sheets...`);
     let added=0,updated=0,skipped=0;
-    for(let i=0;i<records.length;i+=3){const part=records.slice(i,i+3);const result=await api('importLessonPlans',{records:part});added+=result.added||0;updated+=result.updated||0;skipped+=result.skipped||0;}
-    await refreshAll(); toast(`Impor selesai: ${added} baru, ${updated} diperbarui, ${skipped} dilewati.`);
+    const batchSize=3,totalBatches=Math.ceil(records.length/batchSize);
+    for(let i=0;i<records.length;i+=batchSize){
+      const part=records.slice(i,i+batchSize),batchNo=Math.floor(i/batchSize)+1;
+      const pct=5+Math.round((batchNo-1)/totalBatches*85);
+      updateImportProgress(pct,"Mengirim data ke Google Sheets",`Batch ${batchNo} dari ${totalBatches} • Entri ${i+1}–${Math.min(i+part.length,records.length)} dari ${records.length}`);
+      const result=await api('importLessonPlans',{records:part});
+      added+=result.added||0;updated+=result.updated||0;skipped+=result.skipped||0;
+      updateImportProgress(5+Math.round(batchNo/totalBatches*85),"Menyimpan data rencana",`${batchNo} dari ${totalBatches} batch selesai • ${added+updated+skipped} entri diproses`);
+    }
+    updateImportProgress(94,"Memperbarui daftar rencana","Mengambil ulang data referensi dan menyegarkan pilihan dropdown...");
+    await refreshAll();
+    finishImportProgress(true,"Impor data rencana berhasil",`${added} baru • ${updated} diperbarui • ${skipped} dilewati. Data sudah tersimpan.`);
+    toast(`Impor selesai: ${added} baru, ${updated} diperbarui, ${skipped} dilewati.`);
     $("planImportFile").value='';
-  }catch(e){toast('Impor gagal: '+e.message);}
+  }catch(e){
+    finishImportProgress(false,"Impor data rencana gagal",e.message||"Terjadi kesalahan yang tidak diketahui.");
+    toast('Impor gagal: '+e.message,6000);
+  }finally{btn.disabled=false;}
 });
 $("downloadPlanTemplateBtn").addEventListener("click",()=>{
   const template={format:'JURNAL_RENCANA_V1',records:[{mapelId:'IPAS',namaMapel:'IPAS',semester:'Ganjil',pekanKe:1,tanggal:'2026-07-23',tujuan:'TP 1',materi:'Materi sesuai PROMES',detailJP:[{jp:3,mulai:'07:00',selesai:'08:45',kegiatan:'Aktivitas sesi',media:'Buku/LKPD'}],kegiatanAwal:'Pendahuluan',memahami:'Memahami',mengaplikasi:'Mengaplikasi',merefleksi:'Merefleksi',metodeAsesmen:'Observasi',hasilAsesmen:'Bukti asesmen yang direncanakan',tindakLanjut:'Remedial/pengayaan sesuai hasil',sumber:'Nama dokumen sumber'}]};
