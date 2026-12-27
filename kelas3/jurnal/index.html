@@ -223,9 +223,10 @@
               <div class="panel-head"><h3>1. Identitas Pembelajaran</h3><span>Wajib diisi</span></div>
               <div class="form-grid">
                 <div class="field"><label for="journalDate">Tanggal Pembelajaran *</label><input type="date" id="journalDate" required></div>
-                <div class="field"><label for="semester">Semester</label><input id="semester" readonly></div>
-                <div class="field"><label for="weekNo">Pekan ke-</label><input id="weekNo" readonly></div>
+                <div class="field"><label for="semester">Semester</label><select id="semester"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
+                <div class="field"><label for="weekNo">Pekan ke-</label><select id="weekNo"><option value="">Pilih pekan</option></select></div>
                 <div class="field"><label for="subjectId">Mata Pelajaran *</label><select id="subjectId" required></select></div>
+                <div class="field full"><label for="lessonPlanSelect">Pilih Rencana Pembelajaran (sesuai Mapel, Semester, dan Pekan)</label><select id="lessonPlanSelect"><option value="">Pilih rencana dari bank data...</option></select><div class="hint">Memilih rencana akan mengisi TP, materi, rincian JP, proses pembelajaran mendalam, asesmen, hasil/bukti, dan tindak lanjut. Semua tetap dapat diedit.</div></div>
                 <div class="field"><label for="className">Kelas</label><input id="className" value="III"></div>
                 <div class="field"><label for="teacherName">Guru</label><input id="teacherName"></div>
                 <div class="field full"><div class="hint" id="subjectHint">Pilih mata pelajaran untuk melihat hari dan alokasi JP pada perangkat yang tersedia.</div></div>
@@ -347,6 +348,13 @@
               </form>
             </div>
             <div class="panel">
+              <div class="panel-head"><h3>Impor Bank Rencana Pembelajaran</h3></div>
+              <p class="hint">Impor file JSON berisi rencana PROMES/ATP/RPM. Data akan disimpan di sheet BANK_RENCANA dan tersedia sebagai pilihan dropdown sesuai mata pelajaran, semester, dan pekan.</p>
+              <div class="field"><label for="planImportFile">Pilih file data rencana (.json)</label><input id="planImportFile" type="file" accept="application/json,.json"></div>
+              <div class="quick-actions" style="margin-top:12px"><button class="btn primary" id="importPlansBtn" type="button">Impor Data Rencana</button><button class="btn" id="downloadPlanTemplateBtn" type="button">Unduh Format JSON</button></div>
+              <div class="footer-note" id="planBankInfo">Bank rencana belum dimuat.</div>
+            </div>
+            <div class="panel">
               <div class="panel-head"><h3>Database dan Backup</h3></div>
               <p class="hint">Semua jurnal, rincian JP, siswa, dan absensi disimpan pada Google Spreadsheet yang ditautkan dengan GAS.</p>
               <div class="quick-actions" style="margin-top:13px">
@@ -383,7 +391,7 @@
    Masukkan URL Web App GAS setelah deploy.
    ========================= */
 const APP_CONFIG = {
-  GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycby35oVG8MXewEr2Dp9OCLUmEIOy7CrOHX4hBt3tCriy79GAXV1WY9rJ5lUCPwsMO5FE8g/exec",
+  GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbx_mVn1S-cPaZHUEvAucwLHX-hcbZ4wfSwxE35UMTTg681Y8sPj3NbqPr_qRXlz8w9WLw/exec",
   APP_NAME: "Jurnal Mengajar Terpadu"
 };
 
@@ -391,7 +399,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   pin: null, connected: false,
   config: {}, subjects: [], students: [], journals: [],
-  activePage: "dashboard", sessionCounter: 0, currentFilter: {}
+  activePage: "dashboard", sessionCounter: 0, currentFilter: {}, lessonPlans: []
 };
 const pendingCalls = new Map();
 let reqCounter = 0;
@@ -518,43 +526,35 @@ function validateGasUrl(){
 
 // JSONP: halaman statis GitHub memanggil doGet(mode=api) pada GAS.
 // Tidak memakai Bridge.html, iframe tersembunyi, postMessage, atau CORS fetch.
+async function encodeApiPayload_(payload){
+  const json=JSON.stringify(payload||{});
+  // Kompresi gzip menghindari URL JSONP terlalu panjang saat impor bank rencana.
+  if(typeof CompressionStream!=="undefined"){
+    try{
+      const stream=new Blob([json],{type:"application/json;charset=utf-8"}).stream().pipeThrough(new CompressionStream("gzip"));
+      const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+      let binary=""; for(let i=0;i<bytes.length;i++) binary+=String.fromCharCode(bytes[i]);
+      return "gz:"+btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    }catch(err){ /* lanjut dengan payload biasa pada browser tanpa dukungan gzip */ }
+  }
+  return "raw:"+btoa(unescape(encodeURIComponent(json))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
 function gasCall(action,payload={}){
-  return new Promise((resolve,reject)=>{
+  return new Promise(async(resolve,reject)=>{
     let base;
     try{base=validateGasUrl();}catch(err){reject(err);return;}
     const callback="jurnalJsonpCallback_"+Date.now()+"_"+Math.random().toString(36).slice(2,9);
     const script=document.createElement("script");
-    let timer=setTimeout(()=>{
-      cleanup();
-      reject(new Error("Koneksi ke GAS timeout. Periksa URL deployment, akses Web App, dan deployment versi terbaru."));
-    },30000);
-    function cleanup(){
-      clearTimeout(timer);
-      try{delete window[callback];}catch(e){window[callback]=undefined;}
-      script.remove();
-    }
-    window[callback]=(response)=>{
-      cleanup();
-      if(!response || response.ok!==true){
-        reject(new Error(response && response.error ? response.error : "Respons backend tidak valid."));
-        return;
-      }
-      resolve(response.data);
-    };
-    script.onerror=()=>{
-      cleanup();
-      reject(new Error("Gagal memuat endpoint GAS. Periksa URL /exec dan izin akses Web App."));
-    };
-    const json=JSON.stringify(payload||{});
-    const encoded=btoa(unescape(encodeURIComponent(json)))
-      .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-    const url=new URL(base);
-    url.searchParams.set("mode","api");
-    url.searchParams.set("action",action);
-    url.searchParams.set("payload",encoded);
-    url.searchParams.set("callback",callback);
-    script.src=url.toString();
-    document.head.appendChild(script);
+    let timer=setTimeout(()=>{cleanup();reject(new Error("Koneksi ke GAS timeout. Periksa URL deployment dan izin akses Web App."));},30000);
+    function cleanup(){clearTimeout(timer);try{delete window[callback];}catch(e){window[callback]=undefined;}script.remove();}
+    window[callback]=(response)=>{cleanup();if(!response||response.ok!==true){reject(new Error(response&&response.error?response.error:"Respons backend tidak valid."));return;}resolve(response.data);};
+    script.onerror=()=>{cleanup();reject(new Error("Gagal memuat endpoint GAS. Kemungkinan URL permintaan terlalu panjang atau akses Web App tidak publik. Pastikan deployment /exec dapat diakses oleh siapa saja."));};
+    try{
+      const encoded=await encodeApiPayload_(payload);
+      const url=new URL(base);url.searchParams.set("mode","api");url.searchParams.set("action",action);url.searchParams.set("payload",encoded);url.searchParams.set("callback",callback);
+      if(url.toString().length>7000) throw new Error("Data permintaan terlalu besar. Kurangi jumlah data impor per kelompok.");
+      script.src=url.toString();document.head.appendChild(script);
+    }catch(err){cleanup();reject(err);}
   });
 }
 
@@ -590,7 +590,8 @@ async function api(action,payload={}){
   }
 }
 function applyBootstrap(data){
-  state.config=data.config||{};state.subjects=data.subjects||[];state.students=data.students||[];
+  state.config=data.config||{};state.subjects=data.subjects||[];state.students=data.students||[];state.lessonPlans=data.lessonPlans||[];
+  renderLessonPlanOptions();
   const c=state.config;
   $("sideSchool").textContent=c.schoolName||"UPTD SPF SD Negeri Kakatua";
   $("sideTeacher").textContent=c.teacherName||"Ihsan Syah, S.Pd.Gr.";
@@ -658,7 +659,7 @@ function renderSubjects(){
 function renderDateInfo(){
   const d=$("journalDate").value;
   $("semester").value=semesterFor(d);
-  $("weekNo").value=weekNumber(d);
+  populateWeekDropdown();$("weekNo").value=String(weekNumber(d)||"");
   const status=dayStatus(d);
   const box=$("journalDateNotice");
   box.classList.remove("hidden");
@@ -666,6 +667,34 @@ function renderDateInfo(){
   box.textContent=`${weekdayName(d)} • ${status.text} Jurnal susulan atau kegiatan khusus tetap boleh dicatat; tuliskan alasan pada Catatan Guru.`;
   updateSubjectHint();
 }
+function populateWeekDropdown(){
+  const sem=$("semester").value || semesterFor($("journalDate").value);
+  const max=sem==="Ganjil"?22:24; const old=$("weekNo").value;
+  $("weekNo").innerHTML='<option value="">Pilih pekan</option>'+Array.from({length:max},(_,i)=>`<option value="${i+1}">Pekan ${i+1}</option>`).join('');
+  if(old && Number(old)<=max) $("weekNo").value=old;
+}
+function renderLessonPlanOptions(){
+  const mapel=$("subjectId").value, sem=$("semester").value, week=$("weekNo").value;
+  const list=(state.lessonPlans||[]).filter(p=>(!mapel||p.mapelId===mapel)&&(!sem||p.semester===sem)&&(!week||String(p.pekanKe)===String(week)));
+  $("lessonPlanSelect").innerHTML='<option value="">Pilih rencana dari bank data...</option>'+list.map(p=>{
+    const label=`Pekan ${p.pekanKe||'-'} • ${p.tanggal||'tanpa tanggal'} • ${p.materi||p.tujuan}`;
+    return `<option value="${esc(p.rencanaId)}">${esc(label.slice(0,180))}</option>`;
+  }).join('');
+  const info=$("planBankInfo"); if(info) info.textContent=`Bank rencana: ${(state.lessonPlans||[]).length} entri dari dokumen yang diimpor.`;
+}
+function applyLessonPlan(p){
+  if(p.tanggal && !$("journalId").value) $("journalDate").value=p.tanggal;
+  $("semester").value=p.semester||semesterFor($("journalDate").value); populateWeekDropdown();
+  $("weekNo").value=String(p.pekanKe||weekNumber($("journalDate").value)||'');
+  $("objective").value=p.tujuan||''; $("material").value=p.materi||'';
+  $("opening").value=p.kegiatanAwal||''; $("understand").value=p.memahami||'';
+  $("apply").value=p.mengaplikasi||''; $("reflect").value=p.merefleksi||'';
+  $("assessmentMethod").value=p.metodeAsesmen||''; $("assessmentResult").value=p.hasilAsesmen||'';
+  $("followUp").value=p.tindakLanjut||'';
+  clearSessionList(); (p.detailJP||[]).forEach(x=>addSession(x)); if(!(p.detailJP||[]).length)addSession({jp:1,kegiatan:p.materi||''});
+  renderDateInfo(); toast('Rencana pembelajaran dimuat. Periksa dan sesuaikan sebelum disimpan.');
+}
+
 function updateSubjectHint(){
   const s=state.subjects.find(x=>x.mapelId===$("subjectId").value);
   if(!s){$("subjectHint").textContent="Pilih mata pelajaran untuk melihat hari dan alokasi JP pada perangkat yang tersedia.";return;}
@@ -676,7 +705,10 @@ function updateSubjectHint(){
   $("subjectHint").innerHTML=`Jadwal acuan: <b>${esc(s.hari||"-")}</b> • Alokasi: <b>${esc(s.jpPerMinggu||"Belum terverifikasi")} JP/minggu</b> • ${pending?'<span style="color:#a96e08">Alokasi JP perlu dikonfirmasi.</span>':correct?'<span style="color:#22865a">Sesuai hari acuan.</span>':`<span style="color:#a96e08">Tanggal ini berbeda dari hari mapel pada jadwal acuan. Catat sebagai susulan/perubahan bila memang demikian.</span>`}`;
 }
 $("journalDate").addEventListener("change",renderDateInfo);
-$("subjectId").addEventListener("change",updateSubjectHint);
+$("subjectId").addEventListener("change",()=>{updateSubjectHint();renderLessonPlanOptions();});
+$("semester").addEventListener("change",renderLessonPlanOptions);
+$("weekNo").addEventListener("change",renderLessonPlanOptions);
+$("lessonPlanSelect").addEventListener("change",()=>{const p=state.lessonPlans.find(x=>String(x.rencanaId)=== $("lessonPlanSelect").value);if(p)applyLessonPlan(p);});
 
 function addSession(data={}){
   state.sessionCounter++;
@@ -763,7 +795,7 @@ $("journalForm").addEventListener("submit",async e=>{
   const sessions=getSessions();
   const payload={
     journalId:$("journalId").value||"",
-    tanggal:date,semester:semesterFor(date),pekanKe:weekNumber(date),mapelId:mapel.mapelId,namaMapel:mapel.namaMapel,
+    tanggal:date,semester:$("semester").value||semesterFor(date),pekanKe:Number($("weekNo").value||weekNumber(date)),mapelId:mapel.mapelId,namaMapel:mapel.namaMapel,
     kelas:$("className").value||"III",guru:$("teacherName").value||"",
     tujuan:$("objective").value,materi:$("material").value,
     kegiatanAwal:$("opening").value,memahami:$("understand").value,mengaplikasi:$("apply").value,
@@ -811,7 +843,7 @@ async function editJournal(id){
   try{
     const j=await api("getJournal",{journalId:id});
     if(!j)throw new Error("Jurnal tidak ditemukan.");
-    $("journalId").value=j.journalId;$("journalDate").value=j.tanggal;$("semester").value=j.semester;$("weekNo").value=j.pekanKe;
+    $("journalId").value=j.journalId;$("journalDate").value=j.tanggal;$("semester").value=j.semester;populateWeekDropdown();$("weekNo").value=j.pekanKe;renderLessonPlanOptions();
     $("subjectId").value=j.mapelId;$("className").value=j.kelas||"III";$("teacherName").value=j.guru||"";
     $("objective").value=j.tujuan||"";$("material").value=j.materi||"";
     $("opening").value=j.kegiatanAwal||"";$("understand").value=j.memahami||"";$("apply").value=j.mengaplikasi||"";
@@ -899,6 +931,21 @@ async function removeStudent(id){
   try{await api("deleteStudent",{siswaId:id});await refreshAll();toast("Peserta didik dihapus dari daftar aktif.");}
   catch(e){toast(e.message);}
 }
+$("importPlansBtn").addEventListener("click",async()=>{
+  const file=$("planImportFile").files[0]; if(!file){toast('Pilih file JSON rencana terlebih dahulu.');return;}
+  try{const data=JSON.parse(await file.text()); const records=Array.isArray(data)?data:data.records;
+    if(!Array.isArray(records)||!records.length)throw new Error('Format JSON tidak memiliki array records.');
+    let added=0,updated=0,skipped=0;
+    for(let i=0;i<records.length;i+=3){const part=records.slice(i,i+3);const result=await api('importLessonPlans',{records:part});added+=result.added||0;updated+=result.updated||0;skipped+=result.skipped||0;}
+    await refreshAll(); toast(`Impor selesai: ${added} baru, ${updated} diperbarui, ${skipped} dilewati.`);
+    $("planImportFile").value='';
+  }catch(e){toast('Impor gagal: '+e.message);}
+});
+$("downloadPlanTemplateBtn").addEventListener("click",()=>{
+  const template={format:'JURNAL_RENCANA_V1',records:[{mapelId:'IPAS',namaMapel:'IPAS',semester:'Ganjil',pekanKe:1,tanggal:'2026-07-23',tujuan:'TP 1',materi:'Materi sesuai PROMES',detailJP:[{jp:3,mulai:'07:00',selesai:'08:45',kegiatan:'Aktivitas sesi',media:'Buku/LKPD'}],kegiatanAwal:'Pendahuluan',memahami:'Memahami',mengaplikasi:'Mengaplikasi',merefleksi:'Merefleksi',metodeAsesmen:'Observasi',hasilAsesmen:'Bukti asesmen yang direncanakan',tindakLanjut:'Remedial/pengayaan sesuai hasil',sumber:'Nama dokumen sumber'}]};
+  downloadBlob(JSON.stringify(template,null,2),'Template_Import_Bank_Rencana.json','application/json');
+});
+
 function renderSettings(){
   const c=state.config;
   $("cfgSchool").value=c.schoolName||"";$("cfgCity").value=c.city||"";
@@ -915,6 +962,7 @@ $("settingsForm").addEventListener("submit",async e=>{
 });
 
 $("journalDate").value=localYmd();
+populateWeekDropdown();
 $("lastSync").value="Belum disinkronkan";
 const originalShowPage=showPage;
 showPage=function(page){originalShowPage(page);if(page==="settings")renderSettings();if(page==="journal" && !$("journalId").value && !$("sessionList").children.length)newJournal();};
