@@ -384,7 +384,7 @@
    Masukkan URL Web App GAS setelah deploy.
    ========================= */
 const APP_CONFIG = {
-  GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbya29xpBxd25V3IhBxEvD2Ju8lXoyhlaqZW0ocIkUN5kPUEvafQiJNAC9aa9AQl4nR1_Q/exec",
+  GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbxvj-E1SBQcIBcq86IPSM-E_mFh_sQV6BPlr5cqX2b05uNF8G50M8hskVs5O0UgB2-fpQ/exec",
   APP_NAME: "Jurnal Mengajar Terpadu"
 };
 
@@ -532,9 +532,17 @@ async function gasCall(action,payload={}){
   });
 }
 window.addEventListener("message",ev=>{
-  if(ev.source!==$("gasBridge").contentWindow) return;
+  // HTMLService dapat membungkus Bridge pada frame googleusercontent,
+  // sehingga event.source tidak selalu identik dengan iframe.contentWindow.
+  const trustedGasOrigin = /(^https:\/\/script\.google\.com$)|(^https:\/\/.*\.googleusercontent\.com$)/i.test(ev.origin);
+  if(!trustedGasOrigin) return;
   const msg=ev.data||{};
-  if(msg.type==="GAS_READY"){state.bridgeReady=true;setConnection(true,"Bridge GAS siap");while(bridgeReadyWaiters.length) bridgeReadyWaiters.shift()();return;}
+  if(msg.type==="GAS_READY"){
+    state.bridgeReady=true;
+    setConnection(true,"Bridge GAS siap");
+    while(bridgeReadyWaiters.length) bridgeReadyWaiters.shift()();
+    return;
+  }
   if(msg.type==="GAS_RESULT"){
     const p=pendingCalls.get(msg.id);if(!p)return;
     clearTimeout(p.timer);pendingCalls.delete(msg.id);
