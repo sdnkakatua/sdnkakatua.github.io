@@ -157,7 +157,10 @@
       table{min-width:0}th{background:#ddd!important;color:#000!important;print-color-adjust:exact}
       .page{display:block!important}.print-only{display:block}
     }
-  </style>
+  
+    .plan-field-select{width:100%;margin:6px 0 8px;padding:10px 12px;border:1px solid var(--line,#d8deea);border-radius:10px;background:#f8faff;color:var(--ink,#24344d);font:inherit}
+    .plan-field-select:focus{outline:2px solid #aab8ff;outline-offset:1px}
+</style>
 </head>
 <body>
   <div class="app-shell hidden" id="appShell">
@@ -244,12 +247,12 @@
                 <div class="field"><label for="semester">Semester</label><select id="semester"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
                 <div class="field"><label for="weekNo">Pekan ke-</label><select id="weekNo"><option value="">Pilih pekan</option></select></div>
                 <div class="field"><label for="subjectId">Mata Pelajaran *</label><select id="subjectId" required></select></div>
-                <div class="field full"><label for="lessonPlanSelect">Pilih Rencana Pembelajaran (sesuai Mapel, Semester, dan Pekan)</label><select id="lessonPlanSelect"><option value="">Pilih rencana dari bank data...</option></select><div class="hint">Memilih rencana akan mengisi TP, materi, rincian JP, proses pembelajaran mendalam, asesmen, hasil/bukti, dan tindak lanjut. Semua tetap dapat diedit.</div></div>
+                <div class="field full"><label for="lessonPlanSelect">Pilih Rencana Pembelajaran (sesuai Mapel, Semester, dan Pekan)</label><select id="lessonPlanSelect"><option value="">Pilih rencana dari bank data...</option></select><div class="hint">Memilih rencana mengisi seluruh komponen. Setiap komponen juga memiliki dropdown tersendiri untuk memilih TP, materi, pendahuluan, Memahami, Mengaplikasi, Merefleksi, dan tindak lanjut dari bank data. Semua tetap dapat diedit.</div></div>
                 <div class="field"><label for="className">Kelas</label><input id="className" value="III"></div>
                 <div class="field"><label for="teacherName">Guru</label><input id="teacherName"></div>
                 <div class="field full"><div class="hint" id="subjectHint">Pilih mata pelajaran untuk melihat hari dan alokasi JP pada perangkat yang tersedia.</div></div>
-                <div class="field full"><label for="objective">Tujuan Pembelajaran / TP</label><textarea id="objective" placeholder="Tuliskan kode dan tujuan pembelajaran yang dilaksanakan..."></textarea></div>
-                <div class="field full"><label for="material">Materi / Lingkup Pembelajaran</label><textarea id="material" placeholder="Pokok materi, bab, unit, topik, atau keterampilan yang dibahas..."></textarea></div>
+                <div class="field full"><label for="objective">Tujuan Pembelajaran / TP</label><select class="plan-field-select" id="objectivePlanSelect" aria-label="Pilih Tujuan Pembelajaran / TP dari bank rencana"><option value="">Pilih Tujuan Pembelajaran / TP dari bank data...</option></select><textarea id="objective" placeholder="Tuliskan kode dan tujuan pembelajaran yang dilaksanakan..."></textarea></div>
+                <div class="field full"><label for="material">Materi / Lingkup Pembelajaran</label><select class="plan-field-select" id="materialPlanSelect" aria-label="Pilih Materi / Lingkup Pembelajaran dari bank rencana"><option value="">Pilih Materi / Lingkup Pembelajaran dari bank data...</option></select><textarea id="material" placeholder="Pokok materi, bab, unit, topik, atau keterampilan yang dibahas..."></textarea></div>
               </div>
             </div>
             <div class="panel">
@@ -261,10 +264,10 @@
             <div class="panel">
               <div class="panel-head"><h3>3. Proses Pembelajaran Mendalam</h3><span>Memahami • Mengaplikasi • Merefleksi</span></div>
               <div class="form-grid">
-                <div class="field full"><label for="opening">Kegiatan Pendahuluan</label><textarea id="opening" placeholder="Salam, apersepsi, tujuan, pertanyaan pemantik, kesiapan belajar..."></textarea></div>
-                <div class="field full"><label for="understand">Memahami</label><textarea id="understand" placeholder="Kegiatan murid memahami konsep, mengamati, membaca, menyimak, berdiskusi..."></textarea></div>
-                <div class="field full"><label for="apply">Mengaplikasi</label><textarea id="apply" placeholder="Praktik, pemecahan masalah, eksperimen, unjuk kerja, latihan, atau produk..."></textarea></div>
-                <div class="field full"><label for="reflect">Merefleksi</label><textarea id="reflect" placeholder="Refleksi murid, umpan balik, hal yang dipahami, kesulitan, dan rencana perbaikan..."></textarea></div>
+                <div class="field full"><label for="opening">Kegiatan Pendahuluan</label><select class="plan-field-select" id="openingPlanSelect" aria-label="Pilih Kegiatan Pendahuluan dari bank rencana"><option value="">Pilih Kegiatan Pendahuluan dari bank data...</option></select><textarea id="opening" placeholder="Salam, apersepsi, tujuan, pertanyaan pemantik, kesiapan belajar..."></textarea></div>
+                <div class="field full"><label for="understand">Memahami</label><select class="plan-field-select" id="understandPlanSelect" aria-label="Pilih Memahami dari bank rencana"><option value="">Pilih Memahami dari bank data...</option></select><textarea id="understand" placeholder="Kegiatan murid memahami konsep, mengamati, membaca, menyimak, berdiskusi..."></textarea></div>
+                <div class="field full"><label for="apply">Mengaplikasi</label><select class="plan-field-select" id="applyPlanSelect" aria-label="Pilih Mengaplikasi dari bank rencana"><option value="">Pilih Mengaplikasi dari bank data...</option></select><textarea id="apply" placeholder="Praktik, pemecahan masalah, eksperimen, unjuk kerja, latihan, atau produk..."></textarea></div>
+                <div class="field full"><label for="reflect">Merefleksi</label><select class="plan-field-select" id="reflectPlanSelect" aria-label="Pilih Merefleksi dari bank rencana"><option value="">Pilih Merefleksi dari bank data...</option></select><textarea id="reflect" placeholder="Refleksi murid, umpan balik, hal yang dipahami, kesulitan, dan rencana perbaikan..."></textarea></div>
               </div>
             </div>
             <div class="panel">
@@ -273,7 +276,7 @@
                 <div class="field"><label for="assessmentMethod">Teknik / Instrumen Asesmen</label><select id="assessmentMethod"><option value="">Pilih teknik asesmen</option><option>Observasi</option><option>Tanya jawab lisan</option><option>Tes tertulis</option><option>Unjuk kerja / praktik</option><option>Produk / proyek</option><option>Portofolio</option><option>Kombinasi</option><option>Lainnya</option></select></div>
                 <div class="field"><label for="journalStatus">Status Jurnal</label><select id="journalStatus"><option value="Terlaksana">Terlaksana</option><option value="Rencana">Rencana</option></select></div>
                 <div class="field full"><label for="assessmentResult">Hasil / Bukti Asesmen</label><textarea id="assessmentResult" placeholder="Ringkasan bukti belajar, capaian TP, respons murid, atau hasil asesmen tanpa membuat data yang belum ada..."></textarea></div>
-                <div class="field full"><label for="followUp">Tindak Lanjut</label><textarea id="followUp" placeholder="Penguatan, remedial, pengayaan, pendampingan, atau penyesuaian pertemuan selanjutnya..."></textarea></div>
+                <div class="field full"><label for="followUp">Tindak Lanjut</label><select class="plan-field-select" id="followUpPlanSelect" aria-label="Pilih Tindak Lanjut dari bank rencana"><option value="">Pilih Tindak Lanjut dari bank data...</option></select><textarea id="followUp" placeholder="Penguatan, remedial, pengayaan, pendampingan, atau penyesuaian pertemuan selanjutnya..."></textarea></div>
                 <div class="field full"><label for="notes">Catatan Guru</label><textarea id="notes" placeholder="Kendala, penggunaan media, kejadian penting, atau catatan lain..."></textarea></div>
               </div>
             </div>
@@ -436,6 +439,7 @@ const state = {
 };
 const pendingCalls = new Map();
 let reqCounter = 0;
+const LOGIN_STORAGE_KEY = "jurnal_mengajar_terpadu_session_v1";
 
 const pages = {
   dashboard:["Dashboard","Ringkasan aktivitas pembelajaran kelas"],
@@ -599,11 +603,17 @@ async function login(){
     const res=await gasCall("login",{pin});
     if(!res||!res.ok) throw new Error(res?.message||"Gagal masuk.");
     state.pin=pin;
+    // Simpan sesi pada browser agar tetap login setelah tab/browser ditutup.
+    // Sesi hanya dihapus melalui tombol Keluar atau bila autentikasi ditolak.
+    try{localStorage.setItem(LOGIN_STORAGE_KEY, pin);}catch(storageError){console.warn("Penyimpanan sesi browser tidak tersedia:",storageError);}
     applyBootstrap(res.data);
     $("loginModal").classList.add("hidden");$("appShell").classList.remove("hidden");
-    setConnection(true,"Terhubung ke Google Sheets");
-    await refreshAll();
+    setConnection(true,"Sesi aktif • menghubungkan data...");
     showPage("dashboard");
+    try{await refreshAll();}catch(syncError){
+      setConnection(false,"Sesi tersimpan • koneksi data bermasalah");
+      toast("Login berhasil, tetapi sinkronisasi data gagal: "+syncError.message,6000);
+    }
   }catch(e){$("loginError").textContent=e.message;setConnection(false,"Tidak terhubung");}
   finally{$("loginBtn").disabled=false;$("loginBtn").textContent="Masuk ke Aplikasi";}
 }
@@ -640,6 +650,8 @@ async function refreshAll(){
   setConnection(true,"Terhubung ke Google Sheets");
 }
 function logout(){
+  // Hanya tindakan Keluar yang mengakhiri sesi tersimpan.
+  try{localStorage.removeItem(LOGIN_STORAGE_KEY);}catch(e){console.warn("Tidak dapat menghapus sesi browser:",e);}
   state.pin=null;state.connected=false;state.journals=[];$("appShell").classList.add("hidden");
   $("loginModal").classList.remove("hidden");$("pinInput").value="";$("loginError").textContent="";
   setConnection(false,"Keluar");
@@ -706,13 +718,23 @@ function populateWeekDropdown(){
   $("weekNo").innerHTML='<option value="">Pilih pekan</option>'+Array.from({length:max},(_,i)=>`<option value="${i+1}">Pekan ${i+1}</option>`).join('');
   if(old && Number(old)<=max) $("weekNo").value=old;
 }
-function renderLessonPlanOptions(){
+function currentFilteredPlans(){
   const mapel=$("subjectId").value, sem=$("semester").value, week=$("weekNo").value;
-  const list=(state.lessonPlans||[]).filter(p=>(!mapel||p.mapelId===mapel)&&(!sem||p.semester===sem)&&(!week||String(p.pekanKe)===String(week)));
+  return (state.lessonPlans||[]).filter(p=>(!mapel||p.mapelId===mapel)&&(!sem||p.semester===sem)&&(!week||String(p.pekanKe)===String(week)));
+}
+const planFieldMap={objective:"tujuan",material:"materi",opening:"kegiatanAwal",understand:"memahami",apply:"mengaplikasi",reflect:"merefleksi",followUp:"tindakLanjut"};
+function renderLessonPlanOptions(){
+  const list=currentFilteredPlans();
   $("lessonPlanSelect").innerHTML='<option value="">Pilih rencana dari bank data...</option>'+list.map(p=>{
     const label=`Pekan ${p.pekanKe||'-'} • ${p.tanggal||'tanpa tanggal'} • ${p.materi||p.tujuan}`;
     return `<option value="${esc(p.rencanaId)}">${esc(label.slice(0,180))}</option>`;
   }).join('');
+  Object.entries(planFieldMap).forEach(([field,key])=>{
+    const el=$(field+"PlanSelect"); if(!el)return;
+    const seen=new Set();
+    const opts=list.map(p=>({id:p.rencanaId,text:String(p[key]||'').trim()})).filter(x=>x.text&&!seen.has(x.text)&&seen.add(x.text));
+    el.innerHTML='<option value="">Pilih '+({objective:'TP',material:'materi',opening:'kegiatan pendahuluan',understand:'Memahami',apply:'Mengaplikasi',reflect:'Merefleksi',followUp:'tindak lanjut'}[field])+' dari bank data...</option>'+opts.map(x=>`<option value="${esc(x.id)}">${esc(x.text.slice(0,220))}</option>`).join('');
+  });
   const info=$("planBankInfo"); if(info) info.textContent=`Bank rencana: ${(state.lessonPlans||[]).length} entri dari dokumen yang diimpor.`;
 }
 function applyLessonPlan(p){
@@ -724,8 +746,17 @@ function applyLessonPlan(p){
   $("apply").value=p.mengaplikasi||''; $("reflect").value=p.merefleksi||'';
   $("assessmentMethod").value=p.metodeAsesmen||''; $("assessmentResult").value=p.hasilAsesmen||'';
   $("followUp").value=p.tindakLanjut||'';
+  renderLessonPlanOptions();
+  Object.keys(planFieldMap).forEach(field=>{const el=$(field+"PlanSelect");if(el)el.value=p.rencanaId||'';});
   clearSessionList(); (p.detailJP||[]).forEach(x=>addSession(x)); if(!(p.detailJP||[]).length)addSession({jp:1,kegiatan:p.materi||''});
   renderDateInfo(); toast('Rencana pembelajaran dimuat. Periksa dan sesuaikan sebelum disimpan.');
+}
+function applyPlanFieldChoice(field){
+  const el=$(field+"PlanSelect"); if(!el||!el.value)return;
+  const p=(state.lessonPlans||[]).find(x=>String(x.rencanaId)===String(el.value));
+  if(!p)return;
+  const key=planFieldMap[field]; const target=$(field);
+  if(target)target.value=p[key]||'';
 }
 
 function updateSubjectHint(){
@@ -742,6 +773,7 @@ $("subjectId").addEventListener("change",()=>{updateSubjectHint();renderLessonPl
 $("semester").addEventListener("change",renderLessonPlanOptions);
 $("weekNo").addEventListener("change",renderLessonPlanOptions);
 $("lessonPlanSelect").addEventListener("change",()=>{const p=state.lessonPlans.find(x=>String(x.rencanaId)=== $("lessonPlanSelect").value);if(p)applyLessonPlan(p);});
+Object.keys(planFieldMap).forEach(field=>$(field+"PlanSelect").addEventListener("change",()=>applyPlanFieldChoice(field)));
 
 function addSession(data={}){
   state.sessionCounter++;
@@ -1048,6 +1080,33 @@ populateWeekDropdown();
 $("lastSync").value="Belum disinkronkan";
 const originalShowPage=showPage;
 showPage=function(page){originalShowPage(page);if(page==="settings")renderSettings();if(page==="journal" && !$("journalId").value && !$("sessionList").children.length)newJournal();};
+
+// Pulihkan sesi otomatis ketika halaman dibuka kembali, termasuk setelah browser ditutup.
+(async function restoreSavedLogin(){
+  let savedPin="";
+  try{savedPin=localStorage.getItem(LOGIN_STORAGE_KEY)||"";}catch(e){console.warn("Penyimpanan sesi browser tidak dapat dibaca:",e);}
+  if(!savedPin) return;
+  $("loginBtn").disabled=true;$("loginBtn").textContent="Memulihkan sesi...";
+  try{
+    const res=await gasCall("login",{pin:savedPin});
+    if(!res||!res.ok) throw new Error(res?.message||"Sesi tidak berlaku lagi.");
+    state.pin=savedPin;
+    applyBootstrap(res.data);
+    $("loginModal").classList.add("hidden");$("appShell").classList.remove("hidden");
+    setConnection(true,"Sesi dipulihkan • menyinkronkan data...");
+    showPage("dashboard");
+    try{await refreshAll();}catch(syncError){
+      setConnection(false,"Sesi aktif • koneksi data bermasalah");
+      toast("Sesi berhasil dipulihkan, tetapi sinkronisasi gagal: "+syncError.message,6000);
+    }
+  }catch(e){
+    try{localStorage.removeItem(LOGIN_STORAGE_KEY);}catch(storageError){}
+    state.pin=null;
+    $("loginModal").classList.remove("hidden");$("appShell").classList.add("hidden");
+    $("loginError").textContent="Sesi berakhir atau PIN berubah. Silakan login kembali.";
+    setConnection(false,"Sesi perlu login ulang");
+  }finally{$("loginBtn").disabled=false;$("loginBtn").textContent="Masuk ke Aplikasi";}
+})();
 </script>
 </body>
 </html>
