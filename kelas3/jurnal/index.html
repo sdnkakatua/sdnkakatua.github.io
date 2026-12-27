@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jurnal Mengajar Terpadu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#eef2f8;color:#243653}
+header{background:#203864;color:#fff;padding:16px 22px;display:flex;align-items:center;gap:12px}
+header .logo{font-size:25px}header strong{font-size:17px}header small{display:block;opacity:.8;margin-top:4px}
+main{max-width:1200px;margin:22px auto;padding:0 16px}
+.panel{background:#fff;border:1px solid #dce3ed;border-radius:14px;padding:17px;box-shadow:0 5px 18px #1b315012}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:250px}
+label{display:block;font-weight:700;font-size:12px;margin-bottom:7px;color:#40516d}
+input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:13px}
+button{padding:12px 18px;border:0;border-radius:9px;background:#203864;color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:#e8eef7;color:#203864}
+.hint{font-size:11px;color:#68758a;line-height:1.5;margin:10px 0 0}
+.status{font-size:12px;margin-top:10px;color:#52627a}
+.frame-wrap{margin-top:16px;border:1px solid #d5deea;border-radius:14px;overflow:hidden;background:#fff;min-height:72vh}
+iframe{display:block;width:100%;height:calc(100vh - 220px);min-height:680px;border:0;background:#f4f6fa}
+@media(max-width:600px){header{padding:14px}main{margin:12px auto}.panel{padding:13px}.row button{width:100%}iframe{height:calc(100vh - 280px);min-height:650px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">📚</div>
+  <div><strong>Jurnal Mengajar Terpadu</strong><small>UPTD SPF SD Negeri Kakatua • Kelas III • 2026/2027</small></div>
+</header>
+<main>
+  <section class="panel">
+    <strong>Koneksi Aplikasi</strong>
+    <div class="status" id="status">Menghubungkan ke Google Apps Script…</div>
+  </section>
+  <section class="frame-wrap" id="frameWrap" hidden>
+    <iframe id="appFrame" title="Aplikasi Jurnal Mengajar Terpadu" allow="clipboard-read; clipboard-write"></iframe>
+  </section>
+</main>
+<script>
+/* =========================================================
+   KONFIGURASI URL WEB APP GOOGLE APPS SCRIPT
+   1. Deploy Apps Script sebagai Web App.
+   2. Salin URL deployment yang berakhiran /exec.
+   3. Tempel URL tersebut di antara tanda kutip di bawah.
+   ========================================================= */
+const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz16HlXJV0TPaOQeuTFThbATCiOjHvd4TJUXBnYRXuMxx_v7PcrFHG6qGI2aqzAC5moaQ/exec";
+
+const frame = document.getElementById("appFrame");
+const wrap = document.getElementById("frameWrap");
+const statusEl = document.getElementById("status");
+
+function validGasUrl(value) {
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" &&
+      (u.hostname === "script.google.com" ||
+       u.hostname.endsWith(".googleusercontent.com")) &&
+      /\/(macros\/s\/[^/]+\/exec|a\/macros\/[^/]+\/s\/[^/]+\/exec)$/.test(u.pathname);
+  } catch (e) {
+    return false;
+  }
+}
+
+function loadApp() {
+  if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL === "TEMPEL_URL_WEB_APP_GAS_DI_SINI") {
+    statusEl.textContent = "URL Web App belum diisi. Buka index.html dan isi konstanta GAS_WEB_APP_URL.";
+    statusEl.style.color = "#b45309";
+    return;
+  }
+  if (!validGasUrl(GAS_WEB_APP_URL)) {
+    statusEl.textContent = "Format URL tidak valid. Gunakan URL deployment Google Apps Script yang berakhiran /exec.";
+    statusEl.style.color = "#b91c1c";
+    return;
+  }
+
+  statusEl.textContent = "Memuat aplikasi dari Google Apps Script…";
+  wrap.hidden = false;
+  frame.src = GAS_WEB_APP_URL;
+  frame.onload = () => {
+    statusEl.textContent = "Aplikasi berhasil dimuat. Silakan login menggunakan PIN.";
+    statusEl.style.color = "#166534";
+  };
+}
+loadApp();
+</script>
+</body>
+</html>
