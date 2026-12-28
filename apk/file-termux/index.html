@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><title>DroidVault — File Explorer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{background:#0b1220;color:#e5eaf3;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.panel{background:#111c2e;border:1px solid #24334a}.muted{color:#91a1b8}.btn{border:1px solid #2d405c;background:#17253a;border-radius:12px;padding:9px 12px}.btn:hover{background:#20324c}.primary{background:#2563eb;border-color:#2563eb}.primary:hover{background:#1d4ed8}
+.item{border:1px solid #25354d;background:#111c2e;border-radius:14px;padding:13px;min-width:0}.item:hover{border-color:#4776b9;background:#15243a}.item.selected{outline:2px solid #3b82f6}.icon{font-size:27px}.crumb{color:#9db1cc}.crumb:hover{color:#fff}.input{background:#0c1626;border:1px solid #30435e;border-radius:10px;padding:10px;color:white;width:100%}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#34445b;border-radius:8px}
+@media(min-width:900px){.layout{grid-template-columns:240px minmax(0,1fr)}} 
+</style>
+</head>
+<body class="min-h-screen">
+<div id="login" class="min-h-screen flex items-center justify-center p-5">
+ <div class="panel rounded-3xl p-7 w-full max-w-md shadow-2xl">
+  <div class="flex items-center gap-3 mb-6"><div class="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-2xl">▣</div><div><h1 class="text-2xl font-bold">DroidVault</h1><p class="muted text-sm">Android File Explorer Server</p></div></div>
+  <p class="muted text-sm mb-4">Masukkan password server Android Anda.</p>
+  <form id="loginForm" class="space-y-3"><input id="password" class="input" type="password" placeholder="Password server" required autocomplete="current-password"><button class="btn primary w-full font-semibold">Masuk</button></form>
+  <p id="loginError" class="text-red-400 text-sm mt-3"></p>
+  <p class="muted text-xs mt-6">Auto-discovery: mencoba droidvault.local secara otomatis. Jika frontend dibuka dari server DroidVault, koneksi menggunakan alamat halaman ini.</p>
+ </div>
+</div>
+<div id="app" class="hidden min-h-screen">
+ <header class="border-b border-slate-800 bg-slate-950/80 sticky top-0 z-20 backdrop-blur">
+  <div class="max-w-[1600px] mx-auto px-4 py-3 flex items-center gap-3">
+   <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-xl">▣</div><div class="mr-auto"><div class="font-bold tracking-wide">DroidVault</div><div class="text-xs muted">Personal storage explorer</div></div>
+   <span id="connection" class="text-xs muted hidden sm:block">● Terhubung</span><button id="settingsBtn" class="btn text-sm">⚙</button><button id="logoutBtn" class="btn text-sm">Keluar</button>
+  </div>
+ </header>
+ <div class="layout max-w-[1600px] mx-auto grid gap-4 p-4">
+  <aside class="panel rounded-2xl p-4 h-fit">
+   <div class="text-xs uppercase tracking-widest muted mb-3">Ruang penyimpanan</div>
+   <button class="btn w-full text-left mb-2" data-root="">▣ Internal Storage</button>
+   <div class="grid grid-cols-2 gap-2 mt-3">
+    <button class="btn text-sm" data-root="DCIM">📷 Foto</button><button class="btn text-sm" data-root="Pictures">🖼 Gambar</button>
+    <button class="btn text-sm" data-root="Movies">🎬 Video</button><button class="btn text-sm" data-root="Music">🎵 Musik</button>
+    <button class="btn text-sm" data-root="Documents">📄 Dokumen</button><button class="btn text-sm" data-root="Download">⬇ Download</button>
+   </div>
+   <div class="border-t border-slate-700 my-4"></div>
+   <div class="text-xs uppercase tracking-widest muted mb-3">Server</div><div id="apiStatus" class="text-sm muted">Memeriksa...</div>
+   <p class="muted text-xs mt-4">Akses hanya untuk pengguna yang memiliki password server.</p>
+  </aside>
+  <main class="min-w-0">
+   <section class="panel rounded-2xl p-4 mb-4">
+    <div class="flex flex-wrap gap-2 items-center mb-3">
+     <div id="breadcrumbs" class="flex items-center gap-2 flex-wrap text-sm mr-auto"></div>
+     <button id="newFolder" class="btn text-sm">＋ Folder</button><button id="uploadBtn" class="btn primary text-sm">⬆ Upload</button><input id="fileInput" type="file" multiple class="hidden">
+    </div>
+    <div class="flex flex-wrap gap-2">
+     <input id="search" class="input flex-1 min-w-[170px]" placeholder="Cari file di folder ini...">
+     <select id="sort" class="input w-auto"><option value="name">Nama</option><option value="modified">Terbaru</option><option value="size">Ukuran</option></select>
+     <button id="viewToggle" class="btn">☷</button><button id="refresh" class="btn">↻</button>
+    </div>
+    <div class="flex flex-wrap gap-2 mt-3 text-xs muted"><span id="folderCount">0 item</span><span>•</span><span id="folderPath">/</span></div>
+   </section>
+   <section id="fileArea" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3"></section>
+   <div id="empty" class="hidden panel rounded-2xl p-10 text-center muted">Folder ini kosong.</div>
+   <div id="status" class="text-sm muted py-4"></div>
+  </main>
+ </div>
+</div>
+<div id="modal" class="hidden fixed inset-0 z-40 bg-black/70 p-4 flex items-center justify-center">
+ <div class="panel rounded-2xl p-5 w-full max-w-lg max-h-[90vh] overflow-auto"><div class="flex items-center mb-4"><h2 id="modalTitle" class="font-semibold text-lg mr-auto">Detail</h2><button id="modalClose" class="btn">✕</button></div><div id="modalBody"></div></div>
+</div>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ let API = localStorage.getItem("dv_api") || (
+  location.protocol.startsWith("http") && location.port === "8080"
+    ? location.origin
+    : "http://droidvault.local:8080"
+);
+ let token = sessionStorage.getItem("dv_token") || "";
+ let current = "", entries = [], listMode = false, selected = null;
+ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const human = n => { if(!Number.isFinite(Number(n)))return "—"; let u=["B","KB","MB","GB","TB"],i=0,v=Number(n);while(v>=1024&&i<u.length-1){v/=1024;i++}return `${v.toFixed(i?1:0)} ${u[i]}`; };
+ const url = (p, params={}) => API.replace(/\/$/,"") + p + (Object.keys(params).length?"?"+new URLSearchParams(params):"");
+ async function api(p, opts={}) {
+  const headers = {...(opts.headers||{}), ...(token?{Authorization:"Bearer "+token}:{})};
+  if(opts.body && !(opts.body instanceof FormData)) headers["Content-Type"]="application/json";
+  const r = await fetch(url(p), {...opts,headers});
+  const ct = r.headers.get("content-type")||"";
+  if(!r.ok){let e=ct.includes("json")?await r.json():{error:await r.text()};throw new Error(e.error||"Request gagal");}
+  return ct.includes("json")?r.json():r;
+ }
+ function showModal(title, html){$("modalTitle").textContent=title;$("modalBody").innerHTML=html;$("modal").classList.remove("hidden");}
+ function closeModal(){$("modal").classList.add("hidden")}
+ $("modalClose").onclick=closeModal;
+ function message(s){$("status").textContent=s;setTimeout(()=>{if($("status").textContent===s)$("status").textContent=""},5000)}
+ function authView(){ $("login").classList.toggle("hidden",!!token);$("app").classList.toggle("hidden",!token); }
+ async function login(password){
+  const data=await api("/api/login",{method:"POST",body:JSON.stringify({password})});
+  token=data.token;sessionStorage.setItem("dv_token",token);authView();await load();
+ }
+ $("loginForm").onsubmit=async e=>{e.preventDefault();$("loginError").textContent="";try{await login($("password").value)}catch(err){$("loginError").textContent=err.message}};
+ $("logoutBtn").onclick=async()=>{try{await api("/api/logout",{method:"POST"})}catch{}token="";sessionStorage.removeItem("dv_token");authView()};
+ $("settingsBtn").onclick=()=>showModal("Pengaturan API",`<label class="text-sm muted">Alamat backend API</label><input id="apiInput" class="input mt-2" value="${esc(API)}"><p class="muted text-xs mt-2">Contoh: http://192.168.1.10:8080 atau http://127.0.0.1:8080</p><button id="saveApi" class="btn primary mt-4 w-full">Simpan dan sambungkan</button>`);
+ $("modalBody").addEventListener("click",async e=>{if(e.target.id==="saveApi"){API=$("apiInput").value.trim().replace(/\/$/,"");localStorage.setItem("dv_api",API);closeModal();try{await load()}catch(err){message(err.message)}}});
+ function crumb(){
+  let parts=current?current.split("/"):[], html=`<button class="crumb" data-crumb="">Internal Storage</button>`, acc="";
+  parts.forEach((p,i)=>{acc+=(i?"/":"")+p;html+=`<span class="muted">/</span><button class="crumb" data-crumb="${esc(acc)}">${esc(p)}</button>`});
+  $("breadcrumbs").innerHTML=html;$("breadcrumbs").querySelectorAll("[data-crumb]").forEach(b=>b.onclick=()=>{current=b.dataset.crumb;load()});
+  $("folderPath").textContent="/"+current;
+ }
+ function icon(e){if(e.type==="directory")return "📁";let m=e.mime||"";if(m.startsWith("image/"))return "🖼️";if(m.startsWith("video/"))return "🎬";if(m.startsWith("audio/"))return "🎵";if(m.includes("pdf"))return "📕";if(m.includes("zip"))return "🗜️";if(m.includes("text")||m.includes("document"))return "📄";return "📦"}
+ async function load(){
+  const h=await api("/api/health");$("apiStatus").textContent=h.ok?"● Server aktif":"Server bermasalah";
+  const d=await api("/api/list",{method:"GET"}).catch(async err=>{throw err});
+  // Re-request with current folder; path is URL-encoded.
+  const r=await fetch(url("/api/list",{path:current}),{headers:{Authorization:"Bearer "+token}});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||"Gagal membaca folder");
+  entries=data.entries||[];crumb();render();$("connection").textContent="● Terhubung";
+ }
+ function render(){
+  const q=$("search").value.toLowerCase(), sort=$("sort").value;
+  let arr=entries.filter(e=>e.name.toLowerCase().includes(q));
+  arr.sort((a,b)=>sort==="size"?b.size-a.size:sort==="modified"?b.modified.localeCompare(a.modified):a.type===b.type?a.name.localeCompare(b.name,undefined,{numeric:true}):a.type==="directory"?-1:1);
+  $("folderCount").textContent=`${arr.length} item`;const area=$("fileArea");area.className=listMode?"flex flex-col gap-2":"grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3";
+  area.innerHTML=arr.map(e=>`<article class="item ${listMode?"flex items-center gap-3":""} ${selected===e.path?"selected":""}" data-path="${esc(e.path)}">
+   <div class="${listMode?"":"text-center"}"><span class="icon">${icon(e)}</span></div>
+   <div class="min-w-0 ${listMode?"flex-1": "mt-2 text-center"}"><div class="font-medium text-sm truncate" title="${esc(e.name)}">${esc(e.name)}</div><div class="muted text-xs mt-1">${e.type==="directory"?"Folder":human(e.size)} · ${new Date(e.modified).toLocaleDateString("id-ID")}</div></div>
+   <button class="btn text-xs ${listMode?"":"mt-3 w-full"}" data-action="menu" data-path="${esc(e.path)}">••• Kelola</button>
+  </article>`).join("");
+  $("empty").classList.toggle("hidden",arr.length>0);
+  area.querySelectorAll("article").forEach(card=>{card.ondblclick=()=>{let e=entries.find(x=>x.path===card.dataset.path);if(e?.type==="directory"){current=e.path;selected=null;load()}else preview(e)}});
+  area.querySelectorAll("[data-action=menu]").forEach(b=>b.onclick=()=>{let e=entries.find(x=>x.path===b.dataset.path);selected=e.path;actions(e)});
+ }
+ function actions(e){
+  showModal(e.name,`<div class="muted text-sm mb-4">${e.type==="directory"?"Folder":e.mime||"File"} · ${human(e.size)}</div>
+   <div class="grid grid-cols-2 gap-2">
+    <button class="btn" data-do="open">Buka / Preview</button><button class="btn" data-do="download">Download</button>
+    <button class="btn" data-do="rename">Ganti nama</button><button class="btn" data-do="copy">Salin ke folder</button>
+    <button class="btn" data-do="move">Pindahkan</button><button class="btn" data-do="zip">Buat ZIP</button>
+    <button class="btn" data-do="unzip">Ekstrak ZIP</button><button class="btn text-red-300" data-do="delete">Hapus</button>
+   </div>`);
+  $("modalBody").querySelectorAll("[data-do]").forEach(b=>b.onclick=()=>action(b.dataset.do,e));
+ }
+ async function action(kind,e){
+  try{
+   if(kind==="open"){closeModal();if(e.type==="directory"){current=e.path;load()}else preview(e);return}
+   if(kind==="download"){const r=await fetch(url("/api/download",{path:e.path}),{headers:{Authorization:"Bearer "+token}});if(!r.ok)throw new Error("Download gagal");const blob=await r.blob(),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=e.name;a.click();URL.revokeObjectURL(a.href);return}
+   if(kind==="delete"){if(!confirm(`Hapus "${e.name}"? Tindakan ini tidak dapat dibatalkan.`))return;await api("/api/item?"+new URLSearchParams({path:e.path}),{method:"DELETE"});closeModal();message("File dihapus");await load();return}
+   if(kind==="rename"){showModal("Ganti nama",`<input id="newName" class="input" value="${esc(e.name)}"><button id="doRename" class="btn primary w-full mt-3">Simpan</button>`);$("doRename").onclick=async()=>{await api("/api/rename",{method:"POST",body:JSON.stringify({path:e.path,name:$("newName").value})});closeModal();await load()};return}
+   if(kind==="copy"||kind==="move"){showModal(kind==="copy"?"Salin ke folder":"Pindahkan ke folder",`<label class="muted text-sm">Path tujuan relatif dari Internal Storage</label><input id="dest" class="input mt-2" placeholder="Contoh: Download/Arsip"><button id="doDest" class="btn primary w-full mt-3">Lanjutkan</button>`);$("doDest").onclick=async()=>{await api("/api/"+kind,{method:"POST",body:JSON.stringify({path:e.path,destination:$("dest").value})});closeModal();await load()};return}
+   if(kind==="zip"){if(e.type!=="directory")throw new Error("Pilih folder untuk ZIP");await api("/api/zip",{method:"POST",body:JSON.stringify({path:e.path})});closeModal();message("ZIP dibuat");await load();return}
+   if(kind==="unzip"){if(!e.name.toLowerCase().endsWith(".zip"))throw new Error("Pilih file ZIP");await api("/api/unzip",{method:"POST",body:JSON.stringify({path:e.path})});closeModal();message("ZIP diekstrak");await load();return}
+  }catch(err){message(err.message)}
+ }
+ function preview(e){
+  const m=e.mime||"",p=url("/api/preview",{path:e.path});
+  let content="";
+  if(m.startsWith("image/"))content=`<img src="${p}" class="max-w-full max-h-[65vh] mx-auto rounded-lg" />`;
+  else if(m.startsWith("video/"))content=`<video src="${p}" controls class="w-full max-h-[65vh]"></video>`;
+  else if(m.startsWith("audio/"))content=`<audio src="${p}" controls class="w-full"></audio>`;
+  else if(m==="application/pdf")content=`<iframe src="${p}" class="w-full h-[65vh] bg-white"></iframe>`;
+  else content=`<p class="muted text-sm">Preview tidak tersedia untuk tipe file ini. Silakan unduh file.</p>`;
+  showModal(e.name,content+`<button id="previewDownload" class="btn primary w-full mt-4">Download file</button>`);
+  $("previewDownload").onclick=()=>action("download",e);
+  // Add auth header for media previews using fetch -> blob, because media tags cannot set Authorization.
+  if(m.startsWith("image/")||m.startsWith("video/")||m.startsWith("audio/")||m==="application/pdf"){
+   fetch(p,{headers:{Authorization:"Bearer "+token}}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(blob=>{const el=$("modalBody").querySelector("img,video,audio,iframe");if(el)el.src=URL.createObjectURL(blob)}).catch(()=>message("Preview gagal"));
+  }
+ }
+ $("newFolder").onclick=()=>{showModal("Buat folder",`<input id="folderName" class="input" placeholder="Nama folder"><button id="createFolder" class="btn primary w-full mt-3">Buat folder</button>`);$("createFolder").onclick=async()=>{try{await api("/api/mkdir",{method:"POST",body:JSON.stringify({path:current,name:$("folderName").value})});closeModal();await load()}catch(e){message(e.message)}}};
+ $("uploadBtn").onclick=()=>$("fileInput").click();
+ $("fileInput").onchange=async()=>{if(!$("fileInput").files.length)return;let fd=new FormData();fd.append("path",current);[...$("fileInput").files].forEach(f=>fd.append("files",f));try{await api("/api/upload",{method:"POST",body:fd});message("Upload selesai");await load()}catch(e){message(e.message)}$("fileInput").value=""};
+ document.querySelectorAll("[data-root]").forEach(b=>b.onclick=()=>{current=b.dataset.root;load()});
+ $("search").oninput=render;$("sort").onchange=render;$("refresh").onclick=()=>load().catch(e=>message(e.message));$("viewToggle").onclick=()=>{listMode=!listMode;render()};
+ async function start(){authView();if(token){try{await load()}catch(e){token="";sessionStorage.removeItem("dv_token");authView();$("loginError").textContent=e.message}}}
+ start();
+})();
+</script>
+</body></html>
