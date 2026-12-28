@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Validasi Data Siswa | Secure Edition v6.4</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5eaf1;--blue:#2563eb;--bluebg:#eff6ff;--green:#15803d;--greenbg:#ecfdf3;--red:#b42318;--redbg:#fef3f2;--shadow:0 7px 24px rgba(20,35,60,.06)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}.wrap{max-width:1200px;margin:auto;padding:26px 20px 48px}.brand{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}.eyebrow{font-size:11px;color:var(--blue);font-weight:800;letter-spacing:.1em;text-transform:uppercase}.brand h1{font-size:25px;margin:3px 0}.brand p{margin:0;color:var(--muted)}.navrow{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}.nav{display:flex;gap:7px;background:#e9eef6;padding:5px;border-radius:12px;width:max-content;flex-shrink:0}.navstats{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap}.navstat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:92px;display:flex;align-items:center;gap:8px}.navstat span{font-size:11px;color:var(--muted);white-space:nowrap}.navstat strong{font-size:17px;line-height:1.2;font-weight:750;font-variant-numeric:tabular-nums}.navstat.good strong{color:var(--green)}.navstat.pending strong{color:#b54708}.nav button{border:0;background:transparent;color:#475467;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer}.nav button.active{background:#fff;color:var(--blue);box-shadow:0 2px 8px #17203312}.page{display:none}.page.active{display:block}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:17px}.pagehead h2{font-size:21px;margin:0 0 4px}.pagehead p{margin:0;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}button,.filebtn{border:0;border-radius:9px;padding:10px 13px;font:650 13px system-ui;cursor:pointer;display:inline-flex;align-items:center;gap:7px}.primary{background:var(--blue);color:white}.secondary,.filebtn{background:#fff;color:#344054;border:1px solid var(--line)}.danger{background:var(--redbg);color:var(--red)}button:hover{filter:brightness(.97)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #bfdbfe;outline-offset:1px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:17px}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px 17px;box-shadow:var(--shadow)}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;margin-top:3px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.toolbar{padding:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line)}.filters{display:flex;gap:8px;flex:1;flex-wrap:wrap}.filters input{min-width:210px;flex:1}.filters input,.filters select,.field input,.field select,.field textarea{border:1px solid #d0d5dd;border-radius:9px;padding:10px 11px;font:14px system-ui;color:var(--ink);background:white}.filters select{min-width:145px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px}th{text-align:left;color:#667085;background:#fafbfc;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:12px 14px}td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:middle}tbody tr:hover{background:#fbfdff}.student{font-weight:700}.small{font-size:12px;color:var(--muted)}.status{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}.valid{background:var(--greenbg);color:var(--green)}.invalid{background:var(--redbg);color:var(--red)}.checkcell input{width:18px;height:18px;vertical-align:middle;accent-color:var(--green);cursor:pointer}.rowactions{display:flex;gap:6px}.rowactions button{padding:6px 9px;font-size:12px}.empty{text-align:center;padding:40px 18px;color:var(--muted)}.note{padding:12px 15px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);background:#fcfdff}.progress{height:9px;background:#edf1f7;border-radius:20px;overflow:hidden;margin-top:9px}.progress>div{height:100%;background:#16a34a;border-radius:20px;width:0;transition:width .2s}.modalback{position:fixed;inset:0;background:#10182880;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modalback.show{display:flex}.modal{width:min(540px,100%);background:white;border-radius:16px;padding:22px;box-shadow:0 24px 80px #0003}.modal h2{margin:0 0 4px;font-size:20px}.modal p{margin:0 0 18px;color:var(--muted);font-size:13px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:700;color:#344054}.field input,.field select,.field textarea{width:100%}.field textarea{min-height:68px;resize:vertical}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:19px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172033;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:10}.toast.show{display:block}.admin-callout{background:var(--bluebg);border:1px solid #dbeafe;color:#1e40af;padding:12px 14px;border-radius:10px;margin-bottom:14px;font-size:13px}
+@media(max-width:760px){.wrap{padding:18px 12px 35px}.brand{display:flex;align-items:flex-start}.brand h1{font-size:22px}.brand .head-tools{flex-shrink:0}.pagehead{display:block}.brand h1{font-size:22px}.nav{width:auto}.nav button{flex:1;justify-content:center}.pagehead .actions{margin-top:12px}.stats{grid-template-columns:repeat(2,1fr)}.stat strong{font-size:22px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+.login-modal{width:min(390px,100%)}.login-modal .field{margin:12px 0}.login-error{color:var(--red);font-size:12px;min-height:18px}.locked{opacity:.65;cursor:not-allowed!important}.admin-only{display:none!important}
+
+.head-tools{display:flex;align-items:center;gap:9px}.icon-btn{width:42px;height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow)}.icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.icon-btn:hover{background:var(--bluebg);color:var(--blue)}
+
+body[data-theme="dark"]{--bg:#0b1220;--card:#151f30;--ink:#e5eaf3;--muted:#9aa8bc;--line:#2b394d;--blue:#7aa7ff;--bluebg:#172b49;--green:#4ade80;--greenbg:#123525;--red:#fda29b;--redbg:#451f24;--shadow:0 7px 24px rgba(0,0,0,.22);color-scheme:dark}
+body[data-theme="dark"] .nav{background:#1b293d}
+body[data-theme="dark"] .nav button{color:#c4cede}
+body[data-theme="dark"] .nav button.active{background:#26364d;color:#9dbdff;box-shadow:none}
+body[data-theme="dark"] .navstat,body[data-theme="dark"] .stat,body[data-theme="dark"] .panel,body[data-theme="dark"] .modal{background:var(--card);border-color:var(--line)}
+body[data-theme="dark"] .filters input,body[data-theme="dark"] .filters select,body[data-theme="dark"] .field input,body[data-theme="dark"] .field select,body[data-theme="dark"] .field textarea{background:#0f1928;color:var(--ink);border-color:#3a4a60}
+body[data-theme="dark"] .secondary,body[data-theme="dark"] .filebtn{background:#202d40;color:#e5eaf3;border-color:#3a4a60}
+body[data-theme="dark"] th{background:#1b293d;color:#b8c4d6}
+body[data-theme="dark"] td{border-color:var(--line)}
+body[data-theme="dark"] tbody tr:hover{background:#1b293d}
+body[data-theme="dark"] .note{background:#111c2c;border-color:var(--line)}
+body[data-theme="dark"] .field label{color:#d4dbea}
+body[data-theme="dark"] .admin-callout{background:#172b49;border-color:#294b78;color:#c5d8ff}
+body[data-theme="dark"] .progress{background:#29384c}
+body[data-theme="dark"] .icon-btn{background:#172337;border-color:#3a4a60;color:#e5eaf3}
+body[data-theme="dark"] .modal p{color:var(--muted)}
+.name-validated,.name-partial{background:#fff176;color:#493b00;padding:2px 6px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.name-complete{background:#b9f6ca;color:#14532d;padding:2px 6px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+body[data-theme="dark"] .name-validated,body[data-theme="dark"] .name-partial{background:#806b16;color:#fff4b8}
+body[data-theme="dark"] .name-complete{background:#176b42;color:#dcfce7}
+
+/* Full-row hover: subtle, cohesive highlight across every cell */
+tbody tr{transition:background-color .16s ease,box-shadow .16s ease}
+tbody tr:hover{background:#eef5ff!important;box-shadow:inset 3px 0 0 #7da7e8}
+tbody tr:hover td{background:transparent}
+body[data-theme="dark"] tbody tr:hover{background:#21324a!important;box-shadow:inset 3px 0 0 #6b93d1}
+body[data-theme="dark"] tbody tr:hover td{background:transparent}
+
+.class-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:12px;padding:12px 16px 16px;width:100%;margin:0 auto}
+.class-card{position:relative;display:flex;flex:0 1 176px;max-width:190px;min-width:145px;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:14px 16px;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;min-height:88px;color:var(--ink);box-shadow:0 2px 7px rgba(20,35,60,.035)}
+.class-card:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 7px 16px rgba(30,80,140,.10)}
+.class-card .class-card-icon{font-size:19px;line-height:1;margin-bottom:2px}
+.class-card strong{display:block;font-size:16px;line-height:1.25;margin:0;font-weight:750}
+.class-card span{font-size:12px;color:var(--muted)}
+@media(max-width:520px){.class-grid{gap:10px;padding:10px 8px 12px}.class-card{flex-basis:calc(50% - 6px);min-width:0;max-width:190px;min-height:82px;padding:12px 13px}.class-card strong{font-size:15px}}
+.class-detail-head{display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.class-detail-head h3{margin:0 0 4px;font-size:20px}
+.class-detail-head p{margin:0;color:var(--muted);font-size:13px}
+
+/* === Professional interface layer === */
+:root{
+ --bg:#f3f6fb;--card:#ffffff;--surface:#ffffff;--ink:#17243a;--text:#17243a;
+ --muted:#66758b;--line:#e3e9f2;--blue:#315fce;--bluebg:#edf3ff;
+ --green:#16804a;--greenbg:#eaf8f0;--red:#b42318;--redbg:#fff0ef;
+ --shadow:0 10px 30px rgba(29,49,82,.055);--shadow-soft:0 3px 12px rgba(29,49,82,.045);
+ --radius:16px;
+}
+html{scroll-behavior:smooth}
+body{background:linear-gradient(180deg,#f6f8fc 0%,var(--bg) 280px);color:var(--ink);letter-spacing:.005em}
+.wrap{max-width:1380px;padding:30px 28px 56px}
+.brand{padding:4px 0 21px;border-bottom:1px solid var(--line);margin-bottom:19px}
+.brand h1{font-size:27px;letter-spacing:-.035em;font-weight:780;color:var(--ink)}
+.brand p{font-size:13px;margin-top:4px}
+.eyebrow,.section-kicker{font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--blue)}
+.head-tools{gap:12px}
+.app-version{font-size:10px;letter-spacing:.12em;font-weight:800;color:var(--muted);padding:7px 10px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+.icon-btn{width:40px;height:40px;border-radius:12px;box-shadow:var(--shadow-soft)}
+.navrow{align-items:center;margin:0 0 26px;gap:18px}
+.nav{background:#e9eef7;padding:4px;border:1px solid #e2e8f2;border-radius:13px;gap:3px}
+.nav button{padding:10px 15px;font-size:12px;color:#607089;border-radius:10px;transition:.16s ease}
+.nav button.active{background:#fff;color:var(--blue);box-shadow:0 2px 8px rgba(25,49,89,.09)}
+.nav button:hover:not(.active){background:#f7f9fd;color:var(--ink)}
+.nav-icon{font-size:14px;line-height:1}
+.navstats{gap:7px}
+.navstat{min-width:88px;padding:7px 10px;border-radius:11px;background:var(--card);box-shadow:var(--shadow-soft);gap:7px}
+.navstat span{font-size:10px;letter-spacing:.01em}
+.navstat strong{font-size:16px}
+.pagehead{align-items:center;margin-bottom:20px}
+.pagehead h2{font-size:23px;font-weight:760;letter-spacing:-.025em;margin:3px 0 4px}
+.pagehead p{font-size:13px}
+.actions{gap:7px}
+button,.filebtn{border-radius:10px;padding:10px 13px;font-size:12px;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+button:hover{filter:none;transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+.primary{background:linear-gradient(135deg,#3268db,#2855bb);box-shadow:0 4px 10px rgba(49,95,206,.16)}
+.primary:hover{background:#264fac;box-shadow:0 6px 14px rgba(49,95,206,.2)}
+.secondary,.filebtn{background:#fff;color:#34445d;border:1px solid #dfe6f0}
+.secondary:hover,.filebtn:hover{background:#f7f9fd;border-color:#c8d4e5}
+.danger{background:#fff1f0;color:#b42318;border:1px solid #f7d8d5}
+.danger:hover{background:#ffe5e2}
+.quiet-danger{background:transparent;color:#b42318;border:1px solid transparent}
+.quiet-danger:hover{background:#fff1f0;border-color:#f7d8d5}
+.stats{gap:13px;margin-bottom:19px}
+.stat{border:1px solid var(--line);border-radius:15px;padding:17px 18px;box-shadow:var(--shadow-soft);position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#b7c8e8}
+.stat span{font-size:11px;font-weight:600;letter-spacing:.015em}
+.stat strong{font-size:27px;letter-spacing:-.035em;margin-top:5px}
+.panel{border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-soft);background:var(--card)}
+.toolbar{padding:15px 17px;gap:12px}
+.filters{gap:9px}
+.filters input,.filters select,.field input,.field select,.field textarea{border:1px solid #d9e1ec;border-radius:10px;padding:11px 12px;font-size:13px;transition:border-color .16s ease,box-shadow .16s ease;background:#fff}
+.filters input:focus,.filters select:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#80a4ef;box-shadow:0 0 0 3px rgba(49,95,206,.10);outline:none}
+.tablewrap{border-radius:0 0 15px 15px}
+table{min-width:780px}
+th{background:#f7f9fc;color:#64738a;font-size:10px;letter-spacing:.075em;padding:13px 15px;border-bottom:1px solid var(--line)}
+td{padding:13px 15px;font-size:12px}
+tbody tr{transition:background-color .14s ease}
+tbody tr:hover{background:#f0f5ff!important;box-shadow:inset 3px 0 0 #83a7e8}
+.student{font-size:13px;font-weight:700}
+.status{padding:5px 9px;font-size:10px;letter-spacing:.01em;border-radius:7px}
+.checkcell{gap:8px}
+.checkcell input{width:17px;height:17px}
+.rowactions{gap:5px}
+.rowactions button{padding:6px 9px;font-size:11px}
+.empty{padding:46px 18px;font-size:13px}
+.note{padding:13px 17px;background:#f8fafd;font-size:11px}
+.admin-callout{border-radius:12px;margin-bottom:17px;padding:13px 15px;font-size:12px}
+.admin-actions{max-width:850px;justify-content:flex-end}
+.admin-actions #addBtn{order:-1}
+.admin-actions #logoutBtn{margin-left:4px}
+.class-grid{justify-content:center;gap:14px;padding:19px 22px 22px}
+.class-card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow-soft);min-height:106px;flex-basis:176px;padding:16px 18px}
+.class-card:hover{border-color:#9db8eb;box-shadow:0 9px 22px rgba(40,78,145,.10)}
+.class-card .class-card-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#edf3ff;color:#315fce;font-size:18px}
+.class-card strong{font-size:15px;letter-spacing:-.01em;color:var(--ink)}
+.class-card span{font-size:11px;color:var(--muted)}
+.class-detail-head{padding:18px 18px 0;gap:14px;margin-bottom:10px}
+.class-detail-head h3{font-size:19px;letter-spacing:-.02em}
+.class-detail-head .secondary{background:#f7f9fc}
+.modalback{background:rgba(12,23,42,.54);backdrop-filter:blur(5px);z-index:30}
+.modal{border:1px solid rgba(226,233,243,.9);border-radius:18px;padding:25px;box-shadow:0 24px 80px rgba(14,28,52,.22)}
+.modal h2{font-size:21px;letter-spacing:-.02em}
+.modal p{line-height:1.55}
+.field label{font-size:11px;font-weight:750;color:#46566f}
+.field-help{font-size:11px;color:var(--muted)}
+.field-help code{background:#f0f3f8;padding:2px 5px;border-radius:5px}
+.formgrid{gap:14px}
+.modalfoot{padding-top:14px;border-top:1px solid var(--line)}
+.toast{bottom:24px;left:auto;right:24px;transform:none;max-width:min(420px,calc(100vw - 32px));padding:13px 17px;border-radius:12px;background:#17263e;box-shadow:0 12px 32px rgba(10,22,42,.24);font-size:12px;font-weight:650;z-index:60}
+.toast.show{display:flex;align-items:center;gap:10px;animation:toastIn .2s ease-out}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.settings-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}
+.settings-panel{overflow:hidden}
+.settings-panel-head{display:flex;align-items:center;gap:13px;padding:18px 19px;border-bottom:1px solid var(--line)}
+.settings-panel-head>div:nth-child(2){flex:1;min-width:0}
+.settings-panel-head h3{margin:0 0 3px;font-size:14px;font-weight:760;letter-spacing:-.01em}
+.settings-panel-head p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.settings-symbol{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:#edf3ff;color:#315fce;font-size:19px}
+.settings-symbol.local{background:#eaf8f0;color:#16804a}
+.settings-symbol.security{background:#fff4df;color:#9a6500}
+.settings-body{padding:19px}
+.settings-body .field{gap:7px}
+.settings-actions{margin-top:13px;flex-wrap:wrap}
+.sync-feedback{display:flex;align-items:flex-start;gap:9px;background:#f7f9fc;border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin-top:15px}
+.sync-feedback p{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
+.sync-pulse{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#9aa8bc;margin-top:4px;box-shadow:0 0 0 4px #e9edf3}
+.settings-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.settings-fact{padding:12px;background:#f8fafd;border:1px solid var(--line);border-radius:11px;min-width:0}
+.fact-label{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}
+.settings-fact strong{display:block;font-size:13px}
+.settings-fact small{display:block;color:var(--muted);font-size:10px;margin-top:3px;line-height:1.45}
+.settings-note{font-size:11px;color:var(--muted);line-height:1.55;margin:13px 0 0}
+.settings-note.warning{padding:11px 12px;border-radius:10px;background:#fff8eb;border:1px solid #f3dfb8;color:#805b18}
+.notice-line{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-bottom:1px solid var(--line)}
+.notice-line:first-child{padding-top:0}
+.notice-line:last-of-type{border-bottom:0}
+.notice-line strong{font-size:12px}
+.notice-line span{font-size:11px;color:var(--muted);line-height:1.5}
+@media(max-width:1100px){
+ .navrow{align-items:flex-start;flex-direction:column}
+ .navstats{justify-content:flex-start;width:100%}
+ .admin-actions{max-width:none;justify-content:flex-start;margin-top:14px}
+}
+@media(max-width:760px){
+ .wrap{padding:19px 13px 36px}
+ .brand{align-items:flex-start;padding-bottom:15px}
+ .brand h1{font-size:23px}
+ .brand p{max-width:520px;font-size:12px}
+ .app-version{display:none}
+ .navrow{gap:13px;margin-bottom:20px}
+ .nav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .nav button{justify-content:center;padding:10px 6px;font-size:11px;gap:5px}
+ .nav-icon{font-size:13px}
+ .navstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .navstat{min-width:0;padding:8px 9px;display:block}
+ .navstat span{display:block;white-space:normal;font-size:9px;line-height:1.35;min-height:24px}
+ .navstat strong{display:block;font-size:16px;margin-top:3px}
+ .pagehead h2{font-size:21px}
+ .stats{gap:9px}
+ .stat{padding:13px}
+ .stat strong{font-size:23px}
+ .actions{gap:6px}
+ .admin-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-actions button{justify-content:center;padding:10px 8px;font-size:11px}
+ .admin-actions #addBtn{grid-column:1/-1}
+ .admin-actions #logoutBtn{margin-left:0}
+ .settings-layout{grid-template-columns:1fr}
+ .settings-panel-head{padding:15px}
+ .settings-body{padding:15px}
+ .class-grid{padding:13px 9px 16px;gap:10px}
+ .class-card{flex-basis:calc(50% - 6px);min-width:0;max-width:210px;min-height:96px}
+ .class-detail-head{padding:15px 13px 0}
+ .modal{padding:19px}
+ .formgrid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .toast{right:12px;bottom:12px;max-width:calc(100vw - 24px)}
+}
+@media(max-width:380px){
+ .nav button{font-size:10px}
+ .navstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .settings-facts{grid-template-columns:1fr}
+}
+body[data-theme="dark"]{
+ --bg:#0b1220;--card:#131f31;--surface:#131f31;--ink:#e6edf8;--text:#e6edf8;
+ --muted:#9aa9bf;--line:#293950;--blue:#8fb2ff;--bluebg:#1a2e4d;
+ --green:#52d68a;--greenbg:#123b2a;--red:#ff9e96;--redbg:#48252a;
+ --shadow:0 10px 30px rgba(0,0,0,.22);--shadow-soft:0 3px 12px rgba(0,0,0,.16);
+ background:linear-gradient(180deg,#0e1828 0%,var(--bg) 300px);
+}
+body[data-theme="dark"] .brand{border-color:var(--line)}
+body[data-theme="dark"] .nav{background:#17253a;border-color:#293950}
+body[data-theme="dark"] .nav button{color:#bdc9dc}
+body[data-theme="dark"] .nav button.active{background:#263852;color:#a9c4ff}
+body[data-theme="dark"] .nav button:hover:not(.active){background:#1e3049;color:var(--ink)}
+body[data-theme="dark"] .navstat,body[data-theme="dark"] .stat,body[data-theme="dark"] .panel{background:var(--card);border-color:var(--line)}
+body[data-theme="dark"] .primary{background:linear-gradient(135deg,#426fc8,#3159aa);color:#fff}
+body[data-theme="dark"] .secondary,body[data-theme="dark"] .filebtn{background:#1a2a40;color:#dce6f5;border-color:#354963}
+body[data-theme="dark"] .secondary:hover,body[data-theme="dark"] .filebtn:hover{background:#223650;border-color:#4a6485}
+body[data-theme="dark"] .danger,body[data-theme="dark"] .quiet-danger{background:#48252a;color:#ffb4ae;border-color:#69333a}
+body[data-theme="dark"] .filters input,body[data-theme="dark"] .filters select,body[data-theme="dark"] .field input,body[data-theme="dark"] .field select,body[data-theme="dark"] .field textarea{background:#0e1929;color:var(--ink);border-color:#354963}
+body[data-theme="dark"] th{background:#19283d;color:#b8c7dc;border-color:var(--line)}
+body[data-theme="dark"] td{border-color:var(--line)}
+body[data-theme="dark"] tbody tr:hover{background:#20334c!important}
+body[data-theme="dark"] .note,body[data-theme="dark"] .sync-feedback,body[data-theme="dark"] .settings-fact{background:#17263a;border-color:var(--line)}
+body[data-theme="dark"] .admin-callout{background:#172b49;border-color:#294b78;color:#c5d8ff}
+body[data-theme="dark"] .class-card{background:var(--card);color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .class-card .class-card-icon{background:#1d3455;color:#a8c5ff}
+body[data-theme="dark"] .class-card strong{color:var(--ink)}
+body[data-theme="dark"] .settings-symbol{background:#1d3455;color:#a8c5ff}
+body[data-theme="dark"] .settings-symbol.local{background:#123b2a;color:#72e0a4}
+body[data-theme="dark"] .settings-symbol.security{background:#45371e;color:#f4c86d}
+body[data-theme="dark"] .settings-note.warning{background:#362d1d;border-color:#65502a;color:#f4d697}
+body[data-theme="dark"] .field label{color:#d6e0ef}
+body[data-theme="dark"] .field-help code{background:#24344b}
+body[data-theme="dark"] .modal{background:var(--card);border-color:var(--line)}
+body[data-theme="dark"] .modalback{background:rgba(0,0,0,.68)}
+body[data-theme="dark"] .modalfoot{border-color:var(--line)}
+body[data-theme="dark"] .toast{background:#e8eef8;color:#142238}
+body[data-theme="dark"] .app-version{background:#17263a;border-color:var(--line);color:var(--muted)}
+body[data-theme="dark"] .sync-pulse{background:#79a5ff;box-shadow:0 0 0 4px #273952}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+[hidden]{display:none!important}
+.user-badge{font-size:11px;font-weight:700;color:var(--blue);padding:8px 11px;border:1px solid var(--line);border-radius:20px;background:var(--card);max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-logout{padding:8px 11px}
+.users-table-wrap{margin-top:18px;border:1px solid var(--line);border-radius:12px}
+.users-table-wrap table{min-width:620px}
+#passwordForm .field.full{grid-column:1/-1}
+#passwordForm button{justify-content:center}
+#userManagementPanel .settings-body{padding-bottom:14px}
+body[data-theme="dark"] .user-badge{background:var(--card);border-color:var(--line);color:#a9c4ff}
+
+
+/* Professional dashboard */
+.dashboard-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 16px}
+.kpi-card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow-soft);min-width:0}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;font-weight:700}
+.kpi-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--bluebg);color:var(--blue);font-size:17px}
+.kpi-card strong{display:block;font-size:27px;letter-spacing:-.04em;margin-top:10px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi-foot{font-size:11px;color:var(--muted);margin-top:7px}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:14px;margin-bottom:16px}
+.dash-panel{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow-soft);padding:17px;min-width:0}
+.dash-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.dash-panel-head h3{font-size:14px;margin:0}.dash-panel-head p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.metric-row{display:grid;grid-template-columns:110px 1fr 42px;align-items:center;gap:10px;margin:14px 0;font-size:12px}
+.metric-label{font-weight:650}.metric-track{height:10px;background:var(--line);border-radius:20px;overflow:hidden}.metric-fill{height:100%;border-radius:20px;background:var(--blue);transition:width .35s}.metric-fill.green{background:#16a36a}.metric-fill.amber{background:#d99a24}
+.metric-value{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.class-performance{display:flex;flex-direction:column;gap:12px}
+.class-performance-row{display:grid;grid-template-columns:64px minmax(0,1fr) 38px;align-items:center;gap:10px;font-size:11px}
+.class-performance-row .class-name{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.class-performance-row .track{height:9px;background:var(--line);border-radius:20px;overflow:hidden}
+.class-performance-row .track span{display:block;height:100%;background:#16a36a;border-radius:20px}
+.class-performance-row b{text-align:right;font-variant-numeric:tabular-nums}
+.priority-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.priority-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px}
+.priority-item span{font-size:11px;color:var(--muted);display:block}
+.priority-item strong{font-size:20px;display:block;margin-top:4px}
+.priority-item small{font-size:10px;color:var(--muted)}
+.class-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;border-bottom:1px solid var(--line)}
+.class-section-head h3{font-size:14px;margin:0}.class-section-head p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.dash-chip{font-size:10px;font-weight:750;padding:5px 8px;border-radius:20px;background:var(--bluebg);color:var(--blue);white-space:nowrap}
+@media(max-width:850px){.dashboard-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.dashboard-overview{gap:8px}.kpi-card{padding:12px}.kpi-card strong{font-size:23px}.kpi-icon{width:29px;height:29px}.dashboard-grid{gap:9px}.dash-panel{padding:13px}.metric-row{grid-template-columns:88px minmax(0,1fr) 36px;gap:7px}.priority-list{gap:7px}.priority-item{padding:10px}.priority-item strong{font-size:18px}}
+body[data-theme="dark"] .kpi-card,body[data-theme="dark"] .dash-panel,body[data-theme="dark"] .priority-item{background:var(--card);border-color:var(--line)}
+
+
+:root{--blue:#2563eb;--bluebg:#eff6ff;--shadow:0 8px 28px rgba(37,99,235,.055)}
+body{background:linear-gradient(180deg,#f7faff 0,#f3f6fb 260px)}
+.wrap{max-width:1380px;padding:24px 28px 50px}
+.brand{padding:8px 0 18px;border-bottom:1px solid var(--line)}.brand h1{letter-spacing:-.035em}
+.head-tools>.user-badge,.head-tools>.top-logout{display:none!important}.header-actions{display:flex;align-items:center;gap:9px}
+.profile-trigger{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);padding:6px 10px 6px 6px;border-radius:12px;color:var(--ink)}
+.profile-avatar{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#2563eb,#60a5fa);color:white;font-weight:800}
+.profile-trigger-text{display:grid;text-align:left;line-height:1.25}.profile-trigger-text b{font-size:11px}.profile-trigger-text small{font-size:10px;color:var(--muted)}
+.notification-trigger{position:relative;font-size:19px}#notificationDot{position:absolute;width:8px;height:8px;background:#ef4444;border:2px solid white;border-radius:50%;top:7px;right:7px;display:none}
+.navrow{align-items:flex-start;margin-top:17px}.nav{background:#eaf1fd;border:1px solid #e1eafe;border-radius:13px}.nav button{padding:10px 15px}
+.page{animation:pageIn .24s ease both}.pagehead{align-items:center}
+.kpi-card,.dash-panel,.panel,.stat{border-radius:16px;box-shadow:0 5px 20px rgba(16,24,40,.035);transition:transform .18s ease,box-shadow .18s ease}
+.kpi-card:hover,.priority-item:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(37,99,235,.09)}
+.kpi-icon{background:#eff6ff;color:#2563eb}
+.metric-fill{background:linear-gradient(90deg,#2563eb,#60a5fa)}.metric-fill.green{background:linear-gradient(90deg,#059669,#34d399)}.metric-fill.amber{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.class-performance-row .track span{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+.tablewrap table{border-collapse:separate;border-spacing:0}.tablewrap thead{position:sticky;top:0;z-index:1}.tablewrap th{background:#f5f8ff;color:#52627a;white-space:nowrap}
+.tablewrap tbody tr{transition:background .15s ease}.tablewrap tbody tr:hover{background:#f3f7ff}.tablewrap td{font-size:12px}
+.notification-panel{position:fixed;right:28px;top:84px;width:min(360px,calc(100vw - 28px));background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 65px #10264a26;z-index:20;padding:15px;animation:popIn .18s ease}
+.notification-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.notification-head b{display:block}.notification-head small{font-size:11px;color:var(--muted)}
+.notice-row{display:flex;gap:10px;padding:12px 3px;border-top:1px solid var(--line);align-items:flex-start}.notice-icon{width:30px;height:30px;flex:none;border-radius:10px;background:#fff7ed;color:#c2410c;display:grid;place-items:center}
+.notice-row b{font-size:12px;display:block}.notice-row small{font-size:11px;color:var(--muted)}
+.profile-modal{width:min(480px,100%)}.profile-modal-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.profile-modal-top h2{margin:0;font-size:18px}.profile-modal-top p{margin:2px 0 0}.profile-modal-top .icon-btn{margin-left:auto}
+.profile-avatar.large{width:52px;height:52px;border-radius:16px;font-size:20px}
+.profile-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.profile-details>div{padding:12px;border:1px solid var(--line);border-radius:11px;min-width:0}
+.profile-details small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.profile-details b{font-size:12px;overflow-wrap:anywhere}
+.mobile-nav{display:none}.icon-btn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:0}
+@keyframes pageIn{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes popIn{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:850px){.wrap{padding:18px 17px 100px}.brand{align-items:flex-start}.navrow{display:block}.navrow>.nav{display:flex;width:100%;overflow:auto}.navstats{display:none}.header-actions{gap:6px}.profile-trigger-text,.profile-trigger>span:last-child{display:none}.profile-trigger{padding:5px}
+.mobile-nav{position:fixed;z-index:15;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-around;gap:4px;padding:7px;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border:1px solid #dce6f5;border-radius:17px;box-shadow:0 12px 40px #172b4d22}
+.mobile-nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:#64748b;padding:5px 3px;border-radius:11px}.mobile-nav button.active{background:#eff6ff;color:#2563eb}.mobile-nav button span{font-size:18px;line-height:1.1}.mobile-nav button small{font-size:9px;font-weight:750}
+.notification-panel{right:14px;top:72px}}
+@media(max-width:560px){.wrap{padding:14px 12px 100px}.brand h1{font-size:20px}.brand p{font-size:11px;max-width:210px}.app-version{display:none}.pagehead h2{font-size:19px}.dashboard-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-card{padding:12px}.dashboard-grid{grid-template-columns:1fr}.profile-details{grid-template-columns:1fr 1fr}.toolbar{padding:11px}.filters{width:100%}.filters input,.filters select{min-width:100%;width:100%}.tablewrap{max-width:calc(100vw - 26px)}.class-section-head{padding:12px}.notification-panel{width:calc(100vw - 24px);right:12px}}
+body[data-theme="dark"]{background:#0b1220}
+body[data-theme="dark"] .profile-trigger,body[data-theme="dark"] .notification-panel,body[data-theme="dark"] .mobile-nav{background:#111c2f;border-color:#26354c;color:#e5edf9}
+body[data-theme="dark"] .tablewrap th{background:#17243a;color:#b9c7dc}body[data-theme="dark"] .tablewrap tbody tr:hover{background:#17243a}
+body[data-theme="dark"] .mobile-nav button.active{background:#1e3a65;color:#93c5fd}body[data-theme="dark"] .notification-panel .notice-row{border-color:#26354c}
+body[data-theme="dark"] .profile-details>div{border-color:#26354c}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+</style></head>
+<body><main class="wrap">
+<header class="brand"><div class="brand-copy"><div class="eyebrow">ADMINISTRASI SEKOLAH</div><h1>Validasi Data Siswa</h1><p>Pusat pengelolaan dan pemeriksaan kelengkapan data peserta didik.</p></div><div class="head-tools"><div class="header-actions"><button class="icon-btn notification-trigger" id="notificationBtn" type="button" aria-label="Notifikasi" title="Notifikasi">♧<i id="notificationDot"></i></button><button class="profile-trigger" id="profileBtn" type="button"><span class="profile-avatar" id="profileAvatar">U</span><span class="profile-trigger-text"><b id="profileTriggerName">Pengguna</b><small id="profileTriggerRole">Akun</small></span><span>⌄</span></button></div><span class="user-badge" id="userBadge" hidden></span><button class="secondary top-logout" id="logoutTopBtn" type="button" hidden>Keluar</button><span class="app-version">SECURE EDITION · v6.4</span><button class="icon-btn" id="themeToggle" type="button" aria-label="Aktifkan dark mode" title="Ubah tema"><svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg></button></div></header>
+<div class="navrow">
+<nav class="nav" aria-label="Navigasi utama">
+ <button class="active" data-page="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+ <button data-page="admin" hidden><span class="nav-icon">▤</span>Data Siswa</button>
+ <button data-page="settings" hidden><span class="nav-icon">⚙</span>Pengaturan</button>
+</nav>
+<div class="navstats" aria-label="Ringkasan validasi siswa">
+ <div class="navstat"><span>Total siswa</span><strong id="navTotal">0</strong></div>
+ <div class="navstat good"><span>Valid Dapodik</span><strong id="navDapodik">0</strong></div>
+ <div class="navstat good"><span>Valid VervalPD</span><strong id="navVervalPD">0</strong></div>
+ <div class="navstat"><span>Lengkap keduanya</span><strong id="navValid">0</strong></div>
+ <div class="navstat pending"><span>Belum lengkap</span><strong id="navPending">0</strong></div>
+ <div class="navstat"><span>Validasi lengkap</span><strong id="navPercent">0%</strong></div>
+</div>
+</div>
+<nav class="mobile-nav" aria-label="Navigasi bawah">
+ <button class="active" data-page="dashboard"><span>▦</span><small>Dashboard</small></button>
+ <button data-page="admin" hidden><span>▤</span><small>Data Siswa</small></button>
+ <button data-page="settings" hidden><span>⚙</span><small>Pengaturan</small></button>
+ <button id="mobileProfileBtn" type="button"><span>♙</span><small>Profil</small></button>
+</nav>
+<section class="notification-panel" id="notificationPanel" hidden aria-live="polite">
+ <div class="notification-head"><div><b>Notifikasi</b><small>Ringkasan yang memerlukan perhatian</small></div><button type="button" class="icon-btn" id="closeNotifications" aria-label="Tutup">×</button></div><div id="notificationContent"></div>
+</section>
+<section class="page active" id="dashboardPage">
+ <div class="pagehead"><div><div class="section-kicker">RINGKASAN OPERASIONAL SEKOLAH</div><h2>Dashboard Validasi</h2><p>Pantau kelengkapan data peserta didik dan progres verifikasi secara menyeluruh.</p></div><span class="dash-chip" id="dashboardUpdated">DATA TERKINI</span></div>
+ <section class="dashboard-overview" aria-label="Indikator utama">
+  <article class="kpi-card"><div class="kpi-top"><span>Total peserta didik</span><span class="kpi-icon">♙</span></div><strong id="dashTotal">0</strong><div class="kpi-foot">Seluruh siswa terdaftar</div></article>
+  <article class="kpi-card"><div class="kpi-top"><span>Validasi lengkap</span><span class="kpi-icon">✓</span></div><strong id="dashComplete">0</strong><div class="kpi-foot" id="dashCompleteFoot">0% dari seluruh siswa</div></article>
+  <article class="kpi-card"><div class="kpi-top"><span>Perlu tindak lanjut</span><span class="kpi-icon">!</span></div><strong id="dashPending">0</strong><div class="kpi-foot">Minimal satu validasi belum selesai</div></article>
+  <article class="kpi-card"><div class="kpi-top"><span>Kelas terdata</span><span class="kpi-icon">▦</span></div><strong id="dashClasses">0</strong><div class="kpi-foot">Rombongan belajar</div></article>
+ </section>
+ <section class="dashboard-grid">
+  <article class="dash-panel"><div class="dash-panel-head"><div><h3>Progres validasi keseluruhan</h3><p>Persentase siswa yang telah diverifikasi</p></div><span class="dash-chip" id="dashOverallPct">0%</span></div>
+   <div class="metric-row"><span class="metric-label">Dapodik</span><div class="metric-track"><div class="metric-fill" id="dashDapodikBar" style="width:0%"></div></div><b class="metric-value" id="dashDapodikPct">0%</b></div>
+   <div class="metric-row"><span class="metric-label">VervalPD</span><div class="metric-track"><div class="metric-fill green" id="dashVervalBar" style="width:0%"></div></div><b class="metric-value" id="dashVervalPct">0%</b></div>
+   <div class="metric-row"><span class="metric-label">Keduanya</span><div class="metric-track"><div class="metric-fill amber" id="dashBothBar" style="width:0%"></div></div><b class="metric-value" id="dashBothPct">0%</b></div>
+  </article>
+  <article class="dash-panel"><div class="dash-panel-head"><div><h3>Komposisi status</h3><p>Distribusi penyelesaian validasi</p></div></div>
+   <div class="priority-list" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0">
+    <div class="priority-item"><span>Sudah lengkap</span><strong id="dashDoneCount">0</strong><small>Valid Dapodik & VervalPD</small></div>
+    <div class="priority-item"><span>Belum lengkap</span><strong id="dashTodoCount">0</strong><small>Masih perlu diperiksa</small></div>
+   </div>
+  </article>
+ </section>
+ <section class="dash-panel" style="margin-bottom:16px"><div class="dash-panel-head"><div><h3>Performa validasi per kelas</h3><p>Persentase siswa dengan dua validasi yang sudah lengkap</p></div></div><div class="class-performance" id="dashClassPerformance"><div class="empty">Belum ada data kelas.</div></div></section>
+ <section class="panel">
+  <div class="class-section-head"><div><h3>Daftar kelas</h3><p>Pilih kelas untuk melihat dan memproses validasi siswa.</p></div><span class="dash-chip" id="dashClassCount">0 KELAS</span></div><div id="classCardsView"><div class="class-grid" id="dashboardClassCards"></div><div class="empty" id="classCardsEmpty">Belum ada kelas. Silakan hubungi admin untuk menambahkan atau mengimpor data siswa.</div></div>
+  <div id="classStudentsView" hidden><div class="class-detail-head"><button class="secondary" id="backToClasses">← Kembali ke daftar kelas</button><div><h3 id="selectedClassTitle">Daftar Siswa</h3><p id="selectedClassSubtitle">Pilih siswa untuk melakukan validasi.</p></div></div>
+   <div class="toolbar"><div class="filters"><input id="dSearch" type="search" placeholder="Cari nama siswa…"></div></div>
+   <div class="tablewrap"><table style="min-width:520px"><thead><tr><th style="width:55px">No.</th><th>Nama siswa</th><th style="width:170px">1. Validasi Dapodik</th><th style="width:170px">2. Validasi VervalPD</th></tr></thead><tbody id="dashboardRows"></tbody></table><div class="empty" id="dashboardEmpty">Tidak ada siswa pada kelas ini.</div></div>
+   <div class="note">Setiap jenis validasi dapat dicentang satu kali dan akan terkunci setelah ditandai. Admin dapat mereset masing-masing checklist melalui halaman Admin.</div>
+  </div>
+ </section>
+</section>
+
+<section class="page" id="adminPage">
+ <div class="pagehead"><div><div class="section-kicker">PENGELOLAAN MASTER DATA</div><h2>Data Siswa</h2><p>Kelola identitas, kelas, dan status validasi peserta didik.</p></div><div class="actions admin-actions"><button class="primary" id="addBtn">＋ Tambah Siswa</button><button class="secondary" id="importBtn">↑ Impor Excel / CSV</button><input id="fileInput" type="file" accept=".xlsx,.xls,.csv" hidden><button class="secondary" id="templateBtn">↓ Template Excel</button><button class="secondary" id="exportBtn">↓ Ekspor CSV</button><button class="secondary" id="pdfReportBtn">▤ Laporan PDF</button><button class="secondary" id="backupBtn">↓ Backup terenkripsi</button><button class="secondary" id="restoreBtn" title="Pulihkan seluruh data siswa dari file backup JSON">↑ Restore</button><input id="restoreInput" type="file" accept=".json,application/json" hidden><button class="danger" id="logoutBtn">Keluar Admin</button></div></div>
+ <div class="admin-callout">Akses admin digunakan untuk mengubah daftar induk siswa. Dashboard validasi hanya menampilkan daftar siswa dan checklist status, tanpa tombol edit atau hapus.</div>
+ <div class="stats"><div class="stat"><span>Total data siswa</span><strong id="aTotal">0</strong></div><div class="stat"><span>Sudah valid</span><strong id="aValid">0</strong></div><div class="stat"><span>Belum valid</span><strong id="aInvalid">0</strong></div><div class="stat"><span>Jumlah kelas</span><strong id="aClasses">0</strong></div></div>
+ <section class="panel"><div class="toolbar"><div class="filters"><input id="aSearch" type="search" placeholder="Cari nama, NIS, NISN, atau kelas…"><select id="aClass"><option value="all">Semua kelas</option></select><select id="aStatus"><option value="all">Semua status</option><option value="valid">Sudah lengkap</option><option value="invalid">Belum lengkap</option></select></div></div><div class="tablewrap"><table><thead><tr><th>No.</th><th data-sort="name">Nama siswa ↕</th><th data-sort="nis">NIS ↕</th><th data-sort="nisn">NISN ↕</th><th data-sort="className">Kelas ↕</th><th>Validasi Dapodik</th><th>Validasi VervalPD</th><th>Aksi admin</th></tr></thead><tbody id="adminRows"></tbody></table><div class="empty" id="adminEmpty">Belum ada data siswa. Tambahkan siswa atau import file Excel.</div></div><div class="note">Import Excel mendukung .xlsx dan .xls. Gunakan template yang disediakan. Admin dapat mengedit data, menghapus siswa, dan mereset checklist validasi.</div></section>
+</section>
+
+<section class="page" id="settingsPage">
+ <div class="pagehead"><div><div class="section-kicker">KONFIGURASI APLIKASI</div><h2>Pengaturan & Keamanan</h2><p>Kelola sesi akun, hak akses, dan perlindungan penyimpanan data sekolah.</p></div></div>
+ <div class="settings-layout">
+  <section class="panel settings-panel">
+   <div class="settings-panel-head"><div class="settings-symbol">☁</div><div><h3>Koneksi Database</h3><p>Aplikasi terhubung langsung ke Spreadsheet melalui server Google Apps Script.</p></div><span class="status valid" id="syncStatus">Server siap</span></div>
+   <div class="settings-body">
+    <div class="settings-facts">
+     <div class="settings-fact"><span class="fact-label">Penyimpanan utama</span><strong>Google Spreadsheet</strong><small>Dikelola dari sisi server</small></div>
+     <div class="settings-fact"><span class="fact-label">Sesi pengguna</span><strong>Server-side</strong><small>Token sementara, maksimum 6 jam</small></div>
+    </div>
+    <div class="actions settings-actions"><button class="primary" id="syncNow" type="button">↻ Muat Ulang Data</button></div>
+    <div class="sync-feedback"><span class="sync-pulse"></span><p id="syncInfo">Koneksi akan diperiksa setelah login terverifikasi.</p></div>
+   </div>
+  </section>
+  <section class="panel settings-panel">
+   <div class="settings-panel-head"><div class="settings-symbol local">▣</div><div><h3>Cache Lokal Terenkripsi</h3><p>Cache disimpan dalam bentuk terenkripsi dan hanya dapat dibuka setelah pengguna memasukkan kata sandi.</p></div></div>
+   <div class="settings-body">
+    <div class="settings-facts">
+     <div class="settings-fact"><span class="fact-label">Teknologi</span><strong>AES-GCM 256-bit</strong><small>Enkripsi cache pada browser</small></div>
+     <div class="settings-fact"><span class="fact-label">Derivasi kunci</span><strong>PBKDF2 / SHA-256</strong><small>Kunci diturunkan dari kata sandi pengguna</small></div>
+    </div>
+    <p class="settings-note">Cache hanya untuk mempercepat tampilan. Spreadsheet tetap menjadi sumber data utama. Hindari menggunakan akun bersama pada perangkat publik.</p>
+    <button class="quiet-danger" id="clearLegacyCache" type="button">Hapus cache lama versi sebelumnya</button>
+   </div>
+  </section>
+  <section class="panel settings-panel">
+   <div class="settings-panel-head"><div class="settings-symbol security">◇</div><div><h3>Ubah Kata Sandi</h3><p>Gunakan kata sandi unik dengan minimal 12 karakter.</p></div></div>
+   <div class="settings-body">
+    <form id="passwordForm" class="formgrid">
+     <div class="field full"><label for="currentPassword">Kata sandi saat ini</label><input id="currentPassword" type="password" autocomplete="current-password" required></div>
+     <div class="field"><label for="newPassword">Kata sandi baru</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required></div>
+     <div class="field"><label for="confirmPassword">Ulangi kata sandi baru</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required></div>
+     <div class="field full"><button class="primary" type="submit">Perbarui Kata Sandi</button></div>
+    </form>
+   </div>
+  </section>
+  <section class="panel settings-panel" id="userManagementPanel" hidden>
+   <div class="settings-panel-head"><div class="settings-symbol security">♙</div><div><h3>Manajemen Pengguna</h3><p>Superadmin dapat membuat, mengatur, mereset, dan menghapus akun pengguna. Semua perubahan dicatat pada Audit Log.</p></div></div>
+   <div class="settings-body">
+    <form id="userForm" class="formgrid">
+     <div class="field"><label for="newUsername">Username</label><input id="newUsername" maxlength="40" autocomplete="off" required></div>
+     <div class="field"><label for="newDisplayName">Nama pengguna</label><input id="newDisplayName" maxlength="80" required></div>
+     <div class="field"><label for="newUserRole">Peran / hak akses</label><select id="newUserRole"><option value="admin">Admin – kelola data</option><option value="validator">Validator – tandai validasi</option><option value="viewer">Viewer – lihat data</option><option value="superadmin">Superadmin – semua akses</option></select></div>
+     <div class="field"><label for="newUserPassword">Kata sandi awal (min. 12 karakter)</label><input id="newUserPassword" type="password" minlength="12" autocomplete="new-password" required></div>
+     <div class="field full"><button class="primary" type="submit">＋ Buat Akun Pengguna</button></div>
+    </form>
+    <div class="tablewrap users-table-wrap"><table><thead><tr><th>Pengguna</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="usersRows"></tbody></table><div class="empty" id="usersEmpty">Belum ada akun tambahan.</div></div>
+   </div>
+  </section>
+  <section class="panel settings-panel">
+   <div class="settings-panel-head"><div class="settings-symbol security">✓</div><div><h3>Informasi Perlindungan</h3><p>Kontrol yang diterapkan pada backend aplikasi.</p></div></div>
+   <div class="settings-body">
+    <div class="notice-line"><strong>Autentikasi server-side</strong><span>Login diverifikasi oleh Apps Script. Tidak ada akun default di sisi browser.</span></div>
+    <div class="notice-line"><strong>Hak akses berbasis peran</strong><span>Server memeriksa izin pada setiap permintaan baca dan perubahan data.</span></div>
+    <div class="notice-line"><strong>Audit aktivitas</strong><span>Aktivitas login dan perubahan data dicatat tanpa menyimpan kata sandi.</span></div>
+    <div class="notice-line"><strong>Perlindungan Spreadsheet</strong><span>Sheet pengguna dan audit disembunyikan. Jangan membagikan file Spreadsheet kepada pengguna aplikasi.</span></div>
+    <p class="settings-note warning">Catatan penting: hash kata sandi backend saat ini memakai HMAC-SHA-256 iteratif 12.000 putaran dengan pepper server. Ini lapisan dasar, bukan Argon2id/bcrypt dan belum setara rekomendasi penyimpanan kata sandi OWASP. Untuk peluncuran komersial dengan data siswa nyata, migrasikan autentikasi ke penyedia identitas terkelola dan lakukan audit keamanan independen.</p>
+   </div>
+  </section>
+ </div>
+</section>
+</main>
+
+<div class="modalback" id="profileBack" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="modal profile-modal"><div class="profile-modal-top"><div class="profile-avatar large" id="profileModalAvatar">U</div><div><h2 id="profileTitle">Profil Pengguna</h2><p>Informasi akun yang sedang digunakan.</p></div><button class="icon-btn" id="closeProfile" type="button" aria-label="Tutup">×</button></div><div class="profile-details"><div><small>Nama pengguna</small><b id="profileName">—</b></div><div><small>Username</small><b id="profileUsername">—</b></div><div><small>Peran akses</small><b id="profileRole">—</b></div><div><small>Status sesi</small><b><span class="status valid">Terverifikasi</span></b></div></div><div class="actions"><button class="secondary" id="profileSettingsBtn" type="button">Pengaturan akun</button><button class="danger" id="profileLogoutBtn" type="button">Keluar</button></div></div></div>
+<div class="modalback" id="loginBack"><form class="modal login-modal" id="loginForm"><h2>Masuk ke Aplikasi</h2><p>Masukkan akun yang diberikan oleh administrator sekolah.</p><div class="field"><label for="loginUser">Username</label><input id="loginUser" autocomplete="username" required value=""></div><div class="field"><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password" required></div><div class="login-error" id="loginError"></div><div class="modalfoot"><button type="button" class="secondary" id="loginCancel" hidden>Batal</button><button type="submit" class="primary">Masuk</button></div></form></div>
+<div class="modalback" id="modalBack"><form class="modal" id="studentForm"><h2 id="modalTitle">Tambah Siswa</h2><p>Masukkan identitas siswa. Status validasi dapat dikelola oleh admin. Untuk menghapus checklist, pilih Reset checklist pada tabel admin.</p><input type="hidden" id="studentId"><div class="formgrid"><div class="field full"><label for="name">Nama lengkap *</label><input id="name" required maxlength="100" placeholder="Nama siswa"></div><div class="field"><label for="nis">NIS</label><input id="nis" maxlength="30"></div><div class="field"><label for="nisn">NISN</label><input id="nisn" maxlength="20"></div><div class="field"><label for="className">Kelas *</label><input id="className" required maxlength="30" placeholder="Contoh: 6A"></div><div class="field"><label for="dapodikStatus">Validasi Dapodik</label><select id="dapodikStatus"><option value="false">Belum valid</option><option value="true">Sudah valid</option></select></div><div class="field"><label for="vervalStatus">Validasi VervalPD</label><select id="vervalStatus"><option value="false">Belum valid</option><option value="true">Sudah valid</option></select></div><div class="field full"><label for="notes">Catatan admin (opsional)</label><textarea id="notes" maxlength="500" placeholder="Catatan perbaikan data"></textarea></div></div><div class="modalfoot"><button type="button" class="secondary" id="cancelBtn">Batal</button><button type="submit" class="primary">Simpan Data</button></div></form></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+(()=>{
+ const LEGACY_DB_NAME='ChecklistSiswaDB',CACHE_PREFIX='secureStudentCache.v1.';let students=[],selectedDashboardClass=null,sessionToken=null,currentUser=null,cacheCryptoKey=null,adminSort={key:'name',dir:1},permissions={},adminLoggedIn=false,pendingPage='dashboard',localDirty=false,localConflict=false,syncBusy=false,syncQueued=false,lastCloudStamp='',pollTimer=null,cacheSaveChain=Promise.resolve();// Paste the deployed Google Apps Script Web App URL ending in /exec here.
+ const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxyX5R7LQdhVjzsMKKgh4Gd5hjGFTADYbbtC60vCGo6TJlceb9zgKGT9n46sdUZ0u_N/exec';
+ const $=id=>document.getElementById(id);
+ const THEME_KEY='checklistSiswaTheme';
+ function applyTheme(theme){const dark=theme==='dark';document.body.dataset.theme=dark?'dark':'light';$('themeToggle').setAttribute('aria-label',dark?'Aktifkan light mode':'Aktifkan dark mode');$('themeToggle').title=dark?'Light mode':'Dark mode';$('themeIcon').innerHTML=dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/>';}
+ let savedTheme='light';try{savedTheme=localStorage.getItem(THEME_KEY)||'light'}catch(e){}applyTheme(savedTheme);
+ $('themeToggle').addEventListener('click',()=>{const next=document.body.dataset.theme==='dark'?'light':'dark';applyTheme(next);try{localStorage.setItem(THEME_KEY,next)}catch(e){}});
+ 
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const notify=msg=>{$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2400)};
+ const getAll=async()=>students.map(s=>({...s}));
+ const put=async x=>{const item={...x};if(!Number(item.id))item.id=Math.max(0,...students.map(s=>Number(s.id)||0))+1;const i=students.findIndex(s=>Number(s.id)===Number(item.id));if(i>=0)students[i]=item;else students.push(item);return item.id};
+ const add=async x=>{const item={...x,id:Math.max(0,...students.map(s=>Number(s.id)||0))+1};students.push(item);return item.id};
+ const del=async id=>{students=students.filter(s=>Number(s.id)!==Number(id));return true};
+ function bytesToB64(bytes){let bin='';new Uint8Array(bytes).forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
+ function b64ToBytes(value){const bin=atob(value);return Uint8Array.from(bin,c=>c.charCodeAt(0))}
+ async function deriveCacheKey(password,salt){if(!crypto?.subtle)throw new Error('Browser tidak mendukung enkripsi cache. Gunakan browser modern.');const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64ToBytes(salt),iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+ function saveEncryptedCache(){
+  if(!cacheCryptoKey||!currentUser)return Promise.resolve();
+  const userId=currentUser.id,key=cacheCryptoKey;
+  const snapshot=JSON.stringify({students:students.map(s=>({...s})),role:currentUser.role||'',updatedAt:new Date().toISOString(),pendingSync:!!localDirty,baseUpdatedAt:String(lastCloudStamp||'')});
+  const write=async()=>{
+   try{
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const plain=new TextEncoder().encode(snapshot);
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+    localStorage.setItem(CACHE_PREFIX+userId,JSON.stringify({v:1,iv:bytesToB64(iv),data:bytesToB64(cipher)}));
+   }catch(err){notify('Data server sudah tersimpan, tetapi cache terenkripsi tidak dapat diperbarui pada perangkat ini.')}
+  };
+  cacheSaveChain=cacheSaveChain.then(write,write);
+  return cacheSaveChain;
+ }
+ async function loadEncryptedCache(userId,key){try{const raw=localStorage.getItem(CACHE_PREFIX+userId);if(!raw)return null;const saved=JSON.parse(raw);if(saved.v!==1)return null;const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(saved.iv)},key,b64ToBytes(saved.data));const data=JSON.parse(new TextDecoder().decode(plain));return data&&Array.isArray(data.students)?data:null}catch(e){return null}}
+
+ const classes=()=>[...new Set(students.map(s=>s.className).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+ function fillClassSelect(id){const el=$(id);if(!el)return;const old=el.value;el.innerHTML='<option value="all">Semua kelas</option>'+classes().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');el.value=classes().includes(old)?old:'all'}
+ function filtered(searchId,classId,statusId){const q=$(searchId).value.trim().toLowerCase(),cl=classId?$(classId).value:'all',st=statusId?$(statusId).value:'all';return students.filter(s=>[s.name,s.nis,s.nisn,s.className].some(v=>String(v||'').toLowerCase().includes(q))&&(cl==='all'||s.className===cl)&&(st==='all'||(st==='valid'?s.valid:!s.valid)))}
+ function render(){students.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'id'));const total=students.length,dapodikCount=students.filter(s=>s.dapodikValid).length,vervalCount=students.filter(s=>s.vervalPDValid).length,valid=students.filter(s=>s.dapodikValid&&s.vervalPDValid).length,invalid=total-valid,pct=total?Math.round(valid/total*100):0;$('navTotal').textContent=total;$('navDapodik').textContent=dapodikCount;$('navVervalPD').textContent=vervalCount;$('navValid').textContent=valid;$('navPending').textContent=invalid;$('navPercent').textContent=pct+'%';
+  // Dashboard analytics are derived from the currently authorized student dataset.
+  const ratio=n=>total?Math.round(n/total*100):0;
+  const dpPct=ratio(dapodikCount),vpPct=ratio(vervalCount),bothPct=pct;
+  $('dashTotal').textContent=total.toLocaleString('id-ID');$('dashComplete').textContent=valid.toLocaleString('id-ID');$('dashPending').textContent=invalid.toLocaleString('id-ID');$('dashClasses').textContent=classes().length.toLocaleString('id-ID');
+  $('dashCompleteFoot').textContent=pct+'% dari seluruh siswa';$('dashOverallPct').textContent=pct+'%';
+  $('dashDapodikPct').textContent=dpPct+'%';$('dashVervalPct').textContent=vpPct+'%';$('dashBothPct').textContent=bothPct+'%';
+  $('dashDapodikBar').style.width=dpPct+'%';$('dashVervalBar').style.width=vpPct+'%';$('dashBothBar').style.width=bothPct+'%';
+  $('dashDoneCount').textContent=valid.toLocaleString('id-ID');$('dashTodoCount').textContent=invalid.toLocaleString('id-ID');
+  const performance=classes().map(c=>{const rows=students.filter(s=>s.className===c),done=rows.filter(s=>s.dapodikValid&&s.vervalPDValid).length;return {name:c,total:rows.length,done,pct:rows.length?Math.round(done/rows.length*100):0}}).sort((a,b)=>a.pct-b.pct||a.name.localeCompare(b.name,'id',{numeric:true}));
+  $('dashClassCount').textContent=performance.length+' KELAS';
+  $('dashClassPerformance').innerHTML=performance.length?performance.map(c=>`<div class="class-performance-row"><span class="class-name" title="${esc(c.name)}">${esc(c.name)}</span><div class="track" role="progressbar" aria-valuenow="${c.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Validasi lengkap kelas ${esc(c.name)}"><span style="width:${c.pct}%"></span></div><b>${c.pct}%</b></div>`).join(''):'<div class="empty">Belum ada data kelas.</div>';
+
+  $('aTotal').textContent=total;$('aValid').textContent=valid;$('aInvalid').textContent=invalid;$('aClasses').textContent=classes().length;fillClassSelect('dClass');fillClassSelect('aClass');
+  const classList=classes();
+  $('dashboardClassCards').innerHTML=classList.map(c=>{const count=students.filter(s=>s.className===c).length;return `<button class="class-card" type="button" data-open-class="${esc(c)}"><div class="class-card-icon">🏫</div><strong>${esc(c)}</strong><span>${count} siswa</span></button>`}).join('');
+  $('classCardsEmpty').style.display=classList.length?'none':'block';
+  $('classCardsView').hidden=!!selectedDashboardClass;
+  $('classStudentsView').hidden=!selectedDashboardClass;
+  if(selectedDashboardClass){
+   $('selectedClassTitle').textContent='Kelas '+selectedDashboardClass;
+   const q=$('dSearch').value.trim().toLowerCase();
+   const dr=students.filter(s=>s.className===selectedDashboardClass&&String(s.name||'').toLowerCase().includes(q));
+   $('selectedClassSubtitle').textContent=dr.length+' siswa dalam kelas ini';
+   $('dashboardRows').innerHTML=dr.map((s,i)=>`<tr><td>${i+1}</td><td><div class="student ${(s.dapodikValid&&s.vervalPDValid)?'name-complete':(s.dapodikValid||s.vervalPDValid)?'name-partial':''}">${esc(s.name)}</div></td><td><label class="status ${s.dapodikValid?'valid':'invalid'} checkcell"><input type="checkbox" data-validate-dapodik="${s.id}" ${s.dapodikValid?'checked disabled':(!permissions.markValidation?'disabled':'')} aria-label="Validasi Dapodik ${esc(s.name)}">${s.dapodikValid?'Sudah valid':'Belum valid'}</label></td><td><label class="status ${s.vervalPDValid?'valid':'invalid'} checkcell"><input type="checkbox" data-validate-verval="${s.id}" ${s.vervalPDValid?'checked disabled':(!permissions.markValidation?'disabled':'')} aria-label="Validasi VervalPD ${esc(s.name)}">${s.vervalPDValid?'Sudah valid':'Belum valid'}</label></td></tr>`).join('');
+   $('dashboardEmpty').style.display=dr.length?'none':'block';
+  }
+  const ar=filtered('aSearch','aClass','aStatus').sort((a,b)=>String(a[adminSort.key]||'').localeCompare(String(b[adminSort.key]||''),'id',{numeric:true})*adminSort.dir);$('adminRows').innerHTML=ar.map((s,i)=>`<tr><td>${i+1}</td><td><div class="student ${(s.dapodikValid&&s.vervalPDValid)?'name-complete':(s.dapodikValid||s.vervalPDValid)?'name-partial':''}">${esc(s.name)}</div>${s.notes?`<div class="small">${esc(s.notes)}</div>`:''}</td><td>${esc(s.nis||'—')}</td><td>${esc(s.nisn||'—')}</td><td>${esc(s.className||'—')}</td><td><span class="status ${s.dapodikValid?'valid':'invalid'}">${s.dapodikValid?'Sudah valid':'Belum valid'}</span>${s.dapodikValid?`<button class="secondary" data-reset-dapodik="${s.id}">Reset</button>`:''}</td><td><span class="status ${s.vervalPDValid?'valid':'invalid'}">${s.vervalPDValid?'Sudah valid':'Belum valid'}</span>${s.vervalPDValid?`<button class="secondary" data-reset-verval="${s.id}">Reset</button>`:''}</td><td><div class="rowactions"><button class="secondary" data-edit="${s.id}">Edit</button><button class="danger" data-delete="${s.id}">Hapus</button></div></td></tr>`).join('');$('adminEmpty').style.display=ar.length?'none':'block';updateNotifications();
+ }
+ async function refresh(){students=await getAll();for(const s of students){if(typeof s.dapodikValid!=='boolean')s.dapodikValid=!!s.valid;if(typeof s.vervalPDValid!=='boolean')s.vervalPDValid=!!s.valid;s.valid=!!(s.dapodikValid&&s.vervalPDValid);await put(s)}render()}
+ function serverCall(method,...args){
+  return new Promise((resolve,reject)=>{
+   const endpoint=String(GAS_WEB_APP_URL||'').trim();
+   if(!/^https:\/\/script\.google\.com\/(?:a\/[^/]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec(?:\?.*)?$/.test(endpoint)){
+    reject(new Error('Masukkan URL Web App Google Apps Script yang benar pada konstanta GAS_WEB_APP_URL di index.html.'));
+    return;
+   }
+   const bytes=new Uint8Array(16);
+   if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);
+   else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
+   const requestId=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+   const frameName='gas_rpc_'+requestId;
+   const frame=document.createElement('iframe');
+   frame.name=frameName;frame.title='Koneksi aman ke backend';frame.setAttribute('aria-hidden','true');
+   frame.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;bottom:-10px;border:0';
+   const form=document.createElement('form');
+   form.method='POST';form.action=endpoint;form.target=frameName;form.enctype='application/x-www-form-urlencoded';
+   form.style.display='none';
+   const field=document.createElement('input');
+   field.type='hidden';field.name='rpc';
+   try{field.value=JSON.stringify({id:requestId,method:method,args:args,targetOrigin:window.location.origin})}
+   catch(err){reject(new Error('Permintaan tidak dapat diserialisasi: '+err.message));return}
+   form.appendChild(field);
+   let settled=false;
+   const cleanup=()=>{
+    window.removeEventListener('message',onMessage);
+    if(form.isConnected)form.remove();
+    if(frame.isConnected)frame.remove();
+   };
+   const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);cleanup();fn(value)};
+   const onMessage=event=>{
+    // HtmlService responses may originate from a nested *.googleusercontent.com
+    // sandbox frame rather than the outer iframe's WindowProxy. Accept only the
+    // expected Google response origin (or the outer GAS frame) AND this nonce.
+    const googleResponseOrigin=(()=>{try{const host=new URL(event.origin).hostname.toLowerCase();return event.origin==='https://script.google.com'||host==='googleusercontent.com'||host.endsWith('.googleusercontent.com')}catch(_){return false}})();
+    if(event.source!==frame.contentWindow&&!googleResponseOrigin)return;
+    const data=event.data;
+    if(!data||data.type!=='CHECKLIST_GAS_RPC'||data.id!==requestId)return;
+    const payload=data.payload||{};
+    if(!payload.ok)finish(reject,new Error(payload.error||'Backend gagal memproses permintaan.'));
+    else finish(resolve,payload.result);
+   };
+   const timer=setTimeout(()=>finish(reject,new Error('Waktu koneksi ke backend habis. Periksa URL deployment dan akses Web App.')),60000);
+   window.addEventListener('message',onMessage);
+   document.body.appendChild(frame);document.body.appendChild(form);
+   try{form.submit()}catch(err){finish(reject,new Error('Tidak dapat menghubungi backend: '+err.message))}
+  });
+ }
+ function setSyncState(label,detail,isOk=false){const b=$('syncStatus');if(!b)return;b.textContent=label;b.className='status '+(isOk?'valid':'invalid');$('syncInfo').textContent=detail}
+ function permissionDefaults(){return {viewDashboard:true,viewStudents:false,markValidation:false,manageStudents:false,manageSettings:true,manageUsers:false,exportData:false,backupData:false}}
+ function applyRoleUI(){
+  adminLoggedIn=!!permissions.manageStudents;
+  const adminNav=document.querySelector('[data-page="admin"]'),settingsNav=document.querySelector('[data-page="settings"]');
+  if(adminNav)adminNav.hidden=!permissions.manageStudents;
+  if(settingsNav)settingsNav.hidden=!permissions.manageSettings;
+  $('userBadge').hidden=false;$('userBadge').textContent=(currentUser.displayName||currentUser.username)+' · '+(currentUser.role||'user');
+  document.querySelectorAll('.mobile-nav [data-page="admin"]').forEach(b=>b.hidden=!permissions.manageStudents);
+  document.querySelectorAll('.mobile-nav [data-page="settings"]').forEach(b=>b.hidden=!permissions.manageSettings);
+  const display=currentUser.displayName||currentUser.username||'Pengguna',role=currentUser.role||'user',initial=display.trim().charAt(0).toUpperCase()||'U';
+  $('profileTriggerName').textContent=display;$('profileTriggerRole').textContent=role;$('profileAvatar').textContent=initial;$('profileModalAvatar').textContent=initial;
+  $('profileName').textContent=display;$('profileUsername').textContent=currentUser.username||'—';$('profileRole').textContent=role;
+
+  $('logoutTopBtn').hidden=false;
+  $('userManagementPanel').hidden=!permissions.manageUsers;$('clearLegacyCache').hidden=!permissions.manageStudents;
+  $('backupBtn').hidden=!permissions.backupData;$('restoreBtn').hidden=!permissions.backupData;
+  $('exportBtn').hidden=!permissions.exportData;$('templateBtn').hidden=!permissions.manageStudents;
+  $('importBtn').hidden=!permissions.manageStudents;$('addBtn').hidden=!permissions.manageStudents;
+  if(!permissions.manageStudents&&$('adminPage').classList.contains('active'))showPage('dashboard');
+ }
+ async function pullCloud(silent=false){
+  if(!sessionToken)return;
+  try{
+   const data=await serverCall('apiGetAppData',sessionToken),stamp=String(data.updatedAt||'');
+   if(!stamp||stamp!==lastCloudStamp){students=Array.isArray(data.students)?data.students:[];lastCloudStamp=stamp;await refresh();await saveEncryptedCache()}
+   setSyncState('Terhubung',`Database Google Spreadsheet aktif • ${students.length} siswa • cache terenkripsi siap.`,true);
+   if(!silent)notify('Data berhasil dimuat dari server.');
+  }catch(err){setSyncState('Tidak tersambung','Cache terenkripsi tetap tersedia. '+err.message);if(!silent)notify('Gagal mengambil data terbaru dari server.')}
+ }
+ async function pushCloud(){
+  if(!sessionToken||!permissions.manageStudents||localConflict){return}
+  if(syncBusy){syncQueued=true;return}
+  syncBusy=true;setSyncState('Menyimpan…','Mengirim perubahan ke server Google Apps Script.');
+  try{
+   const result=await serverCall('apiSaveStudents',sessionToken,await getAll(),lastCloudStamp);
+   students=Array.isArray(result.students)?result.students:students;lastCloudStamp=String(result.updatedAt||'');localDirty=false;localConflict=false;
+   await refresh();await saveEncryptedCache();
+   setSyncState('Tersimpan','Perubahan berhasil disimpan di Google Spreadsheet.',true);notify('Perubahan berhasil disimpan ke database sekolah.');
+  }catch(err){localDirty=true;if(String(err.message||'').includes('KONFLIK_DATA'))localConflict=true;setSyncState(localConflict?'Konflik data':'Belum tersinkron','Cache lokal terenkripsi dipertahankan. '+err.message);notify(localConflict?'Data berubah dari perangkat lain. Muat ulang data server setelah mencadangkan perubahan lokal.':'Penyimpanan server gagal. Periksa koneksi atau hak akses akun.')}
+  finally{syncBusy=false;if(syncQueued){syncQueued=false;pushCloud()}}
+ }
+ function changed(){localDirty=true;saveEncryptedCache();if(!sessionToken)return;clearTimeout(window.__secureSaveTimer);window.__secureSaveTimer=setTimeout(pushCloud,450)}
+ async function logout(){
+  clearTimeout(window.__secureSaveTimer);
+  if(localDirty)await saveEncryptedCache();
+  const token=sessionToken;sessionToken=null;currentUser=null;cacheCryptoKey=null;permissions=permissionDefaults();adminLoggedIn=false;localDirty=false;students=[];selectedDashboardClass=null;
+  if(pollTimer)clearInterval(pollTimer);pollTimer=null;localConflict=false;$('passwordForm').reset();$('studentForm').reset();try{if(token)await serverCall('apiLogout',token)}catch(e){}
+  $('userBadge').hidden=true;$('logoutTopBtn').hidden=true;const adminNav=document.querySelector('[data-page="admin"]'),settingsNav=document.querySelector('[data-page="settings"]');if(adminNav)adminNav.hidden=true;if(settingsNav)settingsNav.hidden=true;render();openLogin('dashboard');
+ }
+
+ function showPage(name){
+  if(!sessionToken){openLogin(name);return}
+  if(currentUser&&currentUser.mustChangePassword&&name!=='settings'){notify('Ganti kata sandi sementara sebelum menggunakan menu lain.');name='settings'}
+  if(name==='admin'&&!permissions.manageStudents){notify('Akun ini tidak memiliki izin mengelola data siswa.');return}
+  if(name==='settings'&&!permissions.manageSettings){notify('Akun ini tidak memiliki izin membuka pengaturan.');return}
+  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name+'Page'));
+ }
+ function openLogin(target='dashboard'){$('loginError').textContent='';$('loginUser').value='';$('loginPass').value='';pendingPage=target;$('loginBack').classList.add('show');$('loginUser').focus()}
+ function closeLogin(){$('loginBack').classList.remove('show')}
+ document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>showPage(btn.dataset.page)));
+ const profileBack=$('profileBack'),notificationPanel=$('notificationPanel');
+ function openProfile(){if(!currentUser)return;profileBack.classList.add('show')}
+ function closeProfile(){profileBack.classList.remove('show')}
+ function updateNotifications(){
+  const total=students.length,dp=students.filter(s=>!s.dapodikValid).length,vp=students.filter(s=>!s.vervalPDValid).length,both=students.filter(s=>!s.dapodikValid&&!s.vervalPDValid).length;
+  const items=[];
+  if(both)items.push(['!','Perlu dua validasi',`${both} siswa belum divalidasi Dapodik dan VervalPD.`]);
+  if(dp)items.push(['D','Validasi Dapodik',`${dp} siswa belum selesai validasi Dapodik.`]);
+  if(vp)items.push(['V','Validasi VervalPD',`${vp} siswa belum selesai validasi VervalPD.`]);
+  if(!total)items.push(['✓','Belum ada data siswa','Impor atau tambahkan data siswa untuk memulai.']);
+  if(total&&!dp&&!vp)items.push(['✓','Semua validasi selesai','Seluruh siswa telah valid pada kedua pemeriksaan.']);
+  $('notificationDot').style.display=(dp||vp)?'block':'none';
+  $('notificationContent').innerHTML=items.map(x=>`<div class="notice-row"><span class="notice-icon">${x[0]}</span><div><b>${x[1]}</b><small>${x[2]}</small></div></div>`).join('');
+ }
+ $('notificationBtn').addEventListener('click',()=>{updateNotifications();notificationPanel.hidden=!notificationPanel.hidden});
+ $('closeNotifications').addEventListener('click',()=>notificationPanel.hidden=true);
+ $('profileBtn').addEventListener('click',openProfile);$('mobileProfileBtn').addEventListener('click',openProfile);
+ $('closeProfile').addEventListener('click',closeProfile);profileBack.addEventListener('click',e=>{if(e.target===profileBack)closeProfile()});
+ $('profileSettingsBtn').addEventListener('click',()=>{closeProfile();showPage('settings')});
+ $('profileLogoutBtn').addEventListener('click',()=>{closeProfile();logout()});
+ $('loginCancel').onclick=closeLogin;
+ async function reconcilePendingCache(){
+  if(!permissions.manageStudents){localConflict=true;setSyncState('Perlu bantuan admin','Cache memiliki perubahan lokal, tetapi akun ini tidak lagi memiliki hak mengelola data. Hubungi superadmin.');notify('Perubahan lokal belum dapat dikirim karena hak akses akun berubah.');return}
+  const server=await serverCall('apiGetAppData',sessionToken),serverStamp=String(server.updatedAt||'');
+  if(serverStamp===String(lastCloudStamp||'')){
+   await pushCloud();
+  }else{
+   localConflict=true;
+   setSyncState('Konflik data','Perangkat lain mengubah Spreadsheet setelah cache offline dibuat. Cadangkan data lokal, lalu pilih Muat Ulang Data untuk mengambil versi server.');
+   notify('Ada perubahan di perangkat lain. Perubahan lokal tetap disimpan dan tidak ditimpa.');
+  }
+ }
+ $('loginForm').onsubmit=async e=>{
+  e.preventDefault();const submit=$('loginForm').querySelector('button[type="submit"]');submit.disabled=true;$('loginError').textContent='Memverifikasi akun…';
+  const username=$('loginUser').value.trim(),password=$('loginPass').value;
+  try{
+   const result=await serverCall('apiLogin',username,password);
+   if(!result||!result.ok)throw new Error(result&&result.error?result.error:'Login tidak berhasil.');
+   sessionToken=result.token;currentUser=result.user;permissions=result.permissions||permissionDefaults();
+   try{cacheCryptoKey=await deriveCacheKey(password,result.cacheSalt)}catch(cacheErr){cacheCryptoKey=null;notify('Enkripsi cache tidak tersedia. Cache lokal dinonaktifkan pada browser ini.')}
+   let cached=cacheCryptoKey?await loadEncryptedCache(currentUser.id,cacheCryptoKey):null;
+   if(cached&&cached.role!==currentUser.role){try{localStorage.removeItem(CACHE_PREFIX+currentUser.id)}catch(e){}cached=null}
+   if(cached){students=cached.students;localDirty=!!cached.pendingSync;lastCloudStamp=String(cached.baseUpdatedAt||'');render()}
+   $('loginPass').value='';closeLogin();applyRoleUI();
+   if(result.mustChangePassword){
+    showPage('settings');notify('Silakan ubah kata sandi sementara sebelum melanjutkan.');$('currentPassword').focus();
+    setSyncState('Wajib ganti sandi','Akun ini diwajibkan mengganti kata sandi awal.');
+   }else{
+    showPage(permissions.manageStudents?pendingPage:'dashboard');
+    if(cached&&localDirty)await reconcilePendingCache();
+    else await pullCloud(true);
+    if(cached&&localDirty)notify(localConflict?'Cache offline dimuat; perlu penyelesaian konflik.':'Perubahan offline ditemukan dan sedang disinkronkan.');
+    else if(cached)notify('Cache lokal terenkripsi dimuat; data server telah diperiksa.');
+    else notify('Login berhasil. Data dimuat dari server.');
+    pollTimer=setInterval(()=>{if(!syncBusy&&sessionToken){if(localDirty&&!localConflict)pushCloud();else if(!localDirty)pullCloud(true)}},30000);
+    if(permissions.manageUsers)loadUsers();
+   }
+  }catch(err){$('loginError').textContent=err.message;$('loginPass').value='';$('loginPass').focus()}
+  finally{submit.disabled=false}
+ };
+ $('logoutBtn').onclick=logout;$('logoutTopBtn').onclick=logout;
+ ['dSearch','aSearch'].forEach(id=>$(id).addEventListener('input',render));['aClass'].forEach(id=>$(id).addEventListener('change',render));$('aStatus').addEventListener('change',render);
+ document.querySelectorAll('#adminPage thead th[data-sort]').forEach(th=>th.addEventListener('click',()=>{const key=th.dataset.sort;if(adminSort.key===key)adminSort.dir*=-1;else{adminSort.key=key;adminSort.dir=1}render()}));
+
+ function openModal(s=null){$('studentForm').reset();$('studentId').value=s?.id||'';$('modalTitle').textContent=s?'Edit Data Siswa':'Tambah Siswa';$('name').value=s?.name||'';$('nis').value=s?.nis||'';$('nisn').value=s?.nisn||'';$('className').value=s?.className||'';$('dapodikStatus').value=String(!!s?.dapodikValid);$('vervalStatus').value=String(!!s?.vervalPDValid);$('notes').value=s?.notes||'';$('modalBack').classList.add('show');$('name').focus()}
+ function closeModal(){$('modalBack').classList.remove('show')}
+ $('addBtn').onclick=()=>{if(adminLoggedIn)openModal();else openLogin()};$('cancelBtn').onclick=closeModal;$('modalBack').addEventListener('click',e=>{if(e.target===$('modalBack'))closeModal()});
+ $('studentForm').onsubmit=async e=>{e.preventDefault();if(!adminLoggedIn){closeModal();openLogin();return}const id=$('studentId').value,item={name:$('name').value.trim(),nis:$('nis').value.trim(),nisn:$('nisn').value.trim(),className:$('className').value.trim(),dapodikValid:$('dapodikStatus').value==='true',vervalPDValid:$('vervalStatus').value==='true',valid:$('dapodikStatus').value==='true'&&$('vervalStatus').value==='true',notes:$('notes').value.trim(),updatedAt:new Date().toISOString()};if(!item.name||!item.className)return;if(id){item.id=Number(id);await put(item)}else{item.createdAt=new Date().toISOString();await add(item)}closeModal();await refresh();changed();notify(id?'Data siswa diperbarui.':'Siswa ditambahkan.')};
+ $('dashboardClassCards').addEventListener('click',e=>{const card=e.target.closest('[data-open-class]');if(!card)return;selectedDashboardClass=card.dataset.openClass;$('dSearch').value='';render()});
+ $('backToClasses').addEventListener('click',()=>{selectedDashboardClass=null;$('dSearch').value='';render()});
+ $('dSearch').addEventListener('input',()=>{if(selectedDashboardClass)render()});
+ $('dashboardRows').addEventListener('change',async e=>{
+  const el=e.target,dapodikId=el.dataset.validateDapodik,vervalId=el.dataset.validateVerval;if(!dapodikId&&!vervalId)return;
+  const field=dapodikId?'dapodikValid':'vervalPDValid',id=Number(dapodikId||vervalId);
+  if(!permissions.markValidation){el.checked=false;notify('Akun ini hanya memiliki akses lihat.');return}
+  if(el.checked){el.disabled=true;try{await serverCall('apiMarkValidation',sessionToken,id,field);await pullCloud(true);notify(field==='dapodikValid'?'Validasi Dapodik berhasil.':'Validasi VervalPD berhasil.')}catch(err){el.checked=false;el.disabled=false;notify('Validasi gagal: '+err.message)}}
+ });
+ $('adminRows').addEventListener('click',async e=>{if(!adminLoggedIn){notify('Silakan login sebagai admin.');return}const id=e.target.dataset.edit,removeId=e.target.dataset.delete,resetDapodik=e.target.dataset.resetDapodik,resetVerval=e.target.dataset.resetVerval;if(id){const s=students.find(x=>x.id===Number(id));if(s)openModal(s)}if(resetDapodik||resetVerval){const s=students.find(x=>x.id===Number(resetDapodik||resetVerval)),field=resetDapodik?'dapodikValid':'vervalPDValid',label=resetDapodik?'Dapodik':'VervalPD';if(s&&s[field]&&confirm(`Reset validasi ${label} untuk ${s.name}?`)){try{await serverCall('apiResetValidation',sessionToken,Number(s.id),field);await pullCloud(true);notify(`Validasi ${label} berhasil direset.`)}catch(err){notify('Reset gagal: '+err.message)}}}if(removeId){const s=students.find(x=>x.id===Number(removeId));if(s&&confirm(`Yakin menghapus data siswa ${s.name}?`)){await del(removeId);await refresh();changed();notify('Data siswa dihapus.')}}});
+ function download(content,name,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ 
+ $('pdfReportBtn').onclick=()=>{
+  if(!permissions.exportData){notify('Akun tidak memiliki izin membuat laporan.');return}
+  if(!confirm('Laporan PDF memuat identitas siswa. Simpan dan bagikan file hanya kepada pihak berwenang. Lanjutkan?'))return;
+  const sorted=[...students].sort((a,b)=>String(a.className||'').localeCompare(String(b.className||''),'id',{numeric:true})||String(a.name||'').localeCompare(String(b.name||''),'id'));
+  const total=sorted.length,valid=sorted.filter(s=>s.valid).length,pending=total-valid,pct=total?Math.round(valid/total*100):0;
+  const stamp=new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});
+  const rows=sorted.map((s,i)=>`<tr><td class="center">${i+1}</td><td>${esc(s.name||'')}</td><td>${esc(s.nis||'—')}</td><td>${esc(s.nisn||'—')}</td><td>${esc(s.className||'—')}</td><td class="center"><span class="${s.dapodikValid?'ok':'wait'}">${s.dapodikValid?'Sudah Valid':'Belum Valid'}</span></td><td class="center"><span class="${s.vervalPDValid?'ok':'wait'}">${s.vervalPDValid?'Sudah Valid':'Belum Valid'}</span></td><td>${esc(s.notes||'—')}</td></tr>`).join('');
+  const report=`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Laporan Validasi Data Siswa</title><style>
+  @page{size:A4 landscape;margin:14mm}*{box-sizing:border-box}body{font:11px/1.45 Arial,sans-serif;color:#172033;margin:0}
+  .heading{text-align:center;border-bottom:2px solid #26364d;padding-bottom:10px;margin-bottom:14px}.heading h1{font-size:18px;margin:0 0 3px;letter-spacing:.3px}.heading p{margin:0;color:#475467}
+  .meta{display:flex;justify-content:space-between;margin:0 0 12px;color:#344054}.summary{display:flex;gap:9px;margin:0 0 14px}.box{border:1px solid #d5dce6;border-radius:6px;padding:7px 12px;min-width:110px}.box b{display:block;font-size:16px}.box span{font-size:10px;color:#667085}
+  table{width:100%;border-collapse:collapse}th{background:#edf2f8;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.3px}th,td{border:1px solid #cfd6e0;padding:6px 7px;vertical-align:top}tr{break-inside:avoid}.center{text-align:center}.ok,.wait{font-weight:bold;white-space:nowrap}.ok{color:#167344}.wait{color:#a15c00}
+  .sign{display:flex;justify-content:flex-end;margin-top:35px}.sign div{width:230px;text-align:center}.sign .space{height:55px}.foot{margin-top:12px;color:#667085;font-size:9px}
+  </style></head><body>
+  <header class="heading"><h1>LAPORAN VALIDASI DATA SISWA</h1><p>Rekapitulasi pemeriksaan kelengkapan data peserta didik</p></header>
+  <div class="meta"><span>Dicetak pada: ${stamp}</span><span>Dokumen: Laporan Validasi Siswa</span></div>
+  <section class="summary"><div class="box"><b>${total}</b><span>Total Siswa</span></div><div class="box"><b>${valid}</b><span>Sudah Valid</span></div><div class="box"><b>${pending}</b><span>Belum Valid</span></div><div class="box"><b>${pct}%</b><span>Persentase Validasi</span></div></section>
+  <table><thead><tr><th style="width:30px">No.</th><th>Nama Siswa</th><th>NIS</th><th>NISN</th><th>Kelas</th><th>Validasi Dapodik</th><th>Validasi VervalPD</th><th>Catatan</th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="center">Belum ada data siswa.</td></tr>'}</tbody></table>
+  <div class="sign"><div><div>Mengetahui,<br>Penanggung Jawab</div><div class="space"></div><strong>(........................................)</strong></div></div>
+  <p class="foot">Laporan ini dibuat berdasarkan data yang tersimpan pada aplikasi Validasi Data Siswa saat laporan dicetak.</p>
+  <script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`;
+  const win=window.open('','_blank');
+  if(!win){alert('Jendela laporan diblokir browser. Izinkan pop-up untuk aplikasi ini lalu coba kembali.');return}
+  win.document.open();win.document.write(report);win.document.close();
+ };
+ async function createEncryptedBackup(passphrase){
+  if(passphrase.length<12||!/[a-z]/.test(passphrase)||!/[A-Z]/.test(passphrase)||!/[0-9]/.test(passphrase)||!/[^A-Za-z0-9]/.test(passphrase))throw new Error('Kata sandi cadangan harus minimal 12 karakter dengan huruf besar, huruf kecil, angka, dan simbol.');
+  const salt=crypto.getRandomValues(new Uint8Array(16)),saltB64=bytesToB64(salt),iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await deriveCacheKey(passphrase,saltB64);
+  const plain=new TextEncoder().encode(JSON.stringify({app:'Checklist Validasi Data Siswa',version:3,exportedAt:new Date().toISOString(),students}));
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+  return JSON.stringify({format:'SecureStudentBackup.v1',cipher:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:310000,salt:saltB64,iv:bytesToB64(iv),data:bytesToB64(cipher)},null,2);
+ }
+ $('backupBtn').onclick=async()=>{
+  if(!permissions.backupData){notify('Akun tidak memiliki izin membuat backup.');return}
+  const pass=prompt('Buat kata sandi enkripsi backup (minimal 12 karakter, gunakan huruf besar/kecil, angka, dan simbol). Simpan kata sandi ini terpisah dari file backup.');
+  if(!pass)return;
+  try{
+   const confirmPass=prompt('Masukkan kembali kata sandi backup untuk konfirmasi.');
+   if(pass!==confirmPass)throw new Error('Konfirmasi kata sandi backup tidak sama.');
+   const content=await createEncryptedBackup(pass);
+   download(content,'backup_siswa_terenkripsi.json','application/json');
+   notify('Backup terenkripsi berhasil dibuat. Simpan file dan kata sandinya dengan aman.');
+  }catch(err){notify('Backup gagal: '+err.message)}
+ };
+ $('restoreBtn').onclick=()=>{if(!adminLoggedIn){openLogin();return}$('restoreInput').click()};
+ $('restoreInput').onchange=async e=>{
+  if(!permissions.backupData){e.target.value='';notify('Akun ini tidak memiliki izin memulihkan backup.');return}
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+   let raw=JSON.parse(await file.text());
+   if(raw&&raw.format==='SecureStudentBackup.v1'){
+    const pass=prompt('Masukkan kata sandi untuk membuka backup terenkripsi.');
+    if(!pass)throw Error('Pemulihan dibatalkan.');
+    const key=await deriveCacheKey(pass,raw.salt);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(raw.iv)},key,b64ToBytes(raw.data));
+    raw=JSON.parse(new TextDecoder().decode(plain));
+   }else if(!confirm('File ini merupakan backup lama yang tidak terenkripsi. Data di dalamnya dapat dibaca sebagai teks biasa. Lanjutkan pemulihan?'))return;
+   const records=Array.isArray(raw)?raw:raw?.students;
+   if(!Array.isArray(records))throw Error('Format tidak dikenali. Pilih file backup JSON dari aplikasi ini.');
+   const validRecords=records.map((s,i)=>{
+    if(!s||typeof s!=='object'||Array.isArray(s))throw Error(`Data siswa pada urutan ${i+1} tidak valid.`);
+    const name=String(s.name??'').trim(),className=String(s.className??'').trim();
+    if(!name||!className)throw Error(`Nama atau kelas kosong pada data urutan ${i+1}.`);
+    return {...s,name,className,nis:String(s.nis??''),nisn:String(s.nisn??''),valid:Boolean(s.valid),notes:String(s.notes??'')};
+   });
+   if(!confirm(`Pulihkan ${validRecords.length} data siswa dari file "${file.name}"?\\n\\nPERHATIAN: Seluruh data siswa saat ini akan diganti dengan isi backup. Tindakan ini tidak dapat dibatalkan. Disarankan membuat backup terlebih dahulu.`))return;
+   students=validRecords.map((record,i)=>({...record,id:Number(record.id)||i+1,dapodikValid:typeof record.dapodikValid==='boolean'?record.dapodikValid:!!record.valid,vervalPDValid:typeof record.vervalPDValid==='boolean'?record.vervalPDValid:!!record.valid}));
+   await refresh();changed();notify(`${validRecords.length} data siswa siap dipulihkan ke server.`);
+  }catch(err){alert('Restore gagal: '+err.message)}
+  finally{e.target.value=''}
+ };
+ $('exportBtn').onclick=()=>{if(!permissions.exportData){notify('Akun tidak memiliki izin ekspor.');return}if(!confirm('Ekspor CSV berisi data pribadi siswa. Pastikan file disimpan pada perangkat dan lokasi yang aman. Lanjutkan?'))return;const rows=[['Nama','NIS','NISN','Kelas','Validasi Dapodik','Validasi VervalPD','Catatan'],...students.map(s=>[s.name,s.nis,s.nisn,s.className,s.dapodikValid?'Ya':'Tidak',s.vervalPDValid?'Ya':'Tidak',s.notes])];const safe=v=>{const value=String(v??'');return /^[=+\-@\t\r]/.test(value)?"'"+value:value};const csv=rows.map(r=>r.map(v=>'"'+safe(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');download('\ufeff'+csv,'data_siswa.csv','text/csv;charset=utf-8');notify('Data diekspor ke CSV.')};
+ $('templateBtn').onclick=()=>{if(!adminLoggedIn){openLogin();return}if(!window.XLSX){alert('Pustaka Excel belum termuat. Periksa koneksi internet lalu muat ulang.');return}const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([['Nama','NIS','NISN','Kelas','Valid','Catatan']]);ws['!cols']=[{wch:30},{wch:16},{wch:18},{wch:14},{wch:14},{wch:35}];XLSX.utils.book_append_sheet(wb,ws,'Data Siswa');const guide=XLSX.utils.aoa_to_sheet([['PETUNJUK'],['Isi data pada sheet Data Siswa. Jangan mengubah judul kolom.'],['Kolom wajib: Nama dan Kelas.'],['Kolom Valid: isi Ya jika sudah valid, Tidak atau kosong jika belum valid.'],['NIS dan NISN sebaiknya diformat sebagai Text agar angka nol di depan tidak hilang.']]);guide['!cols']=[{wch:100}];XLSX.utils.book_append_sheet(wb,guide,'Petunjuk');XLSX.writeFile(wb,'template_import_siswa.xlsx');notify('Template Excel diunduh.')};
+ $('importBtn').onclick=()=>{if(adminLoggedIn)$('fileInput').click();else openLogin()};$('fileInput').onchange=async e=>{if(!adminLoggedIn){e.target.value='';openLogin();return}const file=e.target.files[0];if(!file)return;try{const ext=file.name.toLowerCase().split('.').pop();let rows;if(['xlsx','xls'].includes(ext)){if(!window.XLSX)throw Error('Pustaka Excel belum termuat. Periksa koneksi internet dan muat ulang.');const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ws=wb.Sheets['Data Siswa']||wb.Sheets[wb.SheetNames[0]];if(!ws)throw Error('Sheet tidak ditemukan.');rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false})}else if(ext==='csv'){rows=parseCSV((await file.text()).replace(/^\uFEFF/,''))}else throw Error('Gunakan file .xlsx, .xls, atau .csv.');if(rows.length<2)throw Error('Tidak ada baris data untuk diimpor.');const norm=v=>String(v??'').trim().toLowerCase().replace(/[\s_-]+/g,''),head=rows[0].map(norm),idx=(...names)=>{for(const n of names){const i=head.indexOf(norm(n));if(i>=0)return i}},ix={name:idx('Nama','Nama Siswa','Name'),nis:idx('NIS'),nisn:idx('NISN'),cls:idx('Kelas','Class'),valid:idx('Valid','Status Validasi','Status'),dapodik:idx('Validasi Dapodik','Dapodik'),verval:idx('Validasi VervalPD','VervalPD'),notes:idx('Catatan','Notes')};if(ix.name===undefined||ix.cls===undefined)throw Error('Kolom Nama dan Kelas wajib tersedia. Gunakan template aplikasi.');let count=0,skip=0;for(const r of rows.slice(1)){const v=i=>i===undefined?'':String(r[i]??'').trim(),name=v(ix.name),cls=v(ix.cls);if(!name&&!cls)continue;if(!name||!cls){skip++;continue}const isValid=x=>/^(ya|yes|true|1|valid|sudahvalid)$/i.test(norm(x));const legacy=isValid(v(ix.valid)),dapodik=ix.dapodik===undefined?legacy:isValid(v(ix.dapodik)),verval=ix.verval===undefined?legacy:isValid(v(ix.verval));const valid=dapodik&&verval;await add({name,nis:v(ix.nis),nisn:v(ix.nisn),className:cls,dapodikValid:dapodik,vervalPDValid:verval,valid,notes:v(ix.notes),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});count++}await refresh();changed();notify(`${count} siswa berhasil diimpor${skip?`; ${skip} baris dilewati`:''}.`);if(!count)alert('Tidak ada data valid yang berhasil diimpor.')}catch(err){alert('Import gagal: '+err.message)}e.target.value=''};
+ $('syncNow').onclick=async()=>{
+  if(localDirty){
+   if(localConflict){if(!confirm('Ada konflik perubahan lokal dengan data terbaru di server. Muat data server dan buang perubahan lokal yang belum tersinkron? Buat backup lokal terlebih dahulu bila diperlukan.'))return;localDirty=false;localConflict=false;await pullCloud(false)}
+   else await pushCloud();
+  }else await pullCloud(false);
+ };
+ $('clearLegacyCache').onclick=()=>{
+  if(!confirm('Hapus database lokal lama versi 5.0/5.1 dari browser ini? Pastikan data lama telah dicadangkan atau sudah dipindahkan ke Spreadsheet. Tindakan ini tidak dapat dibatalkan.'))return;
+  const req=indexedDB.deleteDatabase(LEGACY_DB_NAME);
+  req.onsuccess=()=>notify('Cache lama berhasil dihapus dari browser.');
+  req.onerror=()=>notify('Cache lama tidak dapat dihapus. Tutup tab aplikasi versi lama lalu coba lagi.');
+  req.onblocked=()=>notify('Penutupan cache tertunda. Tutup tab aplikasi versi lama terlebih dahulu.');
+ };
+ $('passwordForm').onsubmit=async e=>{
+  e.preventDefault();const current=$('currentPassword').value,newPass=$('newPassword').value,confirmPass=$('confirmPassword').value;
+  if(newPass!==confirmPass){notify('Konfirmasi kata sandi tidak sama.');return}
+  if(localDirty){notify('Sinkronkan atau selesaikan konflik data sebelum mengubah kata sandi.');return}
+  try{
+   const wasForced=!!currentUser.mustChangePassword;
+   const result=await serverCall('apiChangeOwnPassword',sessionToken,current,newPass);
+   sessionToken=result.token;
+   try{cacheCryptoKey=await deriveCacheKey(newPass,result.cacheSalt)}catch(cacheErr){cacheCryptoKey=null;notify('Enkripsi cache tidak tersedia pada browser ini; cache lokal dinonaktifkan.')}
+   $('passwordForm').reset();currentUser.mustChangePassword=false;
+   await pullCloud(true);await saveEncryptedCache();
+   if(pollTimer===null)pollTimer=setInterval(()=>{if(!syncBusy&&sessionToken){if(localDirty&&!localConflict)pushCloud();else if(!localDirty)pullCloud(true)}},30000);
+   if(permissions.manageUsers)loadUsers();
+   notify('Kata sandi berhasil diperbarui.');
+   if(wasForced)showPage(pendingPage||'dashboard');
+  }catch(err){notify('Gagal memperbarui kata sandi: '+err.message)}
+ };
+ async function loadUsers(){
+  if(!permissions.manageUsers)return;
+  try{
+   const users=await serverCall('apiListUsers',sessionToken);
+   $('usersRows').innerHTML=(users||[]).map(u=>`<tr><td><strong>${esc(u.displayName)}</strong><div class="small">${esc(u.username)}</div></td><td><select data-user-role="${esc(u.id)}" ${u.id===currentUser.id?'disabled':''}><option value="superadmin" ${u.role==='superadmin'?'selected':''}>Superadmin</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option><option value="validator" ${u.role==='validator'?'selected':''}>Validator</option><option value="viewer" ${u.role==='viewer'?'selected':''}>Viewer</option></select><button class="secondary" data-user-role-save="${esc(u.id)}" ${u.id===currentUser.id?'disabled':''}>Simpan role</button></td><td><span class="status ${u.active?'valid':'invalid'}">${u.active?'Aktif':'Nonaktif'}</span></td><td><div class="rowactions"><button class="secondary" data-user-toggle="${esc(u.id)}" data-active="${u.active?'true':'false'}" ${u.id===currentUser.id?'disabled':''}>${u.active?'Nonaktifkan':'Aktifkan'}</button><button class="secondary" data-user-reset="${esc(u.id)}" ${u.id===currentUser.id?'disabled':''}>Reset sandi</button><button class="secondary" data-user-delete="${esc(u.id)}" ${u.id===currentUser.id?'disabled':''} style="color:var(--danger,#b42318)">Hapus</button></div></td></tr>`).join('');
+   $('usersEmpty').style.display=users&&users.length?'none':'block';
+  }catch(err){notify('Gagal memuat pengguna: '+err.message)}
+ }
+ $('userForm').onsubmit=async e=>{
+  e.preventDefault();if(!permissions.manageUsers)return;
+  const user={username:$('newUsername').value.trim(),displayName:$('newDisplayName').value.trim(),role:$('newUserRole').value,password:$('newUserPassword').value};
+  try{await serverCall('apiCreateUser',sessionToken,user);$('userForm').reset();await loadUsers();notify('Akun pengguna berhasil dibuat.')}
+  catch(err){notify('Pembuatan akun gagal: '+err.message)}
+ };
+ $('usersRows').addEventListener('click',async e=>{
+  const toggle=e.target.closest('[data-user-toggle]'),reset=e.target.closest('[data-user-reset]'),roleSave=e.target.closest('[data-user-role-save]'),del=e.target.closest('[data-user-delete]');
+  try{
+   if(roleSave){const roleSelect=Array.from($('usersRows').querySelectorAll('[data-user-role]')).find(el=>el.dataset.userRole===roleSave.dataset.userRoleSave);if(!roleSelect)throw new Error('Pilihan role tidak ditemukan.');await serverCall('apiSetUserRole',sessionToken,roleSave.dataset.userRoleSave,roleSelect.value);await loadUsers();notify('Hak akses pengguna diperbarui. Pengguna tersebut harus login kembali.')}
+   if(toggle){const active=toggle.dataset.active!=='true';await serverCall('apiSetUserActive',sessionToken,toggle.dataset.userToggle,active);await loadUsers();notify(active?'Akun diaktifkan.':'Akun dinonaktifkan.')}
+   if(reset){const pass=prompt('Masukkan kata sandi sementara baru (minimal 12 karakter). Pengguna wajib menggantinya saat login berikutnya.');if(!pass)return;await serverCall('apiResetUserPassword',sessionToken,reset.dataset.userReset,pass);notify('Kata sandi direset. Berikan secara aman kepada pengguna.')}
+   if(del){const row=del.closest('tr'),label=row?.querySelector('strong')?.textContent||'akun ini';if(!confirm(`Hapus akun ${label}? Pengguna tidak dapat login lagi. Tindakan ini tidak dapat dibatalkan.`))return;await serverCall('apiDeleteUser',sessionToken,del.dataset.userDelete);await loadUsers();notify('Akun pengguna berhasil dihapus.')}
+  }catch(err){notify('Aksi pengguna gagal: '+err.message)}
+ });
+ function parseCSV(str){const out=[];let row=[],cell='',quoted=false;for(let i=0;i<str.length;i++){const c=str[i],n=str[i+1];if(c==='"'&&quoted&&n==='"'){cell+='"';i++}else if(c==='"')quoted=!quoted;else if((c===';'||c===',')&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&n==='\n')i++;row.push(cell);out.push(row);row=[];cell=''}else cell+=c}if(cell.length||row.length){row.push(cell);out.push(row)}return out}
+ (async()=>{try{await refresh();render();if(!/^https:\/\/script\.google\.com\/(?:a\/[^/]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec(?:\?.*)?$/.test(String(GAS_WEB_APP_URL||'').trim())){$('loginError').textContent='Masukkan URL Web App GAS pada konfigurasi GAS_WEB_APP_URL di index.html.';$('loginBack').classList.add('show')}else{openLogin('dashboard')}}catch(err){alert('Aplikasi gagal dimuat: '+err.message)}})();
+})();
+</script>
+</body>
+</html>
